@@ -1,9 +1,25 @@
 const reviewQuiz = (() => {
   const size = 10;
-  const bank = globalThis.reviewQuestionBank;
+  const archiveChoices = globalThis.archiveExamPapers.flatMap(paper =>
+    paper.questions.filter(question => question.accepted).map(question => ({
+      id: paper.id + ':' + question.id,
+      topic: question.topic,
+      title: question.label + ' · ' + paper.title,
+      prompt: question.source,
+      promptImage: question.promptImage,
+      answerImage: question.answerImage,
+      examLink: 'quiz-exam/' + paper.id,
+      options: question.options,
+      answer: question.options.indexOf(question.accepted),
+      feedback: '按原卷答案判分。',
+    })));
+  const customChoices = globalThis.customQuizBank.filter(item => item.kind === 'choice').map(item => ({
+    ...item, answer: 0, custom: true, reviewRoute: item.id, feedback: '查看分步解析与干扰项说明。',
+  }));
+  const bank = [...globalThis.reviewQuestionBank, ...archiveChoices, ...customChoices];
   const questions = new Map(bank.map(item => [item.id, item]));
   const concepts = new Map();
-  for (const item of bank) {
+  for (const item of globalThis.reviewQuestionBank) {
     const group = concepts.get(item.title) ?? [];
     group.push(item);
     concepts.set(item.title, group);
@@ -22,7 +38,8 @@ const reviewQuiz = (() => {
       if (record?.id && Array.isArray(record.missed)) records.set(record.id, record);
     }
     const saved = JSON.parse(localStorage.getItem(draftKey));
-    if (saved?.items?.length === size && saved.items.every(item => questions.has(item.questionId))) round = saved;
+    if (saved?.items?.length > 0 && saved.items.length <= size &&
+        saved.items.every(item => questions.has(item.questionId))) round = saved;
   } catch {
     storageAvailable = false;
   }
@@ -44,18 +61,38 @@ const reviewQuiz = (() => {
     return result;
   }
 
-  function start() {
+  function start(source = 'mixed', level = 0, topic = '', priority = 'fresh') {
     const previous = new Set(round?.items.map(item => item.questionId));
-    const items = shuffle([...concepts.values()].map(group => group.filter(item => !previous.has(item.id))))
+    const recent = new Set(history().slice(0, 5).flatMap(record => record.questionIds ?? []));
+    for (const id of previous) recent.add(id);
+    const missed = new Set(history().flatMap(record => record.missed.map(item => item.questionId ?? item.reviewRoute)));
+    const rank = item => (priority === 'missed' && missed.has(item.id) ? -2 : 0) + Number(recent.has(item.id));
+    const pick = (pool, count) => shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, count);
+    const matchesTopic = item => !topic || item.topic === topic;
+    const custom = customChoices.filter(item => matchesTopic(item) && (!level || item.level === level));
+    const archive = archiveChoices.filter(matchesTopic);
+    const selected = source === 'archive' ? pick(archive, size) :
+      source === 'custom' ? pick(custom, size) :
+      [...pick(archive, 3), ...pick(custom, 3)];
+    const practice = shuffle([...concepts.values()].map(group => group.filter(matchesTopic)))
       .filter(group => group.length)
-      .slice(0, size)
-      .map(group => ({
-        questionId: group[Math.floor(Math.random() * group.length)].id,
-        order: shuffle([0, 1, 2, 3]),
-        choice: null,
-      }));
-    round = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`, index: 0, items, complete: false };
+      .slice(0, source === 'mixed' ? size - selected.length : 0)
+      .map(group => pick(group, 1)[0]);
+    const mixed = [...selected, ...practice];
+    const fallback = source === 'mixed' ? pick(
+      [...archive, ...custom, ...globalThis.reviewQuestionBank.filter(matchesTopic)].filter(item => !mixed.includes(item)),
+      size - mixed.length,
+    ) : [];
+    if (!mixed.length) return false;
+    const items = shuffle([...mixed, ...fallback]).map(item => {
+      const order = item.options.map((_, index) => index);
+      // The letters are printed in the original image, so preserve their order.
+      return { questionId: item.id, order: item.promptImage ? order : shuffle(order), choice: null };
+    });
+    round = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      source, level, topic, priority, index: 0, items, complete: false };
     save(draftKey, round);
+    return true;
   }
 
   function answer(choice) {
@@ -68,7 +105,7 @@ const reviewQuiz = (() => {
   function move(offset) {
     if (!round || round.complete) return;
     const next = round.index + offset;
-    if (next < 0 || next >= size || (offset > 0 && round.items[round.index].choice === null)) return;
+    if (next < 0 || next >= round.items.length || (offset > 0 && round.items[round.index].choice === null)) return;
     round.index = next;
     save(draftKey, round);
   }
@@ -80,12 +117,23 @@ const reviewQuiz = (() => {
         const question = questions.get(item.questionId);
         if (item.order[item.choice] === question.answer) return [];
         return [{
-          number: index + 1, topic: question.topic, title: question.title, prompt: question.prompt,
-          chosen: question.options[item.order[item.choice]], correct: question.options[question.answer],
-          feedback: question.feedback,
+          number: index + 1, questionId: question.id, topic: question.topic, title: question.title, prompt: question.custom ? '' : question.prompt,
+          chosen: question.custom ? item.order[item.choice] : question.options[item.order[item.choice]],
+          correct: question.custom ? question.answer : question.options[question.answer],
+          feedback: question.feedback, promptImage: question.promptImage,
+          examLink: question.examLink, reviewRoute: question.reviewRoute,
         }];
       });
-      const record = { id: round.id, time: Date.now(), total: size, correct: size - missed.length, missed };
+      const record = { id: round.id, time: Date.now(), total: round.items.length, correct: round.items.length - missed.length,
+        questionIds: round.items.map(item => item.questionId), missed };
+      record.breakdown = {};
+      for (const item of round.items) {
+        const question = questions.get(item.questionId);
+        const key = question.custom ? 'L' + question.level : question.examLink ? 'archive' : 'practice';
+        const bucket = record.breakdown[key] ??= { total: 0, correct: 0 };
+        bucket.total++;
+        if (item.order[item.choice] === question.answer) bucket.correct++;
+      }
       records.set(record.id, record);
       save(recordPrefix + record.id, record);
     }
@@ -99,11 +147,17 @@ const reviewQuiz = (() => {
     if (record?.id && Array.isArray(record.missed)) records.set(record.id, record);
   });
 
+  function history() {
+    return Array.from(records.values()).sort((a, b) => b.time - a.time);
+  }
+
   return {
     size, count: bank.length, start, answer, move, submit,
+    customCount(level) { return customChoices.filter(item => !level || item.level === level).length; },
+    topics: [...new Set(bank.map(item => item.topic))],
     get round() { return round; },
     get storageAvailable() { return storageAvailable; },
-    get history() { return Array.from(records.values()).sort((a, b) => b.time - a.time); },
+    get history() { return history(); },
     question(id) { return questions.get(id); },
     record(id) { return records.get(id); },
   };

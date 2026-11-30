@@ -1,5 +1,6 @@
 const examPapers = (() => {
-  const papers = globalThis.papersIndex;
+  const suites = new Set(globalThis.paperSuites);
+  const papers = [...suites, ...globalThis.papersIndex];
   const official = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0';
   const original = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/download/v1.5.0/bump-1.5.0.pdf';
   const courses = ['数学分析', '工科数学分析', '高等数学'];
@@ -32,7 +33,7 @@ const examPapers = (() => {
     if (!target) return;
     target.innerHTML = `<p class="muted">${results.length} 套试卷</p>` + (results.map(paper => row({
       id: 'paper/' + paper.id, title: paper.title,
-    }, `卷 ${paper.id} · ${paper.questions.length} 题`)).join('') || '<p>没有符合条件的试卷。</p>');
+    }, suites.has(paper) ? `${paper.questions.length} 题 · 可直接做题` : `卷 ${paper.id} · ${paper.questions.length} 题`)).join('') || '<p>没有符合条件的试卷。</p>');
   }
 
   function list() {
@@ -61,11 +62,39 @@ const examPapers = (() => {
     return `<button class="button ${kind}" type="button" data-paper-page="${page}">${label}</button>`;
   }
 
+  function viewSuite(paper, route) {
+    const root = 'paper/' + paper.id;
+    state.lastPaper = route;
+    persist();
+    let offset = 0;
+    const groups = paper.groups.map(([title, count, score]) => {
+      const questions = paper.questions.slice(offset, offset + count);
+      offset += count;
+      return { title, score, questions };
+    });
+    const total = groups.reduce((sum, group) => sum + group.score, 0);
+    return heading(paper.title, `${paper.questions.length} 题 · 共 ${total} 分`, '<p class="breadcrumb"><a href="#papers">历年真题</a></p>') +
+      `<nav class="paper-suite-nav" aria-label="本卷题号">${paper.questions.map(question =>
+        button(root + '/' + question.id, question.id, route === root + '/' + question.id ? 'primary' : '')).join('')}</nav>` +
+      groups.map(({ title, score, questions }) =>
+        `<section class="section paper-suite"><h2>${safe(title)}（${score} 分）</h2>${questions.map(question =>
+          `<article class="article paper-suite-question" id="suite-question-${question.id}">
+            <h3>第 ${question.id} 题</h3>
+            <p class="muted">${safe(question.source)}</p>
+            ${question.prompt}
+            <details><summary>查看答案与解析</summary>
+              <h4>答案</h4>${question.answer}
+              <h4>${safe(question.topic)}</h4>${question.explanation}
+            </details>
+          </article>`).join('')}</section>`).join('');
+  }
+
   function view(route) {
     if (route === 'papers') return list();
     const [, paperId, questionId] = route.split('/');
     const paper = papers.find(item => item.id === paperId);
     if (!paper) return list();
+    if (suites.has(paper)) return viewSuite(paper, route);
     const back = '<p class="breadcrumb"><a href="#papers">历年真题</a></p>';
     const root = 'paper/' + paper.id;
     if (!questionId) {

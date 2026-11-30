@@ -17,14 +17,19 @@
     })();
   </script>
   <link rel="stylesheet" href="math/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=129">
-  <script defer src="notes.js?v=127"></script>
+  <link rel="stylesheet" href="style.css?v=2025-exams">
+  <script defer src="notes.js?v=2025-exams"></script>
   <script defer src="quiz-bank.js?v=2"></script>
-  <script defer src="quiz.js?v=2"></script>
   <script defer src="papers-index.js?v=129"></script>
-  <script defer src="papers.js?v=127"></script>
-  <script defer src="major-quiz.js?v=129"></script>
-  <script defer src="app.js?v=129"></script>
+  <script defer src="paper-suites.js?v=midterm-suites-2026"></script>
+  <script defer src="papers.js?v=midterm-suites-2026"></script>
+  <script defer src="exam-archive.js"></script>
+  <script defer src="custom-quiz-bank.js"></script>
+  <script defer src="quiz.js?v=2025-exams"></script>
+  <script defer src="review-types.js"></script>
+  <script defer src="study-review.js"></script>
+  <script defer src="exam-practice.js?v=2025-exams"></script>
+  <script defer src="app.js?v=2025-exams"></script>
 </head>
 <body>
   <a class="skip" href="#main" id="skip-main">跳到正文</a>
@@ -56,11 +61,15 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar" aria-label="复习目录">
-      <a class="side-title directory-home" href="#topics">复习目录</a>
-      <nav id="chapter-nav" aria-label="考点目录"></nav>
-      <div class="side-title supplemental"><span class="side-mark" aria-hidden="true"></span>题目索引</div>
-      <nav id="index-nav" aria-label="题目索引"></nav>
+    <aside class="sidebar" aria-label="侧栏导航" hidden>
+      <div id="topic-sidebar" hidden>
+        <a class="side-title directory-home" href="#topics">复习目录</a>
+        <nav id="chapter-nav" aria-label="考点目录"></nav>
+      </div>
+      <div id="example-sidebar" hidden>
+        <div class="side-title supplemental"><span class="side-mark" aria-hidden="true"></span>题目索引</div>
+        <nav id="index-nav" aria-label="题目索引"></nav>
+      </div>
     </aside>
     <div class="main-wrap">
       <main id="main" tabindex="-1"></main>
