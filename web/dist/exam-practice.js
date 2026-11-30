@@ -1,0 +1,270 @@
+const examPractice = (() => {
+  const storageKey = 'calculus-review-exam-practice-v1';
+  const configurations = {
+    'engineering-analysis-midterm-2026': {
+      choice: {11:'C',12:'B',13:'D',14:'A',15:'A',16:'A',17:'D',18:'B',19:'C',20:'D'},
+    },
+    'mathematical-analysis-midterm-2026': {
+      choice: {11:'B',12:'A',13:['A','D','AD'],14:'D',15:'C',16:['A','C','AC'],17:'A',18:'A',19:'A',20:'C'},
+      multiple: [13,16],
+    },
+    'advanced-mathematics-a-midterm-2026': {
+      choice: {1:'D',2:'D',3:'D',4:'A',5:'D'},
+      points: {11:10,12:15,13:15},
+    },
+  };
+  const papers = [
+    ...globalThis.paperSuites.filter(paper => Object.hasOwn(configurations, paper.id)),
+    ...globalThis.archiveExamPapers,
+  ];
+  const paperById = new Map(papers.map(paper => [paper.id, paper]));
+  const mockId = 'custom-mock';
+  let progress = { drafts: {}, results: [] };
+  let notice = '';
+  let cannotSave = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved?.drafts && Array.isArray(saved.results)) progress = saved;
+  } catch {
+    cannotSave = true;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+      cannotSave = false;
+    } catch {
+      cannotSave = true;
+    }
+  }
+
+  function questionList(paper) {
+    if (paper.archive) return paper.questions;
+    let offset = 0;
+    const configuration = configurations[paper.id];
+    return paper.groups.flatMap(([group, count, points]) => {
+      const slice = paper.questions.slice(offset, offset + count);
+      offset += count;
+      return slice.map((q, index) => ({
+        ...q, group, label: '第 ' + (index + 1) + ' 题',
+        points: configuration.points?.[q.id] ?? points / count,
+        accepted: configuration.choice[q.id],
+        multiple: configuration.multiple?.includes(Number(q.id)),
+      }));
+    });
+  }
+
+  function restoreMock() {
+    const ids = progress.drafts[mockId]?.questionIds;
+    if (!ids) return;
+    const byQuestion = new Map(globalThis.customQuizBank.map(item => [item.id, item]));
+    const selected = ids.map(id => byQuestion.get(id));
+    if (selected.some(item => !item)) return;
+    const groups = [];
+    const questions = [];
+    for (const [kind, group] of [['choice', '选择题'], ['fill', '填空题'], ['written', '综合计算'], ['proof', '证明题']]) {
+      const items = selected.filter(item => item.kind === kind);
+      if (!items.length) continue;
+      groups.push([group, items.length, items.length * 5]);
+      items.forEach((item, index) => {
+        // Rotate the answer position across the paper. Keep it stable on reload.
+        const correct = (questions.length + 2) % 4;
+        const options = item.options.slice(1);
+        if (kind === 'choice') options.splice(correct, 0, item.options[0]);
+        questions.push({
+          ...item, group, source: '自编题 · ' + item.difficulty, origin: '自编题',
+          label: group + '第 ' + (index + 1) + ' 题', points: 5,
+          ...(kind === 'choice' ? { options: options.map((_, i) => 'ABCD'[i]), accepted: 'ABCD'[correct] } : {}),
+          prompt: item.prompt + (options.length ? '<ol type="A">' + options.map(option => '<li>' + option.html + '</li>').join('') + '</ol>' : ''),
+          explanation: item.solution,
+        });
+      });
+    }
+    paperById.set(mockId, { id: mockId, title: '自编模拟卷', archive: true, groups, questions });
+  }
+
+  function startMock() {
+    if (paperById.has(mockId)) return;
+    const ids = [];
+    // 20 questions, 8 / 8 / 4 across the three levels. Reserve space for proof and computation.
+    for (const [level, count] of [[1, 8], [2, 8], [3, 4]]) {
+      const pool = globalThis.customQuizBank.filter(item => item.level === level);
+      const chosen = new Set();
+      const required = level === 1 ? ['choice', 'fill'] : ['choice', 'fill', 'written', 'proof'];
+      for (const kind of required) {
+        const items = pool.filter(item => item.kind === kind);
+        if (items.length) chosen.add(items[Math.floor(Math.random() * items.length)]);
+      }
+      while (chosen.size < count) chosen.add(pool[Math.floor(Math.random() * pool.length)]);
+      ids.push(...[...chosen].map(item => item.id));
+    }
+    draftFor(mockId).questionIds = ids;
+    restoreMock();
+    save();
+  }
+  restoreMock();
+
+  function list() {
+    const history = progress.results.map(record => {
+      const paper = paperById.get(record.paperId) ?? (record.paperId === mockId ? { title: '自编模拟卷' } : null);
+      if (!paper) return '';
+      return '<li>' + safe(paper.title) + ' · ' + record.score + ' / ' + record.total + ' · ' +
+        safe(new Date(record.time).toLocaleString('zh-CN')) + '</li>';
+    }).join('');
+    const card = paper => {
+      const draft = progress.drafts[paper.id];
+      return '<a class="card" href="#quiz-exam/' + paper.id + '"><h2>' + safe(paper.title) +
+        '</h2><p>' + paper.questions.length + ' 题 · ' +
+        (draft?.phase === 'review' ? '继续核对' : draft?.phase === 'done' ? '查看成绩' :
+          draft ? '继续作答' : '开始作答') + '</p></a>';
+    };
+    const groups = [
+      ['2026–2027 学年 · 第一学期', papers.filter(paper => !paper.archive)],
+      ['2025–2026 学年 · 第一学期', papers.filter(paper => paper.archive && paper.term === '上')],
+      ['2025–2026 学年 · 第二学期', papers.filter(paper => paper.archive && paper.term === '下')],
+    ];
+    return '<section class="exam-paper-group"><h2>自编模拟卷</h2><p>20 题，L1、L2、L3 各 8、8、4 题。</p>' +
+      '<a class="button primary" href="#quiz-exam/' + mockId + '">' +
+      (progress.drafts[mockId]?.phase === 'done' ? '查看模拟卷成绩' : progress.drafts[mockId] ? '继续自编模拟卷' : '生成自编模拟卷') +
+      '</a></section>' + groups.map(([title, set]) => '<section class="exam-paper-group"><h2>' + title +
+      '</h2><div class="example-sources">' + set.map(card).join('') + '</div></section>').join('') +
+      '<section class="article section"><h2>考试记录</h2>' +
+      (history ? '<ul>' + history + '</ul>' : '<p>完成核对后保存本次成绩。</p>') + '</section>';
+  }
+
+  const action = (title, value, type = '') =>
+    '<button type="button" class="button ' + type + '" data-exam-action="' + value + '">' + title + '</button>';
+
+  function grade(q, value) {
+    const accepted = Array.isArray(q.accepted) ? q.accepted : [q.accepted];
+    return accepted.includes(value) ? q.points : 0;
+  }
+
+  function question(q, draft) {
+    const answer = draft.answers[q.id] ?? '';
+    const review = draft.phase === 'review' || draft.phase === 'done';
+    let response;
+    if (!review && q.accepted) {
+      response = '<div class="actions" role="group" aria-label="' + safe(q.label) + '答案">' +
+        (q.options ?? [...'ABCD']).map(letter =>
+          '<label class="exam-choice"><input type="' + (q.multiple ? 'checkbox' : 'radio') +
+          '" name="exam-choice-' + q.id + '" data-exam-choice="' + q.id +
+          '" value="' + letter + '"' + (answer.includes(letter) ? ' checked' : '') + '> ' + letter + '</label>'
+        ).join('') + '</div>';
+    } else if (!review) {
+      response = '<label>你的作答<textarea rows="' + (q.kind === 'written' || q.group.includes('解答') ? 5 : 2) +
+        '" data-exam-answer="' + q.id + '" autocomplete="off">' + safe(answer) + '</textarea></label>';
+    } else {
+      const awarded = q.accepted ? grade(q, answer) : draft.scores[q.id];
+      const scoring = q.accepted || draft.phase === 'done' ?
+        '<p>本题得分 ' + (awarded ?? 0) + ' / ' + q.points + '</p>' :
+        '<label>按参考解答自评得分（满分 ' + q.points + '）<input type="number" min="0" max="' +
+          q.points + '" step="any" data-exam-score="' + q.id + '" value="' + safe(awarded ?? '') + '"></label>';
+      response = '<p>你的作答</p><p class="exam-written-answer">' + (safe(answer) || '未作答') + '</p>' +
+        '<details><summary>' + (q.answerImage ? '原卷参考答案' : '参考答案与解析') + '</summary>' +
+        (q.answerImage ? paperImage(q.answerImage, q.label + '的原卷参考答案') : q.answer + q.explanation) +
+        '</details>' + scoring;
+    }
+    return '<article class="article paper-suite-question exam-question" id="exam-question-' + q.id +
+      '"><h3>' + safe(q.label) + '</h3><p class="muted">' + (q.origin ? '' : '历年真题 · ') + q.points + ' 分 · ' +
+      safe(q.source) + '</p>' + (q.promptImage ? paperImage(q.promptImage, q.label + '原题') : q.prompt) +
+      response + (review && q.origin ? '<p>' + button(q.topic, '回看考点笔记') + ' ' + button(q.id, '在例题库查看') + '</p>' : '') + '</article>';
+  }
+
+  function view(paperId) {
+    if (paperId === mockId) startMock();
+    const paper = paperById.get(paperId);
+    const header = heading(paper?.title ?? '考试自测',
+      paperId === mockId ? '按题型作答，交卷后核对答案与解析' : '按原卷顺序作答，交卷后核对答案与解析',
+      '<p class="breadcrumb"><a href="#quiz">随堂测验</a>' +
+      (paper ? ' / <a href="#quiz-exam">考试自测</a>' : '') + '</p>');
+    const status = [notice, cannotSave ? '当前浏览器无法保存进度。' : ''].filter(Boolean).join(' ');
+    const message = status ? '<p class="feedback" role="status">' + safe(status) + '</p>' : '';
+    if (!paper) return header + message + list();
+    const draft = progress.drafts[paperId] ?? { phase: 'answer', answers: {}, scores: {} };
+    const questions = questionList(paper);
+    const total = questions.reduce((sum, q) => sum + q.points, 0);
+    const score = draft.phase === 'done' ? '<p><strong>' + draft.score + ' / ' + total + ' 分</strong></p>' : '';
+    const scoringNote = paper.unofficialScoring ?
+      '<p class="muted">原卷分值未收录，自测按每题 1 分计。</p>' : '';
+    const rules = draft.phase === 'review' ?
+      '<p>选择题自动判分。填空题与解答题按参考解答自评，可以给步骤分。</p>' : '';
+    return header + '<div class="exam-practice" data-exam-paper="' + paperId + '">' + message + scoringNote + score + rules +
+      '<nav class="paper-suite-nav" aria-label="本卷题号">' +
+      questions.map(q => '<button type="button" class="button" data-exam-jump="' + q.id +
+        '" aria-label="' + safe(q.label) + '">' + (paperId === mockId ? questions.indexOf(q) + 1 : q.id) + '</button>').join('') + '</nav>' +
+      paper.groups.map(([group, , pts]) => '<section class="section paper-suite"><h2>' + safe(group) +
+        '（' + pts + ' 分）</h2>' + questions.filter(q => q.group === group).map(q => question(q, draft)).join('') +
+        '</section>').join('') + '<div class="actions quiz-actions">' +
+      (draft.phase === 'answer' ? action('交卷并核对', 'submit', 'primary') :
+        draft.phase === 'review' ? action('保存本次成绩', 'save', 'primary') : action('重新做这套卷', 'restart')) +
+      '</div></div>';
+  }
+
+  function draftFor(id) {
+    return progress.drafts[id] ??= { phase: 'answer', answers: {}, scores: {} };
+  }
+
+  function bind(main) {
+    main.addEventListener('input', event => {
+      const control = event.target;
+      const region = control.closest('[data-exam-paper]');
+      if (!region) return;
+      const { examAnswer, examChoice, examScore } = control.dataset;
+      if (!examAnswer && !examChoice && !examScore) return;
+      const draft = draftFor(region.dataset.examPaper);
+      if (examAnswer && draft.phase === 'answer') draft.answers[examAnswer] = control.value;
+      if (examChoice && draft.phase === 'answer') {
+        draft.answers[examChoice] = [...region.querySelectorAll('[data-exam-choice="' + examChoice + '"]:checked')]
+          .map(input => input.value).sort().join('');
+      }
+      if (examScore && draft.phase === 'review') {
+        if (!control.value || !control.validity.valid) delete draft.scores[examScore];
+        else draft.scores[examScore] = control.valueAsNumber;
+      }
+      save();
+    });
+    main.addEventListener('click', event => {
+      const control = event.target.closest('[data-exam-action], [data-exam-jump]');
+      const region = control?.closest('[data-exam-paper]');
+      if (!region) return;
+      if (control.dataset.examJump) {
+        document.getElementById('exam-question-' + control.dataset.examJump)?.scrollIntoView();
+        return;
+      }
+      const paper = paperById.get(region.dataset.examPaper);
+      const draft = draftFor(paper.id);
+      const questions = questionList(paper);
+      notice = '';
+      if (control.dataset.examAction === 'submit' && draft.phase === 'answer') {
+        draft.phase = 'review';
+        questions.filter(q => !q.accepted && !draft.answers[q.id]?.trim()).forEach(q => { draft.scores[q.id] = 0; });
+      }
+      if (control.dataset.examAction === 'save' && draft.phase === 'review') {
+        const unscored = questions.find(q => !q.accepted && !Number.isFinite(draft.scores[q.id]));
+        if (unscored) {
+          notice = '还有题目未核对。请先填写相应的自评分数。';
+          route(false);
+          document.querySelector('[data-exam-score="' + unscored.id + '"]')?.focus();
+          return;
+        }
+        const scores = questions.map(q => q.accepted ? grade(q, draft.answers[q.id]) : draft.scores[q.id]);
+        draft.score = Math.round(scores.reduce((sum, points) => sum + points, 0) * 100) / 100;
+        progress.results.unshift({
+          paperId: paper.id, time: Date.now(), score: draft.score,
+          total: questions.reduce((sum, q) => sum + q.points, 0),
+          missed: questions.filter((q, i) => scores[i] < q.points).map(q => q.id),
+        });
+        draft.phase = 'done';
+      }
+      if (control.dataset.examAction === 'restart' && draft.phase === 'done') {
+        delete progress.drafts[paper.id];
+        if (paper.id === mockId) paperById.delete(mockId);
+      }
+      save();
+      route();
+      main.focus({ preventScroll: true });
+    });
+  }
+  return { view, bind };
+})();

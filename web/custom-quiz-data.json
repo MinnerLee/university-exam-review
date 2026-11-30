@@ -1,0 +1,2893 @@
+[
+  {
+    "id": "custom-basic-limits-01",
+    "topic": "basic-limits",
+    "level": 1,
+    "title": "消掉指数的线性项",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}(e^{2x}-1-2x)/x^2$。",
+    "answer": "$2$",
+    "solution": "指数展开到二次，得到 $1+2x+2x^2+o(x^2)$；减掉常数和一次项，再除 $x^2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "漏乘二次幂的底数因子"
+      },
+      {
+        "text": "$4$",
+        "reason": "漏除平方项的阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "只展开到一次"
+      }
+    ]
+  },
+  {
+    "id": "custom-basic-limits-02",
+    "topic": "basic-limits",
+    "level": 1,
+    "title": "反正切与正弦的首个差异",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}(\\arctan x-\\sin x)/x^3$。",
+    "answer": "$- \\frac{1}{6}$",
+    "solution": "两项的一次系数都是 $1$。三次系数分别是 $-1/3$ 和 $-1/6$；做差得到 $-1/6$。",
+    "options": [
+      {
+        "text": "$- \\frac{1}{6}$",
+        "reason": ""
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "把减去负系数写成相加"
+      },
+      {
+        "text": "$\\frac{1}{6}$",
+        "reason": "颠倒相减顺序"
+      },
+      {
+        "text": "$- \\frac{1}{3}$",
+        "reason": "漏掉正弦三次项"
+      }
+    ]
+  },
+  {
+    "id": "custom-basic-limits-03",
+    "topic": "basic-limits",
+    "level": 1,
+    "title": "对数相减后比较阶数",
+    "kind": "fill",
+    "prompt": "求 $\\lim_{x\\to0}[\\ln(1+x)-x]/(1-\\cos x)$。",
+    "answer": "$-1$",
+    "solution": "分子展开为 $-x^2/2+o(x^2)$。分母为 $x^2/2+o(x^2)$；约去 $x^2$。",
+    "options": []
+  },
+  {
+    "id": "custom-basic-limits-04",
+    "topic": "basic-limits",
+    "level": 2,
+    "title": "两个偶函数的四次系数",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\cos(2x)-1+4(1-\\cos x)]/x^4$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "常数项消失。二次项为 $-2x^2+2x^2=0$；四次项系数为 $16/24-4/24$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "只展开到二阶"
+      },
+      {
+        "text": "$\\frac{2}{3}$",
+        "reason": "漏掉第二个余弦的四次项"
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "把第一项的符号反写"
+      }
+    ]
+  },
+  {
+    "id": "custom-basic-limits-05",
+    "topic": "basic-limits",
+    "level": 2,
+    "title": "复合对数的第四阶",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\ln(1+\\sin^2x)-x^2]/x^4$。",
+    "answer": "$- \\frac{5}{6}$",
+    "solution": "先把正弦平方得 $x^2-x^4/3+o(x^4)$。对数的二次项再贡献 $-x^4/2$，合计 $-5x^4/6$。",
+    "options": [
+      {
+        "text": "$- \\frac{5}{6}$",
+        "reason": ""
+      },
+      {
+        "text": "$- \\frac{1}{3}$",
+        "reason": "漏掉对数自己的二次项"
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "用正弦的一阶项到底"
+      },
+      {
+        "text": "$\\frac{5}{6}$",
+        "reason": "消项后符号写反"
+      }
+    ]
+  },
+  {
+    "id": "custom-basic-limits-06",
+    "topic": "basic-limits",
+    "level": 2,
+    "title": "反三角函数相消",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\arcsin x+\\arctan x-2x]/x^3$。",
+    "answer": "$- \\frac{1}{6}$",
+    "solution": "两项的一阶系数抵消。$\\arcsin x$ 给 $x^3/6$，$\\arctan x$ 给 $-x^3/3$，相加。",
+    "options": [
+      {
+        "text": "$- \\frac{1}{6}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{6}$",
+        "reason": "交换两个高阶贡献"
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "把正切三次项取正"
+      },
+      {
+        "text": "$- \\frac{1}{3}$",
+        "reason": "漏掉反正弦的三次系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-basic-limits-07",
+    "topic": "basic-limits",
+    "level": 3,
+    "title": "对称对数的五阶残差",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\ln((1+x)/(1-x))-2x-2x^3/3]/x^5$。",
+    "answer": "$\\frac{2}{5}$",
+    "solution": "拆成 $\\ln(1+x)-\\ln(1-x)$。偶次项全消，前三个奇次系数为 $2,2/3,2/5$。减去前两项再除以 $x^5$。",
+    "options": [
+      {
+        "text": "$\\frac{2}{5}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{5}$",
+        "reason": "只取一边"
+      },
+      {
+        "text": "$- \\frac{2}{5}$",
+        "reason": "交换两个对数顺序"
+      },
+      {
+        "text": "$0$",
+        "reason": "以为奇次项相消"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-01",
+    "topic": "simplify-expand",
+    "level": 1,
+    "title": "负无穷的根式有理化",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to-\\infty}x(\\sqrt{x^2+4}+x)$。",
+    "answer": "$-2$",
+    "solution": "分子乘共轭后得到 $4x/(\\sqrt{x^2+4}-x)$。因 $x<0$，根式除以 $x$ 趋于 $-1$；分母除以 $x$ 趋于 $-2$。",
+    "options": [
+      {
+        "text": "$-2$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "把负侧的根式提成正的x"
+      },
+      {
+        "text": "$-4$",
+        "reason": "遗漏共轭分母的第二项"
+      },
+      {
+        "text": "$0$",
+        "reason": "把差式趋零直接乘无穷"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-02",
+    "topic": "simplify-expand",
+    "level": 1,
+    "title": "端点的平方根尺度",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}\\arccos(1-2x)/\\sqrt x$。",
+    "answer": "$2$",
+    "solution": "令 $\\theta=\\arccos(1-2x)$，则 $2x=1-\\cos\\theta\\sim\\theta^2/2$。端点侧 $\\theta\\ge0$，开平方。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "漏掉参数2"
+      },
+      {
+        "text": "$4$",
+        "reason": "从平方关系直接读系数"
+      },
+      {
+        "text": "$\\sqrt{2}$",
+        "reason": "漏用余弦的二分之一"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-03",
+    "topic": "simplify-expand",
+    "level": 1,
+    "title": "两个立方根做差",
+    "kind": "fill",
+    "prompt": "求 $\\lim_{x\\to0}[\\sqrt[3]{1+2x}-\\sqrt[3]{1-x}]/x$。",
+    "answer": "$1$",
+    "solution": "记两根为 $a,b$，则 $(a-b)(a^2+ab+b^2)=3x$，而括号趋于 $3$。",
+    "options": []
+  },
+  {
+    "id": "custom-simplify-expand-04",
+    "topic": "simplify-expand",
+    "level": 2,
+    "title": "根式有理化后减去截距",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to+\\infty}x[\\sqrt{x^2+6x+4}-x-3]$。",
+    "answer": "$- \\frac{5}{2}$",
+    "solution": "把 $x+3$ 整体作为共轭因子，平方差为 $-5$。分母 $\\sqrt{x^2+6x+4}+x+3$ 除以 $x$ 趋于 $2$。",
+    "options": [
+      {
+        "text": "$- \\frac{5}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$-5$",
+        "reason": "分母只保留一个x"
+      },
+      {
+        "text": "$\\frac{5}{2}$",
+        "reason": "共轭平方差写反"
+      },
+      {
+        "text": "$3$",
+        "reason": "截距当所求修正量"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-05",
+    "topic": "simplify-expand",
+    "level": 2,
+    "title": "指数根式一次项抵消",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}(\\sqrt{e^{2x}+3}-2-x/2)/x^2$。",
+    "answer": "$\\frac{7}{16}$",
+    "solution": "设 $u=e^{2x}-1=2x+2x^2+o(x^2)$，展开 $\\sqrt{4+u}=2+u/4-u^2/64+o(u^2)$。二次系数为 $1/2-1/16$。",
+    "options": [
+      {
+        "text": "$\\frac{7}{16}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "只做外层的一次展开"
+      },
+      {
+        "text": "$\\frac{1}{16}$",
+        "reason": "只保留外层二次修正"
+      },
+      {
+        "text": "$- \\frac{7}{16}$",
+        "reason": "整体二次系数变号"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-06",
+    "topic": "simplify-expand",
+    "level": 2,
+    "title": "相近分母先通分",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}\\frac{1}{x}[\\frac1{\\sin x}-\\frac1x]$。",
+    "answer": "$\\frac{1}{6}$",
+    "solution": "通分成 $(x-\\sin x)/(x^2\\sin x)$。分子等价于 $x^3/6$，分母等价于 $x^3$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{6}$",
+        "reason": ""
+      },
+      {
+        "text": "$- \\frac{1}{6}$",
+        "reason": "通分分子顺序写反"
+      },
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": "忽略三阶阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "等价替换后错误消项"
+      }
+    ]
+  },
+  {
+    "id": "custom-simplify-expand-07",
+    "topic": "simplify-expand",
+    "level": 3,
+    "title": "端点反三角的第二个系数",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}[\\arcsin(1-x)-\\pi/2+\\sqrt{2x}]/x^{3/2}$。",
+    "answer": "$- \\frac{\\sqrt{2}}{12}$",
+    "solution": "用 $\\arcsin(1-x)=\\pi/2-2\\arcsin\\sqrt{x/2}$。展开后线性根式抵消，保留 $-2(x/2)^{3/2}/6$。",
+    "options": [
+      {
+        "text": "$- \\frac{\\sqrt{2}}{12}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{\\sqrt{2}}{12}$",
+        "reason": "把端点展开方向写反"
+      },
+      {
+        "text": "$- \\frac{\\sqrt{2}}{6}$",
+        "reason": "忘掉自变量的缩放"
+      },
+      {
+        "text": "$- \\frac{1}{12}$",
+        "reason": "漏掉根式系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-power-limits-01",
+    "topic": "power-limits",
+    "level": 1,
+    "title": "趋零底数的变指数",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}(x^2)^{1/\\ln x+\\sqrt x}$。",
+    "answer": "$e^{2}$",
+    "solution": "取对数得 $2+2\\sqrt{x}\\ln x$；后项趋于零，再恢复指数。",
+    "options": [
+      {
+        "text": "$e^{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "忽略1除以对数的贡献"
+      },
+      {
+        "text": "$e$",
+        "reason": "漏掉平方因子"
+      },
+      {
+        "text": "$e^{-2}$",
+        "reason": "误把对数抵消当成变号"
+      }
+    ]
+  },
+  {
+    "id": "custom-power-limits-02",
+    "topic": "power-limits",
+    "level": 1,
+    "title": "无穷底数的趋零指数",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to\\infty}(x^3+1)^{1/\\ln(2x)}$。",
+    "answer": "$e^{3}$",
+    "solution": "分解 $\\ln(x^3+1)=3\\ln x+\\ln(1+x^{-3})$。分母等于 $\\ln x+\\ln2$，对数之比趋于 $3$。",
+    "options": [
+      {
+        "text": "$e^{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$e$",
+        "reason": "漏掉最高次幂"
+      },
+      {
+        "text": "$e^{\\frac{3}{2}}$",
+        "reason": "把ln(2x)误拆成2ln x"
+      },
+      {
+        "text": "$3$",
+        "reason": "忘还原为幂"
+      }
+    ]
+  },
+  {
+    "id": "custom-power-limits-03",
+    "topic": "power-limits",
+    "level": 1,
+    "title": "分子和分母都趋于无穷的底数",
+    "kind": "fill",
+    "prompt": "求 $\\lim_{x\\to+\\infty}[(2x-1)/(2x+3)]^x$。",
+    "answer": "$e^{-2}$",
+    "solution": "底数减 $1$ 得 $-4/(2x+3)$，乘 $x$ 趋于 $-2$。底数最终为正，取指数。",
+    "options": []
+  },
+  {
+    "id": "custom-power-limits-04",
+    "topic": "power-limits",
+    "level": 2,
+    "title": "两幂相减改比分解",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[(1+x)^{1/x}-(1-x)^{-1/x}]/x$。",
+    "answer": "$- e$",
+    "solution": "两个指数分别为 $1-x/2+O(x^2)$、$1+x/2+O(x^2)$。指数相减除以 $x$ 趋于 $-1$，乘共同的指数极限 $e$。",
+    "options": [
+      {
+        "text": "$- e$",
+        "reason": ""
+      },
+      {
+        "text": "$e$",
+        "reason": "交换相减顺序"
+      },
+      {
+        "text": "$0$",
+        "reason": "把两式直接换成e"
+      },
+      {
+        "text": "$- \\frac{e}{2}$",
+        "reason": "只保留一边的指数修正"
+      }
+    ]
+  },
+  {
+    "id": "custom-power-limits-05",
+    "topic": "power-limits",
+    "level": 2,
+    "title": "对数放大后的修正量",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}\\ln x\\,[x^{1/\\ln x+1/(\\ln x)^2}-e]$。",
+    "answer": "$e$",
+    "solution": "原幂化成 $e\\,e^{1/\\ln x}$，令 $u=1/\\ln x$，剩下 $e(e^u-1)/u$。",
+    "options": [
+      {
+        "text": "$e$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "忘记共同因子e"
+      },
+      {
+        "text": "$0$",
+        "reason": "忽略补偿因子"
+      },
+      {
+        "text": "$- e$",
+        "reason": "把负侧极限当成变号"
+      }
+    ]
+  },
+  {
+    "id": "custom-power-limits-06",
+    "topic": "power-limits",
+    "level": 2,
+    "title": "底数二阶、指数含一阶扰动",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[(1+x^2)^{1/x^2+1/x}-e]/x$。",
+    "answer": "$e$",
+    "solution": "取对数并用 $\\ln(1+x^2)=x^2-x^4/2+O(x^6)$。乘指数后等于 $1+x+O(x^2)$；还原得到 $e(1+x+O(x^2))$。",
+    "options": [
+      {
+        "text": "$e$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "漏掉指数的1/x修正"
+      },
+      {
+        "text": "$1$",
+        "reason": "还原指数时漏乘e"
+      },
+      {
+        "text": "$- e$",
+        "reason": "把对数得到的一次项变号"
+      }
+    ]
+  },
+  {
+    "id": "custom-estimates-01",
+    "topic": "estimates",
+    "level": 1,
+    "title": "移动系数与振荡夹逼",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}(\\sqrt{1+x^2\\sin^2(1/x)}-1)/|x|$。",
+    "answer": "$0$",
+    "solution": "有理化后分子为 $x^2\\sin^2(1/x)$，分母至少为 $2|x|$。整个式子夹在 $0$ 和 $|x|/2$ 之间。",
+    "options": [
+      {
+        "text": "$0$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "把振荡的上界当极限"
+      },
+      {
+        "text": "$1$",
+        "reason": "先把正弦平方当常数且漏掉共轭"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "只看1除以绝对值"
+      }
+    ]
+  },
+  {
+    "id": "custom-estimates-02",
+    "topic": "estimates",
+    "level": 1,
+    "title": "常数项归一化后比较和式",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{n\\to\\infty}\\sum_{k=1}^n k/(n^2+k)$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "每项介于 $k/(n^2+n)$ 与 $k/n^2$ 之间。求和用 $n(n+1)/2$，上下界都趋于 $1/2$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "逐项趋零就把全和判零"
+      },
+      {
+        "text": "$1$",
+        "reason": "用粗上界当等式"
+      },
+      {
+        "text": "$2$",
+        "reason": "求和后把系数取倒数"
+      }
+    ]
+  },
+  {
+    "id": "custom-estimates-03",
+    "topic": "estimates",
+    "level": 2,
+    "title": "绝对值的黎曼和",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{n\\to\\infty}\\frac1{n^2}\\sum_{k=1}^n|2k-n|$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "先把每项写成 $|2k/n-1|/n$。在 $[0,1/2]$ 积 $1-2t$，在 $[1/2,1]$ 积 $2t-1$，各得 $1/4$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "不去绝对值直接积分"
+      },
+      {
+        "text": "$\\frac{1}{4}$",
+        "reason": "只积分一半"
+      },
+      {
+        "text": "$1$",
+        "reason": "用矩形上界代替面积"
+      }
+    ]
+  },
+  {
+    "id": "custom-estimates-04",
+    "topic": "estimates",
+    "level": 2,
+    "title": "和式拆除首项再定极限",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{n\\to\\infty}[\\sum_{k=1}^n(1+k/n)^2-n] /n$。",
+    "answer": "$\\frac{4}{3}$",
+    "solution": "把 $-n$ 分到每项，平方展开后变成 $\\sum[2k/n^2+k^2/n^3]$。两项分别趋于 $1$ 和 $1/3$。",
+    "options": [
+      {
+        "text": "$\\frac{4}{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{7}{3}$",
+        "reason": "没有扣除n"
+      },
+      {
+        "text": "$1$",
+        "reason": "漏掉平方和"
+      },
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": "漏掉一次和"
+      }
+    ]
+  },
+  {
+    "id": "custom-estimates-05",
+    "topic": "estimates",
+    "level": 3,
+    "title": "消去积分主项后的和式",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{n\\to\\infty}[\\sum_{k=1}^n(k/n)^3-n/4]$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "立方和为 $n^2(n+1)^2/4$。除以 $n^3$ 得 $n/4+1/2+1/(4n)$，消掉发散项即可。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{4}$",
+        "reason": "把积分主系数当修正量"
+      },
+      {
+        "text": "$1$",
+        "reason": "漏掉主项分母4"
+      },
+      {
+        "text": "$0$",
+        "reason": "把积分近似当精确等式"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-01",
+    "topic": "midterm-sequences",
+    "level": 1,
+    "title": "递推先保区间",
+    "kind": "choice",
+    "prompt": "设 $a_1=1$，$a_{n+1}=\\sqrt{2+a_n}$，求极限。",
+    "answer": "$2$",
+    "solution": "若 $1\\le a_n<2$，则 $1<a_{n+1}<2$。比较 $2+a_n$ 与 $a_n^2$ 可知递增。有界收敛，解 $L^2=L+2$，区间只留 $2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$-1$",
+        "reason": "保留了固定点的负根"
+      },
+      {
+        "text": "$1$",
+        "reason": "把初值当成固定点"
+      },
+      {
+        "text": "$0$",
+        "reason": "把根式无穷递推当作趋零"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-02",
+    "topic": "midterm-sequences",
+    "level": 1,
+    "title": "Stolz 消掉求和符号",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{n\\to\\infty}n^{-3}\\sum_{k=1}^n k^2$。",
+    "answer": "$\\frac{1}{3}$",
+    "solution": "分母严格递增趋于无穷。差分比为 $(n+1)^2/(3n^2+3n+1)$，取极限得到 $1/3$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "只取末项估算全和"
+      },
+      {
+        "text": "$0$",
+        "reason": "把每一个固定项的极限相加"
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "误用一次求和系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-03",
+    "topic": "midterm-sequences",
+    "level": 2,
+    "title": "交错递推先取偏差",
+    "kind": "choice",
+    "prompt": "设 $a_1=2$，$a_{n+1}=3/(2+a_n)$，求 $\\lim a_n$。",
+    "answer": "$1$",
+    "solution": "所有项正。用 $a_{n+1}-1=-(a_n-1)/(2+a_n)$，得误差绝对值至多每步减半，故收敛到 $1$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$-3$",
+        "reason": "错保留负固定点"
+      },
+      {
+        "text": "$2$",
+        "reason": "把初值当极限"
+      },
+      {
+        "text": "$0$",
+        "reason": "将交错当作趋于零"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-04",
+    "topic": "midterm-sequences",
+    "level": 2,
+    "title": "指数归一化的比值递推",
+    "kind": "choice",
+    "prompt": "设 $a_n=\\sum_{k=1}^n k2^k$，求 $\\lim a_n/(n2^n)$。",
+    "answer": "$2$",
+    "solution": "Stolz 的分母差是 $(n+2)2^n$，分子差为 $(n+1)2^{n+1}$；化简得到 $2(n+1)/(n+2)$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "分母差漏掉相邻指数因子"
+      },
+      {
+        "text": "$4$",
+        "reason": "分子权重多乘一个2"
+      },
+      {
+        "text": "$0$",
+        "reason": "认为指数分母一定更快"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-05",
+    "topic": "midterm-sequences",
+    "level": 3,
+    "title": "倒数平方的离散增量",
+    "kind": "choice",
+    "prompt": "设 $0<a_1<1$，$a_{n+1}=a_n/(1+a_n^2)$，求 $\\lim na_n^2$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "正项严格递减，固定点方程只允许极限 $0$。设 $b_n=a_n^{-2}$，则 $b_{n+1}-b_n=2+a_n^2\\to2$。Stolz 给 $b_n/n\\to2$，取倒数。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "平方展开漏掉中间项"
+      },
+      {
+        "text": "$2$",
+        "reason": "忘记取倒数"
+      },
+      {
+        "text": "$0$",
+        "reason": "只看到原递推趋零"
+      }
+    ]
+  },
+  {
+    "id": "custom-lhopital-conditions-01",
+    "topic": "lhopital-conditions",
+    "level": 1,
+    "title": "非未定式的误判",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}(2+\\sin x)/x$。",
+    "answer": "$\\infty$",
+    "solution": "分子趋于 $2$，分母从正侧趋于零，所以整体趋于正无穷。求导比在这里没有判定作用。",
+    "options": [
+      {
+        "text": "$\\infty$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "非0比0时直接洛必达"
+      },
+      {
+        "text": "$0$",
+        "reason": "把分母趋零套作乘积"
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "把分子分母颠倒再代入"
+      }
+    ]
+  },
+  {
+    "id": "custom-lhopital-conditions-02",
+    "topic": "lhopital-conditions",
+    "level": 1,
+    "title": "先缩放再看导数比",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0^+}[x^2\\sin(1/x)+3x]/x$。",
+    "answer": "$3$",
+    "solution": "把分式拆成 $3+x\\sin(1/x)$。后一项的绝对值不超过 $x$，所以趋于零。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "只检验振荡项"
+      },
+      {
+        "text": "$2$",
+        "reason": "把导数比的下极限当极限"
+      },
+      {
+        "text": "$4$",
+        "reason": "把导数比的上极限当极限"
+      }
+    ]
+  },
+  {
+    "id": "custom-lhopital-conditions-03",
+    "topic": "lhopital-conditions",
+    "level": 2,
+    "title": "有界振荡下的无穷比",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to+\\infty}(x+\\sin x)/x$。",
+    "answer": "$1$",
+    "solution": "分拆为 $1+\\sin x/x$，由夹逼后半趋零。若先求导得到 $1+\\cos x$，它振荡并不决定原式。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "只处理正弦项"
+      },
+      {
+        "text": "$2$",
+        "reason": "把导数比的最大值当极限"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "把分子发散当商发散"
+      }
+    ]
+  },
+  {
+    "id": "custom-lhopital-conditions-04",
+    "topic": "lhopital-conditions",
+    "level": 2,
+    "title": "趋同非零量的差要整体处理",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0} [\\ln(2+x)-\\ln(2-x)]/x$。",
+    "answer": "$1$",
+    "solution": "整体分子趋零，分母趋零且导数是 $1$。分子导数为 $1/(2+x)+1/(2-x)$，代零后为 $1$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "漏掉内层导数的负号"
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "只求一项导数"
+      },
+      {
+        "text": "$-1$",
+        "reason": "相减顺序反了"
+      }
+    ]
+  },
+  {
+    "id": "custom-lhopital-conditions-05",
+    "topic": "lhopital-conditions",
+    "level": 3,
+    "title": "导数比振幅随靠近零点变大",
+    "kind": "written",
+    "prompt": "求 $\\lim_{x\\to0}x^3\\sin(1/x^3)/x^2$，并解释求导比为何失效。",
+    "answer": "$0$",
+    "solution": "约分得 $x\\sin(1/x^3)$，由绝对值夹逼得零。导数比是 $3\\sin(1/x^3)/2-3\\cos(1/x^3)/(2x^3)$，在余弦取正负一的两列点上无统一极限。",
+    "options": []
+  },
+  {
+    "id": "custom-lhopital-conditions-06",
+    "topic": "lhopital-conditions",
+    "level": 3,
+    "title": "从导数比振荡反推低阶消项",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[e^x-1-x+x^4\\sin(1/x^3)]/x^2$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "指数余项除以 $x^2$ 趋于 $1/2$。振荡项约成 $x^2\\sin(1/x^3)$，其绝对值被 $x^2$ 控制。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "指数二阶系数漏阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "把全部分子视为振荡"
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "把减去线性项当成减二次系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-limit-constraints-01",
+    "topic": "limit-constraints",
+    "level": 1,
+    "title": "分子缺掉哪一阶",
+    "kind": "choice",
+    "prompt": "若 $\\lim_{x\\to0}[\\ln(1+ax)-x]/x^2$ 有限，求 $a$。",
+    "answer": "$1$",
+    "solution": "展开分子为 $(a-1)x-a^2x^2/2+o(x^2)$。非零的一次项除以 $x^2$ 会发散，故 $a-1=0$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "误令被减项的系数为零"
+      },
+      {
+        "text": "$-1$",
+        "reason": "把两项系数相加"
+      },
+      {
+        "text": "$2$",
+        "reason": "误把二阶系数等于目标"
+      }
+    ]
+  },
+  {
+    "id": "custom-limit-constraints-02",
+    "topic": "limit-constraints",
+    "level": 1,
+    "title": "由极限复原函数值",
+    "kind": "choice",
+    "prompt": "设 $f$ 在 $0$ 连续且 $\\lim_{x\\to0}[\\sqrt{1+f(x)}-2]/x=3$，求 $f(0)$。",
+    "answer": "$3$",
+    "solution": "商有限且分母趋零，分子趋零。所以 $\\sqrt{1+f(x)}\\to2$，平方得 $f(x)\\to3$，再用连续性。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "把根式极限当函数值"
+      },
+      {
+        "text": "$4$",
+        "reason": "平方后忘减1"
+      },
+      {
+        "text": "$6$",
+        "reason": "使用了极限值3但没有乘回趋零分母"
+      }
+    ]
+  },
+  {
+    "id": "custom-limit-constraints-03",
+    "topic": "limit-constraints",
+    "level": 2,
+    "title": "两阶消项反求参数组合",
+    "kind": "choice",
+    "prompt": "若 $\\lim_{x\\to0}(e^x-1-ax-bx^2)/x^3$ 有限，求 $a+2b$。",
+    "answer": "$2$",
+    "solution": "先令一次系数 $1-a=0$，再令二次系数 $1/2-b=0$。代入得到 $1+2(1/2)=2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "只算a+b"
+      },
+      {
+        "text": "$1$",
+        "reason": "漏掉二次匹配"
+      },
+      {
+        "text": "$3$",
+        "reason": "把二次系数设为1"
+      }
+    ]
+  },
+  {
+    "id": "custom-limit-constraints-04",
+    "topic": "limit-constraints",
+    "level": 2,
+    "title": "剥去指数外壳反推二阶导",
+    "kind": "choice",
+    "prompt": "设 $f$ 在零点二阶可导且 $\\lim_{x\\to0}(e^{f(x)}-1)/x^2=3$。求 $f''(0)$。",
+    "answer": "$6$",
+    "solution": "先从极限推出 $f(0)=0$；令 $h=e^{f(x)}-1$ 后用 $f(x)=\\ln(1+h)\\sim h$。得到 $f(x)=3x^2+o(x^2)$，于是 $f'(0)=0$，二阶导是 $6$。",
+    "options": [
+      {
+        "text": "$6$",
+        "reason": ""
+      },
+      {
+        "text": "$3$",
+        "reason": "系数没有乘2的阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "把一阶结论搬到二阶"
+      },
+      {
+        "text": "$9$",
+        "reason": "误把二阶项平方"
+      }
+    ]
+  },
+  {
+    "id": "custom-limit-constraints-05",
+    "topic": "limit-constraints",
+    "level": 3,
+    "title": "双层三角条件反求三阶导",
+    "kind": "choice",
+    "prompt": "设 $f$ 在零点三阶可导、$f(0)=0$，且 $\\sin(f(x))=x+x^3+o(x^3)$。求 $f'''(0)$。",
+    "answer": "$7$",
+    "solution": "连续性保证局部可取反正弦。令 $u=x+x^3+o(x^3)$，则 $\\arcsin u=u+u^3/6+o(u^3)$。三次系数 $7/6$ 乘 $3!$。",
+    "options": [
+      {
+        "text": "$7$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "只保留内层给定的三次系数"
+      },
+      {
+        "text": "$5$",
+        "reason": "反正弦的三次项符号写反"
+      },
+      {
+        "text": "$\\frac{7}{6}$",
+        "reason": "没有乘三阶阶乘"
+      }
+    ]
+  },
+  {
+    "id": "custom-continuity-01",
+    "topic": "continuity",
+    "level": 1,
+    "title": "拼接点左右都是有限时",
+    "kind": "choice",
+    "prompt": "若 $x<0$ 时 $f(x)=(e^{ax}-1)/x$，$x\\ge0$ 时 $f(x)=1+x$，求使 $f$ 连续的 $a$。",
+    "answer": "$1$",
+    "solution": "左极限是 $a$，右极限与点值都是 $1$。由连续性要求三者相等。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "误把分子趋零当商趋零"
+      },
+      {
+        "text": "$-1$",
+        "reason": "把左侧换元引入的负号保留在结果里"
+      },
+      {
+        "text": "$2$",
+        "reason": "把无关的一阶导当成连续条件"
+      }
+    ]
+  },
+  {
+    "id": "custom-continuity-02",
+    "topic": "continuity",
+    "level": 1,
+    "title": "绝对值左右分开的跳跃幅度",
+    "kind": "choice",
+    "prompt": "设 $f(x)=|x|/\\sin x$，求 $f(0+)-f(0-)$。",
+    "answer": "$2$",
+    "solution": "用 $\\sin x\\sim x$，右侧极限为 $1$，左侧为 $-1$。按右减左得 $2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "漏掉绝对值的左侧变号"
+      },
+      {
+        "text": "$1$",
+        "reason": "只算右极限"
+      },
+      {
+        "text": "$-2$",
+        "reason": "把跳跃量顺序颠倒"
+      }
+    ]
+  },
+  {
+    "id": "custom-continuity-03",
+    "topic": "continuity",
+    "level": 1,
+    "title": "复合能消除跳跃",
+    "kind": "fill",
+    "prompt": "设 $h(x)=\\arctan(1/x)$（$x\\ne0$），$g(x)=\\cos h(x)$。为使 $g$ 在零点连续，应取 $g(0)$ 为多少？",
+    "answer": "$0$",
+    "solution": "$h$ 的两侧极限为 $\\pm\\pi/2$。余弦在两点连续且都为零，所以两侧 $g$ 同趋零。",
+    "options": []
+  },
+  {
+    "id": "custom-continuity-04",
+    "topic": "continuity",
+    "level": 2,
+    "title": "可去点和分段边界分开检查",
+    "kind": "fill",
+    "prompt": "令 $f(x)=(x^2-1)/(x-1)$（$x<2$ 且 $x\\ne1$），$f(x)=a$（$x=1$），$f(x)=bx$（$x\\ge2$）。若全实轴连续，求 $a+b$。",
+    "answer": "$\\frac{7}{2}$",
+    "solution": "左部约为 $x+1$，在 $1$ 处补 $a=2$。在 $2$ 处左极限 $3$，右侧及点值 $2b$，得 $b=3/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-continuity-05",
+    "topic": "continuity",
+    "level": 2,
+    "title": "每个周期断点的可去补值",
+    "kind": "fill",
+    "prompt": "求 $f(x)=\\sin(2x)/\\sin x$ 经过连续延拓后的 $f(0)+f(\\pi)$。",
+    "answer": "$0$",
+    "solution": "定义域内化为 $2\\cos x$，这个式子在全实轴连续。补值分别为 $2$ 与 $-2$。",
+    "options": []
+  },
+  {
+    "id": "custom-continuity-06",
+    "topic": "continuity",
+    "level": 3,
+    "title": "用介值定理定位自映射不动点",
+    "kind": "proof",
+    "prompt": "设 $f:[0,1]\\to[0,1]$ 连续，且 $f(0)>0,f(1)<1$。证明存在 $c\\in(0,1)$ 使 $f(f(c))=c$。",
+    "answer": "取 $f$ 的不动点。",
+    "solution": "设 $g(x)=f(x)-x$，则 $g(0)>0$、$g(1)<0$。介值定理给内点 $c$ 使 $g(c)=0$。从 $f(c)=c$ 再应用一次 $f$ 得目标。",
+    "options": []
+  },
+  {
+    "id": "custom-continuity-07",
+    "topic": "continuity",
+    "level": 3,
+    "title": "零点振荡经乘积变连续",
+    "kind": "written",
+    "prompt": "设 $x\\ne0$ 时 $f(x)=|\\sin(1/x)|/(1+|\\sin(1/x)|)$。求可使 $g(x)=(e^x-1)f(x)/x^a$ 在 $0$ 处连续的最大整数 $a$，在 $0$ 处允许补值。",
+    "answer": "$0$",
+    "solution": "当 $a=0$，因 $0\\le f\\le1/2$ 得极限零。取正侧两列点令正弦绝对值为 $0$ 与 $1$，$a=1$ 时对应极限 $0$ 和 $1/2$，$a>1$ 时第二列发散。所以最大整数为零。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-01",
+    "topic": "derivative-definition",
+    "level": 1,
+    "title": "绝对值出现在两个因子",
+    "kind": "choice",
+    "prompt": "求 $f(x)=x|x|\\cos x$ 的 $f'(0)$。",
+    "answer": "$0$",
+    "solution": "差商是 $|x|\\cos x$，被 $|x|$ 夹住，所以双侧都为零。",
+    "options": [
+      {
+        "text": "$0$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "把绝对值除以x当最终差商"
+      },
+      {
+        "text": "$-1$",
+        "reason": "只保留左侧符号"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "把分母趋零直接判发散"
+      }
+    ]
+  },
+  {
+    "id": "custom-derivative-definition-02",
+    "topic": "derivative-definition",
+    "level": 1,
+    "title": "右段的可导条件含点值",
+    "kind": "choice",
+    "prompt": "设 $f(x)=x^2$（$x\\le1$），$f(x)=ax+b$（$x>1$）。若 $f$ 在 $1$ 可导，求 $a-b$。",
+    "answer": "$3$",
+    "solution": "先连续得 $a+b=1$，再比较左右导数得 $a=2$。所以 $b=-1$，差是 $3$。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "只用连续方程"
+      },
+      {
+        "text": "$2$",
+        "reason": "求完a忘记b"
+      },
+      {
+        "text": "$0$",
+        "reason": "把常数项和导数设为相同"
+      }
+    ]
+  },
+  {
+    "id": "custom-derivative-definition-03",
+    "topic": "derivative-definition",
+    "level": 1,
+    "title": "分段首项决定可导",
+    "kind": "written",
+    "prompt": "令 $f(0)=0$，$f(x)=x\\sin(1/x)$（$x\\ne0$）。判断 $0$ 处是否可导并说明理由。",
+    "answer": "连续，导数不存在。",
+    "solution": "函数值被 $-|x|$ 和 $|x|$ 夹住。差商是 $\\sin(1/x)$，取正侧两列点分别落在正弦的最大点和最小点，极限不同。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-04",
+    "topic": "derivative-definition",
+    "level": 2,
+    "title": "二阶拼接的第三个条件",
+    "kind": "fill",
+    "prompt": "设左段为 $e^x$，右段为 $1+ax+bx^2+cx^3$，分界为 $0$。若在 $0$ 二阶可导，求 $a+2b$。",
+    "answer": "$2$",
+    "solution": "左右点值已相等。比较一次导得 $a=1$，比较二次导得 $2b=1$；$c$ 不进入这两个条件。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-05",
+    "topic": "derivative-definition",
+    "level": 2,
+    "title": "零阶余项不保证导函数连续",
+    "kind": "proof",
+    "prompt": "令 $f(0)=0$、$f(x)=x^2\\cos(1/x)$。证明 $f$ 在 $0$ 可导但 $f'$ 在 $0$ 不连续。",
+    "answer": "$f'(0)=0$。",
+    "solution": "差商被 $|x|$ 控制。对 $x\\ne0$ 求导得 $2x\\cos(1/x)+\\sin(1/x)$，选两列点令正弦分别为 $1$ 与 $-1$，贡献的极限不同。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-06",
+    "topic": "derivative-definition",
+    "level": 2,
+    "title": "对称差商反推一阶量",
+    "kind": "fill",
+    "prompt": "设 $f$ 在 $1$ 可导，且 $\\lim_{h\\to0}[f(1+2h)-f(1-h)]/h=12$，求 $f'(1)$。",
+    "answer": "$4$",
+    "solution": "加减 $f(1)$。前半除以 $2h$ 得 $2f'(1)$；后半按原增量 $-h$ 组织得 $f'(1)$。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-07",
+    "topic": "derivative-definition",
+    "level": 3,
+    "title": "差分抽取三阶导数",
+    "kind": "fill",
+    "prompt": "设 $f$ 在 $0$ 三阶可导，求 $\\lim_{h\\to0}[f(2h)-2f(h)+2f(-h)-f(-2h)]/h^3$。",
+    "answer": "$2f'''(0)$。",
+    "solution": "对四个自变量各展开到三阶。常数、一次和二次项系数分别为 $0,0,0$，三次权重为 $8-2-2+8=12$。乘 $f'''(0)/6$。",
+    "options": []
+  },
+  {
+    "id": "custom-derivative-definition-08",
+    "topic": "derivative-definition",
+    "level": 3,
+    "title": "用差商辨别尖点阶数",
+    "kind": "written",
+    "prompt": "设 $f(x)=|x|^{5/2}\\sin(1/\\sqrt{|x|})$（$x\\ne0$），$f(0)=0$。求 $f'(0)$ 并判断 $f''(0)$。",
+    "answer": "一阶导为零，二阶导不存在。",
+    "solution": "第一次差商被 $|x|^{3/2}$ 控制。对 $x>0$ 先求导再除以 $x$，得 $(5/2)\\sqrt x\\sin(1/\\sqrt x)-(1/2)\\cos(1/\\sqrt x)$，两列余弦正负一使二阶右差商不同。",
+    "options": []
+  },
+  {
+    "id": "custom-differentiation-01",
+    "topic": "differentiation",
+    "level": 1,
+    "title": "两个零因子改求二阶",
+    "kind": "choice",
+    "prompt": "求 $[(e^x-1)\\ln(1+2x)\\cos x]''_{x=0}$。",
+    "answer": "$4$",
+    "solution": "前两因子均有一次零点，线性项分别为 $x,2x$。乘第三因子的常数 $1$ 得二次系数 $2$，乘 $2!$。",
+    "options": [
+      {
+        "text": "$4$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "系数未乘阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "把一阶导为零搬到二阶"
+      },
+      {
+        "text": "$8$",
+        "reason": "重复乘内函数导数"
+      }
+    ]
+  },
+  {
+    "id": "custom-differentiation-02",
+    "topic": "differentiation",
+    "level": 1,
+    "title": "隐函数求导先代点",
+    "kind": "choice",
+    "prompt": "若 $e^{xy}+y=2$ 且 $y(0)=1$，求 $y'(0)$。",
+    "answer": "$-1$",
+    "solution": "求导为 $e^{xy}(y+xy')+y'=0$。代点得 $1+y'(0)=0$。",
+    "options": [
+      {
+        "text": "$-1$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "移项符号反了"
+      },
+      {
+        "text": "$0$",
+        "reason": "忘记求xy的导数时有y"
+      },
+      {
+        "text": "$-2$",
+        "reason": "把右端常数代入指数"
+      }
+    ]
+  },
+  {
+    "id": "custom-differentiation-03",
+    "topic": "differentiation",
+    "level": 1,
+    "title": "内层驻点的复合二阶导",
+    "kind": "fill",
+    "prompt": "求 $\\left.\\frac{d^2}{dx^2}\\arctan(1+x^2)\\right|_{x=0}$。",
+    "answer": "$1$",
+    "solution": "二阶链式法则第一项含 $(2x)^2$，代零后消失。剩下外层导数 $1/2$ 乘内层二阶导 $2$。",
+    "options": []
+  },
+  {
+    "id": "custom-differentiation-04",
+    "topic": "differentiation",
+    "level": 2,
+    "title": "隐式等式的二次链式",
+    "kind": "fill",
+    "prompt": "设 $\\ln y+xy=x$ 且 $y(0)=1$，求 $y''(0)$。",
+    "answer": "$0$",
+    "solution": "一阶式 $(1/y+x)y'+y=1$，代零得 $y'=0$。二阶式 $(1/y+x)y''-(y')^2/y^2+2y'=0$，再代点。",
+    "options": []
+  },
+  {
+    "id": "custom-differentiation-05",
+    "topic": "differentiation",
+    "level": 2,
+    "title": "把切线零斜率换成隐式条件",
+    "kind": "fill",
+    "prompt": "曲线 $y^2+xy+x^2=3$ 上，求所有满足 $y'(x)=0$ 的点的 $x^2$。",
+    "answer": "$1$",
+    "solution": "一阶式为 $(2y+x)y'+y+2x=0$。切线水平要求 $y=-2x$；代入原式得 $3x^2=3$，且 $2y+x=-3x\\ne0$。",
+    "options": []
+  },
+  {
+    "id": "custom-differentiation-06",
+    "topic": "differentiation",
+    "level": 2,
+    "title": "隐函数二阶与一阶乘积混合",
+    "kind": "fill",
+    "prompt": "若 $y=e^{x-y+1}$ 且 $y(0)=1$，求 $y''(0)$。",
+    "answer": "$\\frac{1}{8}$",
+    "solution": "取对数后得 $(1+1/y)y'=1$，所以零点一阶导为 $1/2$。再求导得 $(1+1/y)y''=(y')^2/y^2$，代点得到 $1/8$。",
+    "options": []
+  },
+  {
+    "id": "custom-differentiation-07",
+    "topic": "differentiation",
+    "level": 3,
+    "title": "隐式方程逐阶比系数",
+    "kind": "choice",
+    "prompt": "若 $\\sin y +xy=x$，$y(0)=0$，求 $y'''(0)$。",
+    "answer": "$7$",
+    "solution": "设 $y=Ax+Bx^2+Cx^3+o(x^3)$。比较 $\\sin y+xy=x$ 的三阶系数得 $A=1,B=-1,C=1+1/6$，乘 $3!$。",
+    "options": [
+      {
+        "text": "$7$",
+        "reason": ""
+      },
+      {
+        "text": "$6$",
+        "reason": "遗漏正弦的三次修正"
+      },
+      {
+        "text": "$5$",
+        "reason": "二次项求出后符号写反"
+      },
+      {
+        "text": "$\\frac{7}{6}$",
+        "reason": "三次系数直接当导数"
+      }
+    ]
+  },
+  {
+    "id": "custom-log-radical-derivative-01",
+    "topic": "log-radical-derivative",
+    "level": 1,
+    "title": "底数与指数一起求导",
+    "kind": "choice",
+    "prompt": "求 $y=(1+x^2)^{1/x}$ 在 $x=1$ 的导数。",
+    "answer": "$2 - 2 \\log{\\left(2 \\right)}$",
+    "solution": "对数为 $\\ln(1+x^2)/x$，在 $1$ 的导数为 $1-\\ln2$。再乘 $y(1)=2$。",
+    "options": [
+      {
+        "text": "$2 - 2 \\log{\\left(2 \\right)}$",
+        "reason": ""
+      },
+      {
+        "text": "$1 - \\log{\\left(2 \\right)}$",
+        "reason": "求对数导后忘乘回y"
+      },
+      {
+        "text": "$2 \\log{\\left(2 \\right)} + 2$",
+        "reason": "漏写分母求导的减号"
+      },
+      {
+        "text": "$2$",
+        "reason": "漏求指数"
+      }
+    ]
+  },
+  {
+    "id": "custom-log-radical-derivative-02",
+    "topic": "log-radical-derivative",
+    "level": 1,
+    "title": "对数根式化简后的二阶导",
+    "kind": "fill",
+    "prompt": "求 $[\\ln(x+\\sqrt{x^2+4})]''$ 在 $x=2$ 的值。",
+    "answer": "$- \\frac{\\sqrt{2}}{16}$",
+    "solution": "记 $s=\\sqrt{x^2+4}$，因 $s>|x|$，可取对数。第一导数化成 $1/s$；第二导数为 $-x/(x^2+4)^{3/2}$。",
+    "options": []
+  },
+  {
+    "id": "custom-log-radical-derivative-03",
+    "topic": "log-radical-derivative",
+    "level": 2,
+    "title": "负基底乘积的对数微分",
+    "kind": "fill",
+    "prompt": "设 $y=(x-1)^3(x+2)^2/(1+x^2)$，求 $y'(0)$。",
+    "answer": "$8$",
+    "solution": "用 $\\ln|y|$，得 $y'/y=3/(x-1)+2/(x+2)-2x/(1+x^2)$。零点比值为 $-2$，点值 $y(0)=-4$。",
+    "options": []
+  },
+  {
+    "id": "custom-log-radical-derivative-04",
+    "topic": "log-radical-derivative",
+    "level": 3,
+    "title": "对数求导遇补值单独查",
+    "kind": "choice",
+    "prompt": "设 $f(x)=(1+x)^{1/x}$（$x\\ne0$ 且 $x>-1$），$f(0)=e$。求 $f''(0)$。",
+    "answer": "$\\frac{11 e}{12}$",
+    "solution": "把 $\\ln f$ 延拓为 $1-x/2+x^2/3+O(x^3)$，幂级数保证它在原点光滑。再展开指数，二次系数为 $e(1/3+1/8)$，乘 $2$。",
+    "options": [
+      {
+        "text": "$\\frac{11 e}{12}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{11 e}{24}$",
+        "reason": "遗漏二阶阶乘"
+      },
+      {
+        "text": "$\\frac{2 e}{3}$",
+        "reason": "忽略指数的一次项平方"
+      },
+      {
+        "text": "$\\frac{11}{12}$",
+        "reason": "指数恢复没乘e"
+      }
+    ]
+  },
+  {
+    "id": "custom-inverse-functions-01",
+    "topic": "inverse-functions",
+    "level": 1,
+    "title": "换到已知原像求逆导",
+    "kind": "choice",
+    "prompt": "设 $g$ 是 $f(x)=x+e^x$ 的反函数，求 $g'(1)$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "先算 $f(0)=1$，所以 $g(1)=0$。原函数在 $0$ 的导数为 $2$，故逆导数为 $1/2$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "把常数项e的导数弄丢"
+      },
+      {
+        "text": "$2$",
+        "reason": "忘取倒数"
+      },
+      {
+        "text": "$\\frac{1}{1 + e}$",
+        "reason": "把反函数自变量当原像"
+      }
+    ]
+  },
+  {
+    "id": "custom-inverse-functions-02",
+    "topic": "inverse-functions",
+    "level": 1,
+    "title": "反函数二阶的立方分母",
+    "kind": "fill",
+    "prompt": "设 $g$ 是 $f(x)=x+x^2$ 在零点附近的反函数，求 $g''(0)$。",
+    "answer": "$-2$",
+    "solution": "先得 $g(0)=0$。对 $f(g(u))=u$ 求两次导，得 $g''(u)=-f''(g(u))/[f'(g(u))]^3$。代 $f''(0)=2,f'(0)=1$。",
+    "options": []
+  },
+  {
+    "id": "custom-inverse-functions-03",
+    "topic": "inverse-functions",
+    "level": 2,
+    "title": "反函数再代入导数和",
+    "kind": "fill",
+    "prompt": "设 $g$ 是 $f(x)=x+\\ln x$（$x>0$）的反函数，求 $g'(1)+g''(1)$。",
+    "answer": "$\\frac{5}{8}$",
+    "solution": "原像 $g(1)=1$。代 $f'(1)=2,f''(1)=-1$，得到 $g'(1)=1/2,g''(1)=1/8$。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-01",
+    "topic": "curves",
+    "level": 1,
+    "title": "隐式参数找切线",
+    "kind": "fill",
+    "prompt": "曲线 $x=2t+t^2,y=t^2-t$ 在 $t=1$ 时的切线斜率是多少？",
+    "answer": "$\\frac{1}{4}$",
+    "solution": "曲线点是 $(3,0)$。$dy/dt=2t-1=1$，$dx/dt=2+2t=4$。斜率是二者之比。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-02",
+    "topic": "curves",
+    "level": 1,
+    "title": "极坐标参数求导",
+    "kind": "choice",
+    "prompt": "曲线 $r=2\\cos t$ 在 $t=\\pi/4$ 时切线斜率是多少？",
+    "answer": "$0$",
+    "solution": "换成 $x=2\\cos^2t,\\ y=\\sin(2t)$。此点 $x'=-2$，$y'=0$，所以切线水平。",
+    "options": [
+      {
+        "text": "$0$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "直接用极角当切线方向"
+      },
+      {
+        "text": "$-1$",
+        "reason": "把极径导数当笛卡尔斜率"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "交换了分子和分母"
+      }
+    ]
+  },
+  {
+    "id": "custom-curves-03",
+    "topic": "curves",
+    "level": 2,
+    "title": "速度分量同时为零的切向",
+    "kind": "fill",
+    "prompt": "曲线 $x=t^2,y=t^2+t^3$，求 $\\lim_{t\\to0}\\frac{y(t)-y(0)}{x(t)-x(0)}$。",
+    "answer": "$1$",
+    "solution": "两坐标增量都含 $t^2$，约掉后商为 $1+t$。两个参数方向趋到同一条切线。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-04",
+    "topic": "curves",
+    "level": 2,
+    "title": "直线法向量由速度给出",
+    "kind": "fill",
+    "prompt": "曲线 $x=\\ln(1+t),y=t^2+t$，求 $t=1$ 处法线的斜率。",
+    "answer": "$- \\frac{1}{6}$",
+    "solution": "此点 $x'=1/2,y'=3$，切线斜率为 $6$。法线斜率是负倒数。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-05",
+    "topic": "curves",
+    "level": 2,
+    "title": "速度平方先因式分解",
+    "kind": "fill",
+    "prompt": "求 $x=t^2,y=t^3$ 在 $0\\le t\\le2/3$ 的弧长。",
+    "answer": "$- \\frac{8}{27} + \\frac{16 \\sqrt{2}}{27}$",
+    "solution": "速度为 $t\\sqrt{4+9t^2}$。令 $u=4+9t^2$，上下限是 $4,8$，积分得 $(8^{3/2}-4^{3/2})/27$。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-06",
+    "topic": "curves",
+    "level": 3,
+    "title": "参数二阶导的首项抵消",
+    "kind": "choice",
+    "prompt": "设 $x=t+\\ln(1+t),y=e^t-1-t$。求 $t=0$ 时的 $\\frac{d^3y}{dx^3}$。",
+    "answer": "$\\frac{5}{16}$",
+    "solution": "记 $p=x',q=y'$。二阶导为 $(q'p-qp')/p^3$。再对 $t$ 求导并除 $p$；在 $0$ 有 $p=2,p'=-1,q=0,q'=q''=1$，得到 $1/8+3/16$。",
+    "options": [
+      {
+        "text": "$\\frac{5}{16}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{5}{8}$",
+        "reason": "最后漏除参数速度"
+      },
+      {
+        "text": "$\\frac{1}{8}$",
+        "reason": "漏掉分母的导数贡献"
+      },
+      {
+        "text": "$\\frac{3}{16}$",
+        "reason": "漏掉y的三阶导贡献"
+      }
+    ]
+  },
+  {
+    "id": "custom-higher-derivatives-01",
+    "topic": "higher-derivatives",
+    "level": 1,
+    "title": "卷积只找四次项",
+    "kind": "choice",
+    "prompt": "求 $(x^2e^{2x})^{(4)}\\big\\rvert_{x=0}$。",
+    "answer": "$48$",
+    "solution": "外面已有 $x^2$，只取指数的二次项。系数 $2^2/2!=2$，整体四次系数乘 $4!$。",
+    "options": [
+      {
+        "text": "$48$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "系数未乘4的阶乘"
+      },
+      {
+        "text": "$24$",
+        "reason": "指数展开忘了底数2的二次贡献"
+      },
+      {
+        "text": "$96$",
+        "reason": "漏除2的阶乘"
+      }
+    ]
+  },
+  {
+    "id": "custom-higher-derivatives-02",
+    "topic": "higher-derivatives",
+    "level": 1,
+    "title": "奇偶性剔除不存在的项",
+    "kind": "fill",
+    "prompt": "求 $(\\cos x+x\\sin x)^{(5)}\\big\\rvert_{x=0}$。",
+    "answer": "$0$",
+    "solution": "两个函数分别为偶函数，和仍为偶函数。零点的五次系数为零，乘阶乘后仍为零。",
+    "options": []
+  },
+  {
+    "id": "custom-higher-derivatives-03",
+    "topic": "higher-derivatives",
+    "level": 2,
+    "title": "莱布尼茨在零点只保留一个乘积项",
+    "kind": "fill",
+    "prompt": "求 $(x^2\\cos x)^{(8)}\\big\\rvert_{x=0}$。",
+    "answer": "$-56$",
+    "solution": "莱布尼茨公式中，$x^2$ 的零次和一次导在 $0$ 消失，三次以上恒零。留下 $\\binom82\\cdot2\\cdot\\cos^{(6)}(0)=-56$。",
+    "options": []
+  },
+  {
+    "id": "custom-higher-derivatives-04",
+    "topic": "higher-derivatives",
+    "level": 2,
+    "title": "借微分方程做导数递推",
+    "kind": "fill",
+    "prompt": "令 $y=e^{x^2}$，求 $y^{(6)}(0)$。",
+    "answer": "$120$",
+    "solution": "从 $y'=2xy$ 两边求 $n$ 次导并代零，得 $y^{(n+1)}(0)=2n\\,y^{(n-1)}(0)$。从 $y(0)=1$ 起，二、四、六阶导分别为 $2,12,120$。",
+    "options": []
+  },
+  {
+    "id": "custom-higher-derivatives-05",
+    "topic": "higher-derivatives",
+    "level": 2,
+    "title": "复合三角与乘积取阶",
+    "kind": "fill",
+    "prompt": "求 $(x\\sin(x^2)e^x)^{(7)}\\big\\rvert_{x=0}$。",
+    "answer": "$-630$",
+    "solution": "$x\\sin(x^2)=x^3-x^7/6+O(x^{11})$。七次项来自 $x^3$ 乘 $e^x$ 四次项和 $-x^7/6$ 乘常数，系数 $1/24-1/6=-1/8$。乘 $7!$。",
+    "options": []
+  },
+  {
+    "id": "custom-higher-derivatives-06",
+    "topic": "higher-derivatives",
+    "level": 3,
+    "title": "三项递推避开高阶商法",
+    "kind": "choice",
+    "prompt": "求 $\\left.\\frac{d^8}{dx^8}(1+x+x^2)^{-2}\\right|_{x=0}$。",
+    "answer": "$120960$",
+    "solution": "先用 $(1-x)^2/(1-x^3)^2$ 改写。后者倒数展开中 $x^{3k}$ 系数为 $k+1$。要取八次，只有分子的 $x^2$ 乘六次项，故应取 $3\\cdot8!$。",
+    "options": [
+      {
+        "text": "$120960$",
+        "reason": ""
+      },
+      {
+        "text": "$40320$",
+        "reason": "把负二次幂当一次幂"
+      },
+      {
+        "text": "$3$",
+        "reason": "系数未乘8的阶乘"
+      },
+      {
+        "text": "$-120960$",
+        "reason": "误用交替系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-differentials-01",
+    "topic": "differentials",
+    "level": 1,
+    "title": "隐函数的线性主部",
+    "kind": "choice",
+    "prompt": "若 $x+y+xy=3$，求点 $(1,1)$ 处 $\\mathrm dy/\\mathrm dx$。",
+    "answer": "$-1$",
+    "solution": "整体微分得 $(1+y)\\mathrm dx+(1+x)\\mathrm dy=0$。代点两系数均为 $2$。",
+    "options": [
+      {
+        "text": "$-1$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "移项漏负号"
+      },
+      {
+        "text": "$-2$",
+        "reason": "漏掉dy的系数"
+      },
+      {
+        "text": "$0$",
+        "reason": "只保留xy的一个变化项"
+      }
+    ]
+  },
+  {
+    "id": "custom-differentials-02",
+    "topic": "differentials",
+    "level": 1,
+    "title": "把线性主部与增量代回",
+    "kind": "fill",
+    "prompt": "当 $x=1,\\Delta x=-0.02$ 时，$f(x)=\\ln(1+x^2)$ 的线性主部是多少？",
+    "answer": "$- \\frac{1}{50}$",
+    "solution": "$f'(x)=2x/(1+x^2)$，在 $1$ 等于 $1$。线性主部是 $f'(1)\\Delta x=-0.02$。",
+    "options": []
+  },
+  {
+    "id": "custom-differentials-03",
+    "topic": "differentials",
+    "level": 2,
+    "title": "对称增量的二阶信息",
+    "kind": "fill",
+    "prompt": "若 $f$ 在 $a$ 二阶可导且 $\\lim_{h\\to0}[f(a+2h)+f(a-2h)-2f(a)]/h^2=20$，求 $f''(a)$。",
+    "answer": "$5$",
+    "solution": "对称相加消掉一次项。两边的二次项分别为 $2f''(a)h^2$，合计 $4f''(a)h^2$。除以 $h^2$ 后解方程。",
+    "options": []
+  },
+  {
+    "id": "custom-differentials-04",
+    "topic": "differentials",
+    "level": 3,
+    "title": "非对称增量同时消掉两项",
+    "kind": "fill",
+    "prompt": "若 $f$ 在 $0$ 三阶可导，求 $\\lim_{h\\to0}[f(3h)-3f(2h)+3f(h)-f(0)]/h^3$。",
+    "answer": "$f'''(0)$。",
+    "solution": "常数权重为 $1-3+3-1=0$；一次为 $3-6+3=0$；二次为 $9-12+3=0$。三次为 $27-24+3=6$，恰好抵消 $3!$。",
+    "options": []
+  },
+  {
+    "id": "custom-related-rates-01",
+    "topic": "related-rates",
+    "level": 1,
+    "title": "圆锥水位先消半径",
+    "kind": "choice",
+    "prompt": "高为 $6$、顶半径为 $3$ 的尖端朝下圆锥，以 $3\\pi$ 的体积速率注水。水深为 $2$ 时，上升速率是多少？",
+    "answer": "$3$",
+    "solution": "相似得 $r=h/2$，体积 $V=\\pi h^3/12$。求时间导数得 $V'=\\pi h^2h'/4$；代 $h=2$。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "忽略圆锥和圆柱体积比例"
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "把2误当半径"
+      },
+      {
+        "text": "$6$",
+        "reason": "求导时漏掉部分平方系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-related-rates-02",
+    "topic": "related-rates",
+    "level": 2,
+    "title": "梯子两端速度转为三角关系",
+    "kind": "fill",
+    "prompt": "长 $5$ 米梯子靠墙，脚离墙 $3$ 米时脚向外速率为 $2$ 米每秒。求顶端离地高度的有符号变化率。",
+    "answer": "$- \\frac{3}{2}$",
+    "solution": "此时顶端高 $4$ 米。对 $x^2+y^2=25$ 两边求时间导数，得 $y'=-xx'/y=-3/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-related-rates-03",
+    "topic": "related-rates",
+    "level": 2,
+    "title": "面积与周长同时变化",
+    "kind": "fill",
+    "prompt": "矩形周长恒为 $20$。当长为 $6$ 且以每秒 $1$ 增加时，求面积的有符号变化率。",
+    "answer": "$-2$",
+    "solution": "宽为 $10-x$，面积为 $x(10-x)$，对时间求导得 $(10-2x)x'$。代 $x=6$。",
+    "options": []
+  },
+  {
+    "id": "custom-curvature-01",
+    "topic": "curvature",
+    "level": 1,
+    "title": "斜率进入曲率分母",
+    "kind": "choice",
+    "prompt": "求 $y=e^x$ 在 $x=0$ 对应点处的曲率。",
+    "answer": "$\\frac{\\sqrt{2}}{4}$",
+    "solution": "此处一二阶导都为 $1$，曲率为 $1/(1+1^2)^{3/2}=1/(2\\sqrt2)$。",
+    "options": [
+      {
+        "text": "$\\frac{\\sqrt{2}}{4}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "分母指数漏掉二分之一"
+      },
+      {
+        "text": "$1$",
+        "reason": "只用绝对二阶导"
+      },
+      {
+        "text": "$\\frac{\\sqrt{2}}{2}$",
+        "reason": "只对分母开方"
+      }
+    ]
+  },
+  {
+    "id": "custom-curvature-02",
+    "topic": "curvature",
+    "level": 2,
+    "title": "椭圆正则参数与最大曲率",
+    "kind": "fill",
+    "prompt": "求椭圆 $x=3\\cos t,\\ y=2\\sin t$ 的最大曲率。",
+    "answer": "$\\frac{3}{4}$",
+    "solution": "曲率分子为 $6$，分母是 $(9\\sin^2t+4\\cos^2t)^{3/2}$。速度平方最小为 $4$，代入得到 $6/8$。",
+    "options": []
+  },
+  {
+    "id": "custom-curvature-03",
+    "topic": "curvature",
+    "level": 3,
+    "title": "拐点附近曲率的尺度",
+    "kind": "choice",
+    "prompt": "求 $y=\\arctan(x^3)$ 的曲率 $\\kappa(x)$ 满足的 $\\lim_{x\\to0}\\kappa(x)/|x|$。",
+    "answer": "$6$",
+    "solution": "$y'=3x^2/(1+x^6)$。求二阶导并除以 $x$，其极限为 $6$，所以绝对值除以 $|x|$ 同趋 $6$。分母 $(1+y'^2)^{3/2}$ 趋于 $1$。",
+    "options": [
+      {
+        "text": "$6$",
+        "reason": ""
+      },
+      {
+        "text": "$3$",
+        "reason": "只求一次导再除尺度"
+      },
+      {
+        "text": "$0$",
+        "reason": "只代拐点处曲率"
+      },
+      {
+        "text": "$12$",
+        "reason": "把从x换到绝对值当成两侧相加"
+      }
+    ]
+  },
+  {
+    "id": "custom-variable-integral-derivative-01",
+    "topic": "variable-integral-derivative",
+    "level": 1,
+    "title": "两个移动端点贡献异号",
+    "kind": "choice",
+    "prompt": "求 $\\left.\\frac{d}{dx}\\int_x^{2x+1}(t^2+1)\\,\\mathrm dt\\right|_{x=0}$。",
+    "answer": "$3$",
+    "solution": "上端贡献 $(1^2+1)\\cdot2=4$。下端贡献 $(0^2+1)\\cdot1=1$，相减得 $3$。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$4$",
+        "reason": "漏掉下端"
+      },
+      {
+        "text": "$1$",
+        "reason": "漏乘上端导数2"
+      },
+      {
+        "text": "$5$",
+        "reason": "把上下端都相加"
+      }
+    ]
+  },
+  {
+    "id": "custom-variable-integral-derivative-02",
+    "topic": "variable-integral-derivative",
+    "level": 2,
+    "title": "积分尖点与单侧速度",
+    "kind": "written",
+    "prompt": "对 $F(x)=\\int_0^{x|x|}(1+t)\\,\\mathrm dt$，求 $F'(0)$ 并判断 $F''(0)$。",
+    "answer": "一阶导为零，二阶导不存在。",
+    "solution": "先积分得 $x|x|+x^4/2$，第一次差商趋于零。两侧的一阶导分别是 $2x+2x^3$ 和 $-2x+2x^3$（右、左），再次除以 $x$ 给 $2,-2$。",
+    "options": []
+  },
+  {
+    "id": "custom-variable-integral-derivative-03",
+    "topic": "variable-integral-derivative",
+    "level": 3,
+    "title": "移动下限带来的五阶混合项",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\int_{x^2}^{x^2+x^3}\\ln(1+t)\\,dt-x^5]/x^6$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "换元 $t=x^2+x^3u$。在 $0\\le u\\le1$ 上，$\\ln(1+t)=x^2+x^3u+O(x^4)$ 一致成立。积分乘 $x^3$ 后，六次项来自 $\\int_0^1u\\,du$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "用上端值乘区间长"
+      },
+      {
+        "text": "$0$",
+        "reason": "只取下端函数值"
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "对调积分上下限"
+      }
+    ]
+  },
+  {
+    "id": "custom-proof-techniques-01",
+    "topic": "proof-techniques",
+    "level": 1,
+    "title": "分段线性检查罗尔前提",
+    "kind": "choice",
+    "prompt": "$f(x)=|x|$ 在 $[-1,1]$ 的两端相等。问区间内有几个点满足 $f'(x)=0$？",
+    "answer": "$0$",
+    "solution": "零点处差商左右为 $-1,1$，所以不可导。其余点导数恒为 $-1$ 或 $1$。",
+    "options": [
+      {
+        "text": "$0$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "把尖点处的最低点当作导数为零"
+      },
+      {
+        "text": "$2$",
+        "reason": "把左右两个分支各算一根"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "由端点相等误判为常函数"
+      }
+    ]
+  },
+  {
+    "id": "custom-proof-techniques-02",
+    "topic": "proof-techniques",
+    "level": 3,
+    "title": "柯西比值所需分母条件",
+    "kind": "fill",
+    "prompt": "构造一对在 $[-1,1]$ 光滑的函数 $f,g$，使 $g(1)=g(-1)$ 但 $f(1)\\ne f(-1)$，并说明柯西中值定理的交叉乘积形式确实成立。",
+    "answer": "可取 $f(x)=x,g(x)=x^2$。",
+    "solution": "端点增量分别为 $2,0$。交叉乘积式是 $0\\cdot f'(\\xi)=2g'(\\xi)$，取 $\\xi=0$ 两边均零。以两种增量或导数作分母写成比值时会出现除零。",
+    "options": []
+  },
+  {
+    "id": "custom-rolle-basics-01",
+    "topic": "rolle-basics",
+    "level": 1,
+    "title": "驻点零因子保留",
+    "kind": "choice",
+    "prompt": "求 $(x^4-x^2)'=0$ 的不同实根个数。",
+    "answer": "$3$",
+    "solution": "先直接求导为 $2x(2x^2-1)$。三根分别为 $0,\\pm1/\\sqrt2$；也可由三个因子判断没有遗漏。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "约去x漏掉原点"
+      },
+      {
+        "text": "$1$",
+        "reason": "只找到公因子带来的根"
+      },
+      {
+        "text": "$4$",
+        "reason": "把原函数次数当导函数根数"
+      }
+    ]
+  },
+  {
+    "id": "custom-rolle-basics-02",
+    "topic": "rolle-basics",
+    "level": 2,
+    "title": "两端都为零的多项式界",
+    "kind": "proof",
+    "prompt": "设 $f$ 在 $[0,1]$ 连续、在 $(0,1)$ 二阶可导且 $f(0)=f(1)=0$。证明每个 $t\\in(0,1)$ 都存在 $\\xi\\in(0,1)$ 使 $f(t)=t(t-1)f''(\\xi)/2$。",
+    "answer": "造出三个零点后用两次罗尔。",
+    "solution": "设 $C=f(t)/(t(t-1))$，令 $g(x)=f(x)-Cx(x-1)$。$g$ 在 $0,t,1$ 都为零。两段各用罗尔得两个 $g'$ 零点，再在它们之间用罗尔得 $g''(\\xi)=0$。故 $C=f''(\\xi)/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-mean-value-proofs-01",
+    "topic": "mean-value-proofs",
+    "level": 1,
+    "title": "变换增量后取中值",
+    "kind": "choice",
+    "prompt": "对 $f(x)=x^2$、$g(x)=x^3$，在 $[1,2]$ 用柯西中值定理求中值点。",
+    "answer": "$\\frac{14}{9}$",
+    "solution": "两函数增量之比为 $3/7$，导数比为 $2/(3\\xi)$。令两者相等得 $14/9$，它在区间内部。",
+    "options": [
+      {
+        "text": "$\\frac{14}{9}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "套用单独对f的拉格朗日中值定理"
+      },
+      {
+        "text": "$\\frac{9}{14}$",
+        "reason": "倒置方程"
+      },
+      {
+        "text": "$\\frac{7}{3}$",
+        "reason": "直接取端点增量的逆比"
+      }
+    ]
+  },
+  {
+    "id": "custom-mean-value-proofs-02",
+    "topic": "mean-value-proofs",
+    "level": 1,
+    "title": "构造指数加权的单调性",
+    "kind": "fill",
+    "prompt": "若 $f$ 可导且 $f'+2f\\ge0$，$f(0)=1$，给出 $x=1$ 时 $f(1)$ 的最佳通用下界。",
+    "answer": "$e^{-2}$",
+    "solution": "$G=e^{2x}f$ 满足 $G'=e^{2x}(f'+2f)\\ge0$。故 $G(1)\\ge G(0)=1$，取 $f=e^{-2x}$ 可达等号。",
+    "options": []
+  },
+  {
+    "id": "custom-mean-value-proofs-03",
+    "topic": "mean-value-proofs",
+    "level": 2,
+    "title": "用不同权重求同一个平均值",
+    "kind": "proof",
+    "prompt": "设 $f$ 在 $[1,2]$ 连续且在内部可导。证明存在 $\\xi\\in(1,2)$ 使 $\\xi f'(\\xi)=[f(2)-f(1)]/\\ln2$。",
+    "answer": "对 $f$ 和 $\\ln x$ 用柯西中值定理。",
+    "solution": "$\\ln x$ 在区间连续、可导，导数 $1/x$ 恒非零。柯西定理给 $[f(2)-f(1)]/[\\ln2-\\ln1]=f'(\\xi)/(1/\\xi)$，化简。",
+    "options": []
+  },
+  {
+    "id": "custom-mean-value-proofs-04",
+    "topic": "mean-value-proofs",
+    "level": 3,
+    "title": "连续误差的定量柯西中值",
+    "kind": "proof",
+    "prompt": "设 $f,g$ 在 $[a,b]$ 连续且在内部可导，$g'>0$ 且 $|f'/g'-2|\\le1/3$。证明 $|f(b)-f(a)-2[g(b)-g(a)]|\\le[g(b)-g(a)]/3$。",
+    "answer": "对 $f-2g$ 与 $g$ 使用柯西定理。",
+    "solution": "由 $g'>0$ 和拉格朗日定理得 $g(b)>g(a)$。柯西定理把左侧除以 $g(b)-g(a)$ 变成某处 $|f'/g'-2|$。代上界再乘回正分母。",
+    "options": []
+  },
+  {
+    "id": "custom-inequalities-roots-01",
+    "topic": "inequalities-roots",
+    "level": 1,
+    "title": "对数切线比较",
+    "kind": "choice",
+    "prompt": "在 $x>-1$ 上，方程 $\\ln(1+x)=x$ 有几个实根？",
+    "answer": "$1$",
+    "solution": "令 $F(x)=x-\\ln(1+x)$，$F'(x)=x/(1+x)$。先降后升，唯一最小值为 $F(0)=0$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "只记严格不等式漏掉等号点"
+      },
+      {
+        "text": "$2$",
+        "reason": "误以为先降后升必有两个交点"
+      },
+      {
+        "text": "$\\infty$",
+        "reason": "把切线当曲线本身"
+      }
+    ]
+  },
+  {
+    "id": "custom-inequalities-roots-02",
+    "topic": "inequalities-roots",
+    "level": 1,
+    "title": "三角函数的交点计数",
+    "kind": "fill",
+    "prompt": "在 $(0,\\pi)$ 内，方程 $2\\sin x=x$ 有几个实根？",
+    "answer": "$1$",
+    "solution": "函数 $H=2\\sin x-x$ 的导数由正变负，唯一转折点为 $\\pi/3$。$H(0)=0$、$H(\\pi)<0$，所以在下降段恰有一个交点。",
+    "options": []
+  },
+  {
+    "id": "custom-inequalities-roots-03",
+    "topic": "inequalities-roots",
+    "level": 2,
+    "title": "闭区间与开区间根数分开",
+    "kind": "fill",
+    "prompt": "在 $(-2,2)$ 内方程 $x^3-3x=2$ 有几个不同实根？",
+    "answer": "$1$",
+    "solution": "移项因式分解为 $(x-2)(x+1)^2$。$2$ 是端点被排除，$-1$ 虽是二重根也只计一个。",
+    "options": []
+  },
+  {
+    "id": "custom-inequalities-roots-04",
+    "topic": "inequalities-roots",
+    "level": 2,
+    "title": "用导数构造三次下界",
+    "kind": "proof",
+    "prompt": "证明 $x\\ge0$ 时 $e^x\\ge1+x+x^2/2+x^3/6$。",
+    "answer": "从三阶导的符号逐层向下。",
+    "solution": "记 $H$ 为两端之差，$H'''=e^x-1\\ge0$。$H''(0)=H'(0)=H(0)=0$。逐层由单调性得到 $H''\\ge0,H'\\ge0,H\\ge0$。",
+    "options": []
+  },
+  {
+    "id": "custom-inequalities-roots-05",
+    "topic": "inequalities-roots",
+    "level": 3,
+    "title": "反证法数扰动后零点",
+    "kind": "proof",
+    "prompt": "若 $f$ 在 $[0,3]$ 连续、在内部三阶可导且 $f'''>0$，证明方程 $f(x)=x^2+1$ 在区间内至多有三个不同实根。",
+    "answer": "对 $f-x^2-1$ 用三轮罗尔定理。",
+    "solution": "假设至少四根，相邻区间分别得到至少三个一阶导零点，再得到至少两个二阶导零点，最后得到至少一个三阶导零点。此三阶导恰为 $f'''$，与恒正矛盾。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-methods-01",
+    "topic": "taylor-methods",
+    "level": 2,
+    "title": "中心展开控制对数近似误差",
+    "kind": "fill",
+    "prompt": "用二阶多项式近似 $\\ln(1.1)$，求拉格朗日余项的标准上界（用 $[1,1.1]$ 上的最大三阶导）。",
+    "answer": "$\\frac{1}{3000}$",
+    "solution": "$f'''(u)=2/u^3$ 的最大值是 $2$。余项绝对值至多 $2(0.1)^3/3!$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-methods-02",
+    "topic": "taylor-methods",
+    "level": 3,
+    "title": "左右 Taylor 余项合并",
+    "kind": "choice",
+    "prompt": "若 $f$ 四阶可导且 $|f^{(4)}|\\le M$，求常数 $C$，使 $|f(a+h)+f(a-h)-2f(a)-h^2f''(a)|\\le CMh^4$，使用三阶拉格朗日余项的逐项上界。",
+    "answer": "$\\frac{1}{12}$",
+    "solution": "两边的常数和一次、三次项按对称性消去，二次项相加恰好等于 $h^2f''(a)$。两个四阶余项各不超过 $Mh^4/24$，合计。",
+    "options": [
+      {
+        "text": "$\\frac{1}{12}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{24}$",
+        "reason": "只计算一个余项"
+      },
+      {
+        "text": "$\\frac{1}{6}$",
+        "reason": "把四阶阶乘用成三阶"
+      },
+      {
+        "text": "$0$",
+        "reason": "把两处余项按奇次项相消"
+      }
+    ]
+  },
+  {
+    "id": "custom-taylor-composition-01",
+    "topic": "taylor-composition",
+    "level": 1,
+    "title": "余弦输入对数后找首个差项",
+    "kind": "choice",
+    "prompt": "求 $\\lim_{x\\to0}[\\cos(\\ln(1+x))-1]/x^2$。",
+    "answer": "$- \\frac{1}{2}$",
+    "solution": "内层 $u=\\ln(1+x)\\sim x$。外层余弦减一等价于 $-u^2/2$，故除以 $x^2$ 得 $-1/2$。",
+    "options": [
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "漏写余弦减一的负号"
+      },
+      {
+        "text": "$-1$",
+        "reason": "漏掉阶乘"
+      },
+      {
+        "text": "$0$",
+        "reason": "只使用余弦的一阶项"
+      }
+    ]
+  },
+  {
+    "id": "custom-taylor-composition-02",
+    "topic": "taylor-composition",
+    "level": 2,
+    "title": "立方分母前须消掉二次项",
+    "kind": "fill",
+    "prompt": "若 $\\lim_{x\\to0}[\\sin x-e^x+1+ax^2]/x^3$ 有限，求该极限。",
+    "answer": "$- \\frac{1}{3}$",
+    "solution": "一次项抵消，二次系数 $a-1/2$ 必须为零。三次系数为 $-1/6-1/6=-1/3$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-composition-03",
+    "topic": "taylor-composition",
+    "level": 2,
+    "title": "先反解内层的二次系数",
+    "kind": "fill",
+    "prompt": "设 $f(0)=0$、$f$ 二阶可导，且 $e^{f(x)}=1+2x+3x^2+o(x^2)$。求 $f''(0)$。",
+    "answer": "$2$",
+    "solution": "令 $u=2x+3x^2+o(x^2)$，取对数得 $f=u-u^2/2+o(x^2)=2x+x^2+o(x^2)$，二阶导是 $2$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-composition-04",
+    "topic": "taylor-composition",
+    "level": 3,
+    "title": "四次偶项匹配后保留六次",
+    "kind": "fill",
+    "prompt": "求 $\\lim_{x\\to0}[\\cos x-e^{-x^2/2}+x^4/12]/x^6$。",
+    "answer": "$\\frac{7}{360}$",
+    "solution": "常数与二次项相同；四次系数差为 $1/24-1/8=-1/12$，被补项抵消。六次系数差为 $-1/720+1/48=7/360$。",
+    "options": []
+  },
+  {
+    "id": "custom-common-maclaurin-01",
+    "topic": "common-maclaurin",
+    "level": 1,
+    "title": "反正切与乘积的奇数次",
+    "kind": "choice",
+    "prompt": "求 $x^2\\arctan x$ 在 $0$ 的五次系数。",
+    "answer": "$- \\frac{1}{3}$",
+    "solution": "已有外因子 $x^2$，只需看 $\\arctan x$ 的三次项，其系数是 $-1/3$。",
+    "options": [
+      {
+        "text": "$- \\frac{1}{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": "漏掉交替符号"
+      },
+      {
+        "text": "$- \\frac{1}{5}$",
+        "reason": "没减掉外因子的次数"
+      },
+      {
+        "text": "$0$",
+        "reason": "把乘了偶幂误判为偶函数"
+      }
+    ]
+  },
+  {
+    "id": "custom-common-maclaurin-02",
+    "topic": "common-maclaurin",
+    "level": 1,
+    "title": "对数展开的偶次变号",
+    "kind": "fill",
+    "prompt": "求 $\\ln(1-2x)$ 的四次系数。",
+    "answer": "$-4$",
+    "solution": "公式 $\\ln(1+u)=u-u^2/2+u^3/3-u^4/4+\\cdots$。$u=-2x$ 四次幂为 $16x^4$，再乘 $-1/4$。",
+    "options": []
+  },
+  {
+    "id": "custom-common-maclaurin-03",
+    "topic": "common-maclaurin",
+    "level": 2,
+    "title": "指数与正弦乘积取四次系数",
+    "kind": "fill",
+    "prompt": "求 $e^{2x}\\sin x$ 的四次系数。",
+    "answer": "$1$",
+    "solution": "只有指数的三次项 $8x^3/6$ 乘 $x$，和指数的一次项 $2x$ 乘 $-x^3/6$。两项合计 $8/6-2/6=1$。",
+    "options": []
+  },
+  {
+    "id": "custom-geometric-series-01",
+    "topic": "geometric-series",
+    "level": 1,
+    "title": "有缺项的倒数识别",
+    "kind": "choice",
+    "prompt": "求 $(1+x^3)^{-1}$ 的十二次系数。",
+    "answer": "$1$",
+    "solution": "用公比 $-x^3$ 的等比展开。$12=3\\cdot4$，系数为 $(-1)^4=1$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$-1$",
+        "reason": "没看幂次奇偶"
+      },
+      {
+        "text": "$0$",
+        "reason": "把可达次数误判为缺项"
+      },
+      {
+        "text": "$4$",
+        "reason": "把指数直接写作系数"
+      }
+    ]
+  },
+  {
+    "id": "custom-geometric-series-02",
+    "topic": "geometric-series",
+    "level": 2,
+    "title": "裂项消掉无关级数部分",
+    "kind": "fill",
+    "prompt": "求 $[(1-x)(1+2x)]^{-1}$ 的五次系数。",
+    "answer": "$-21$",
+    "solution": "拆成 $\\frac13(1-x)^{-1}+\\frac23(1+2x)^{-1}$。五次系数之和是 $1/3+(2/3)(-2)^5=-21$。",
+    "options": []
+  },
+  {
+    "id": "custom-geometric-series-03",
+    "topic": "geometric-series",
+    "level": 2,
+    "title": "根据非零项求收敛半径",
+    "kind": "written",
+    "prompt": "求 $(1-4x^2)^{-1}$ 在 $0$ 的幂级数收敛半径，并判断两端点。",
+    "answer": "$R=1/2$，两端均发散。",
+    "solution": "公比是 $4x^2$，只有 $4x^2<1$ 时收敛。两端公比皆为 $1$，通项不趋零。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-proofs-01",
+    "topic": "taylor-proofs",
+    "level": 1,
+    "title": "正弦近似误差取上界",
+    "kind": "fill",
+    "prompt": "用三阶拉格朗日余项估计 $|\\sin(1/2)-(1/2-1/48)|$，用 $[0,1/2]$ 上四阶导的粗界 $1$。",
+    "answer": "$\\frac{1}{384}$",
+    "solution": "三阶多项式 $\\sin x\\approx x-x^3/6$。四阶导绝对值不超过 $1$，相应上界为 $(1/2)^4/4!$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-proofs-02",
+    "topic": "taylor-proofs",
+    "level": 2,
+    "title": "中点差商在有界三阶导下收敛",
+    "kind": "proof",
+    "prompt": "设 $|f'''|\\le M$。证明 $\\left|\\frac{f(a+h)-f(a-h)}{2h}-f'(a)\\right|\\le Mh^2/6$。",
+    "answer": "分别保留到二阶并相减。",
+    "solution": "$f(a\\pm h)=f(a)\\pm f'(a)h+f''(a)h^2/2+R_\\pm$。$|R_\\pm|\\le M|h|^3/6$。相减后除 $2h$，两个余项的绝对值上界相加再除 $2|h|$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-proofs-03",
+    "topic": "taylor-proofs",
+    "level": 3,
+    "title": "二阶导用正向非对称差分",
+    "kind": "proof",
+    "prompt": "设 $f$ 三阶可导且 $|f'''|\\le M$，证明 $|[f(a+2h)-2f(a+h)+f(a)]/h^2-f''(a)|\\le(5/3)M|h|$。",
+    "answer": "二阶展开并估计两个余项。",
+    "solution": "零阶系数 $1-2+1=0$，一次 $2-2=0$，二次 $(4-2)/2=1$。余项大小合计至多 $(8+2)M|h|^3/6$，再除 $h^2$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-proofs-04",
+    "topic": "taylor-proofs",
+    "level": 3,
+    "title": "零点高阶接触决定局部符号",
+    "kind": "proof",
+    "prompt": "设 $f(a)=f'(a)=f''(a)=0$ 且 $f'''(a)>0$，证明 $f$ 在 $a$ 两侧近邻分别为负与正。",
+    "answer": "用三阶 Peano 公式提取符号。",
+    "solution": "$f(a+h)=h^3[f'''(a)/6+o(1)]$。因括号趋于严格正数，在足够小的去心邻域里为正。$h^3$ 在负侧为负，在正侧为正。",
+    "options": []
+  },
+  {
+    "id": "custom-function-behavior-01",
+    "topic": "function-behavior",
+    "level": 1,
+    "title": "判断两个局部极值的差",
+    "kind": "choice",
+    "prompt": "求 $f(x)=x^3-3x+4$ 的局部极大值减极小值。",
+    "answer": "$4$",
+    "solution": "驻点为 $\\pm1$。导数在外侧为正、内部为负，所以 $-1$ 给极大值 $6$，$1$ 给极小值 $2$。",
+    "options": [
+      {
+        "text": "$4$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "只写极小值"
+      },
+      {
+        "text": "$6$",
+        "reason": "只写极大值"
+      },
+      {
+        "text": "$-4$",
+        "reason": "高低相减顺序反了"
+      }
+    ]
+  },
+  {
+    "id": "custom-function-behavior-02",
+    "topic": "function-behavior",
+    "level": 1,
+    "title": "零驻点与真正变号",
+    "kind": "choice",
+    "prompt": "求 $f(x)=x^4+4x^3$ 的局部极值点个数。",
+    "answer": "$1$",
+    "solution": "导数是 $4x^2(x+3)$，在 $0$ 两侧同正，在 $-3$ 则由负变正。只有一个极值点。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "把全部驻点都算极值点"
+      },
+      {
+        "text": "$0$",
+        "reason": "只查原点"
+      },
+      {
+        "text": "$3$",
+        "reason": "数导数的根时按重数计"
+      }
+    ]
+  },
+  {
+    "id": "custom-function-behavior-03",
+    "topic": "function-behavior",
+    "level": 2,
+    "title": "将全区间增性转化为非负多项式",
+    "kind": "fill",
+    "prompt": "求使 $f(x)=x^3-ax$ 在全实轴严格递增的最大 $a$。",
+    "answer": "$0$",
+    "solution": "导数是 $3x^2-a$，最小为 $-a$。$a>0$ 会在零点附近递减。$a=0$ 时 $x^3$ 严格递增，达到最大值。",
+    "options": []
+  },
+  {
+    "id": "custom-optimization-01",
+    "topic": "optimization",
+    "level": 1,
+    "title": "正数和固定的带权乘积",
+    "kind": "choice",
+    "prompt": "若 $x+y=12$ 且 $x,y>0$，求 $x^2y$ 的最大值。",
+    "answer": "$256$",
+    "solution": "写成 $x^2(12-x)$，导数为 $3x(8-x)$。在 $8$ 前增后减，代 $x=8,y=4$。",
+    "options": [
+      {
+        "text": "$256$",
+        "reason": ""
+      },
+      {
+        "text": "$144$",
+        "reason": "误用均值让两数相等"
+      },
+      {
+        "text": "$64$",
+        "reason": "只算x的平方"
+      },
+      {
+        "text": "$288$",
+        "reason": "取错驻点"
+      }
+    ]
+  },
+  {
+    "id": "custom-optimization-02",
+    "topic": "optimization",
+    "level": 1,
+    "title": "直线与坐标轴正截距",
+    "kind": "fill",
+    "prompt": "过点 $(1,4)$ 作直线，两轴正截距之和的最小值是多少？",
+    "answer": "$9$",
+    "solution": "令截距为 $u,v$，则 $1/u+4/v=1$。解得 $v=4+4/(u-1)$ 且 $u>1$。设 $s=u-1$，截距和为 $5+s+4/s\\ge9$，等号 $s=2$。",
+    "options": []
+  },
+  {
+    "id": "custom-optimization-03",
+    "topic": "optimization",
+    "level": 2,
+    "title": "闭区间别漏端点",
+    "kind": "fill",
+    "prompt": "求 $f(x)=x^3-3x$ 在 $[-1,3]$ 的最大值。",
+    "answer": "$18$",
+    "solution": "列端点 $-1,3$ 和内部驻点 $1$。函数值分别是 $2,18,-2$，最大为 $18$。",
+    "options": []
+  },
+  {
+    "id": "custom-optimization-04",
+    "topic": "optimization",
+    "level": 3,
+    "title": "固定截距点的三角形面积",
+    "kind": "proof",
+    "prompt": "过 $(p,q)$（$p,q>0$）的直线在两轴上有正截距。证明截距三角形的最小面积是 $2pq$。",
+    "answer": "在两截距为 $2p,2q$ 时取到。",
+    "solution": "令两截距为 $u,v$，有 $p/u+q/v=1$。两个正数和为一，乘积至多 $1/4$，故 $pq/(uv)\\le1/4$。面积为 $uv/2\\ge2pq$，等号要求两个比值都为 $1/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-concavity-01",
+    "topic": "concavity",
+    "level": 2,
+    "title": "二阶导不存在的拐点",
+    "kind": "fill",
+    "prompt": "函数 $f(x)=\\sqrt[3]x+x$ 有几个拐点？",
+    "answer": "$1$",
+    "solution": "对 $x>0$，二阶导 $-2x^{-5/3}/9<0$。对 $x<0$ 可由奇性得二阶导为正。函数在零点连续且凹凸性改变，故有一个拐点。",
+    "options": []
+  },
+  {
+    "id": "custom-concavity-02",
+    "topic": "concavity",
+    "level": 2,
+    "title": "中点不等式量化成余项",
+    "kind": "proof",
+    "prompt": "设 $f''(x)\\ge m>0$。证明 $f(a+h)+f(a-h)-2f(a)\\ge mh^2$。",
+    "answer": "同中心展开到一次，二阶余项给下界。",
+    "solution": "在 $a$ 展开两式，线性项正负抵消。两个余项分别是 $f''(\\xi_\\pm)h^2/2$，各至少为 $mh^2/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-function-graph-01",
+    "topic": "function-graph",
+    "level": 1,
+    "title": "定义域断点和极值点别混",
+    "kind": "choice",
+    "prompt": "求 $f(x)=x+1/x$ 在定义域内的局部极值点个数。",
+    "answer": "$2$",
+    "solution": "定义域排除 $0$。导数 $1-1/x^2$ 在 $-1,1$ 两处变号，所以恰有两个极值点。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$3$",
+        "reason": "把定义域断点也算上"
+      },
+      {
+        "text": "$1$",
+        "reason": "忽略负半轴"
+      },
+      {
+        "text": "$0$",
+        "reason": "把断开的两支当同一单调段"
+      }
+    ]
+  },
+  {
+    "id": "custom-function-graph-02",
+    "topic": "function-graph",
+    "level": 2,
+    "title": "同时出现极值和拐点",
+    "kind": "fill",
+    "prompt": "求 $f(x)=x/(1+x^2)$ 的拐点横坐标的平方和。",
+    "answer": "$6$",
+    "solution": "先求 $f'=(1-x^2)/(1+x^2)^2$，再得 $f''=2x(x^2-3)/(1+x^2)^3$。三个零点 $0,\\pm\\sqrt3$ 都变号，平方和是 $6$。",
+    "options": []
+  },
+  {
+    "id": "custom-function-graph-03",
+    "topic": "function-graph",
+    "level": 3,
+    "title": "曲线两个分支上的截线数",
+    "kind": "written",
+    "prompt": "求方程 $x+1/x=k$ 有两个不同正根的全部实数 $k$。",
+    "answer": "$k>2$。",
+    "solution": "正支导数在 $0<x<1$ 为负，$x>1$ 为正；两端分别趋于 $+\\infty$，唯一最低值为 $2$。水平线高于 $2$ 时在两支各交一次。",
+    "options": []
+  },
+  {
+    "id": "custom-asymptote-patterns-01",
+    "topic": "asymptote-patterns",
+    "level": 1,
+    "title": "有理式先做多项式除法",
+    "kind": "choice",
+    "prompt": "求 $f(x)=(2x^2+3)/(x-1)$ 的斜渐近线纵截距。",
+    "answer": "$2$",
+    "solution": "除法得到 $2x+2+5/(x-1)$。最后一项在两个无穷端都趋零，故截距为 $2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$5$",
+        "reason": "把余数当截距"
+      },
+      {
+        "text": "$-2$",
+        "reason": "除法后符号写反"
+      },
+      {
+        "text": "$0$",
+        "reason": "只计算了斜率"
+      }
+    ]
+  },
+  {
+    "id": "custom-asymptote-patterns-02",
+    "topic": "asymptote-patterns",
+    "level": 1,
+    "title": "渐近线在两端不同号",
+    "kind": "fill",
+    "prompt": "求 $f(x)=\\sqrt{x^2+2x+2}$ 在 $x\\to-\\infty$ 时的斜渐近线截距。",
+    "answer": "$-1$",
+    "solution": "负侧斜率为 $-1$。算 $f(x)+x=(2x+2)/(f(x)-x)$；分子除 $x$ 趋 $2$，分母除 $x$ 趋 $-2$，故截距 $-1$。",
+    "options": []
+  },
+  {
+    "id": "custom-asymptote-patterns-03",
+    "topic": "asymptote-patterns",
+    "level": 2,
+    "title": "指数趋一仍留下截距",
+    "kind": "fill",
+    "prompt": "求 $f(x)=(x+2)e^{3/x}$ 的斜渐近线截距。",
+    "answer": "$5$",
+    "solution": "斜率为 $1$。写 $f(x)-x=x(e^{3/x}-1)+2e^{3/x}$，两项分别趋 $3,2$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-methods-03",
+    "topic": "taylor-methods",
+    "level": 2,
+    "title": "先合并对数再换展开中心",
+    "kind": "choice",
+    "prompt": "求 $\\ln(x^2-1)$ 在 $x=2$ 的三次 Taylor 系数。",
+    "answer": "$\\frac{28}{81}$",
+    "solution": "拆成 $\\ln(x-1)+\\ln(x+1)$。令 $h=x-2$，两部分化为 $\\ln(1+h)$ 和 $\\ln3+\\ln(1+h/3)$；三次系数是 $1/3+1/81$。",
+    "options": [
+      {
+        "text": "$\\frac{28}{81}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": "漏掉第二个对数"
+      },
+      {
+        "text": "$\\frac{56}{27}$",
+        "reason": "把三阶导当系数"
+      },
+      {
+        "text": "$\\frac{26}{81}$",
+        "reason": "第二项错取负号"
+      }
+    ]
+  },
+  {
+    "id": "custom-function-behavior-04",
+    "topic": "function-behavior",
+    "level": 2,
+    "title": "对数导数和参数给全局下降条件",
+    "kind": "fill",
+    "prompt": "求使 $f(x)=\\ln x-ax$ 在 $(0,\\infty)$ 上的驻点落在 $(1,2)$ 内的全部 $a$。",
+    "answer": "$1/2<a<1$。",
+    "solution": "驻点须满足 $1/x=a$，所以 $a>0$。此时 $x=1/a$；解 $1<1/a<2$ 得 $1/2<a<1$。",
+    "options": []
+  },
+  {
+    "id": "custom-taylor-methods-04",
+    "topic": "taylor-methods",
+    "level": 1,
+    "title": "同阶项相消",
+    "kind": "fill",
+    "prompt": "求 $\\displaystyle\\lim_{x\\to0}\\frac{\\ln(\\cos x)+x^2/2}{x^4}$。",
+    "answer": "$- \\frac{1}{12}$",
+    "solution": "令 $u=\\cos x-1=-x^2/2+x^4/24+o(x^4)$。由于 $u=O(x^2)$，$\\ln(1+u)$ 要保留到 $u^2$。代入得到 $\\ln(\\cos x)=-x^2/2+(1/24-1/8)x^4+o(x^4)$。二阶项抵消，答案是 $-1/12$。",
+    "options": []
+  },
+  {
+    "id": "custom-curves-07",
+    "topic": "curves",
+    "level": 1,
+    "title": "参数方程二阶导",
+    "kind": "choice",
+    "prompt": "曲线 $x=2t+3t^2,\\ y=e^t-1$ 在 $t=0$ 时的 $\\mathrm d^2y/\\mathrm dx^2$ 为多少？",
+    "answer": "$- \\frac{1}{2}$",
+    "solution": "选 B。斜率为 $p(t)=e^t/(2+6t)$，由商法则得 $p'(0)=(2-6)/4=-1$。再除以 $x'(0)=2$，得 $-1/2$。A 漏除 $x'(0)$，C 把分母当常量，D 漏掉商法则分子的第一项。",
+    "options": [
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$-1$",
+        "reason": "漏除参数速度"
+      },
+      {
+        "text": "$\\frac{1}{4}$",
+        "reason": "将分母当作常量"
+      },
+      {
+        "text": "$- \\frac{3}{4}$",
+        "reason": "漏掉商法则分子第一项"
+      }
+    ]
+  },
+  {
+    "id": "custom-concavity-03",
+    "topic": "concavity",
+    "level": 1,
+    "title": "二阶导数为零之后还要看变号",
+    "kind": "choice",
+    "prompt": "$f(x)=x^6-5x^4$ 有几个拐点？",
+    "answer": "$2$",
+    "solution": "选 C。$f''(x)=30x^2(x^2-2)$。候选位置是 $-\\sqrt2,0,\\sqrt2$。曲线在 $0$ 两侧的二阶导数均为负，在 $\\pm\\sqrt2$ 两侧发生变号，所以只有两个拐点。A 把二阶导数含有平方因子当成整体不变号，B 只检查原点这个对称中心，D 把所有二阶导数零点都算进来。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "认为平方因子使整体不变号"
+      },
+      {
+        "text": "$1$",
+        "reason": "只检查对称中心"
+      },
+      {
+        "text": "$3$",
+        "reason": "把全部二阶导零点都算进去"
+      }
+    ]
+  },
+  {
+    "id": "custom-midterm-sequences-06",
+    "topic": "midterm-sequences",
+    "level": 2,
+    "title": "递推量变换与比值修正",
+    "kind": "fill",
+    "prompt": "设 $x_1>0$，$x_{n+1}=x_n/\\sqrt{1+2x_n^2}$。求 $\\displaystyle\\lim_{n\\to\\infty}n(x_{n+1}/x_n-1)$。",
+    "answer": "$- \\frac{1}{2}$",
+    "solution": "先求倒数平方，$x_{n+1}^{-2}=x_n^{-2}+2$。所以 $x_n^{-2}=x_1^{-2}+2(n-1)$，并有 $nx_n^2\\to1/2$。再由 $(1+2x_n^2)^{-1/2}-1\\sim-x_n^2$，得所求极限为 $-1/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-variable-integral-derivative-04",
+    "topic": "variable-integral-derivative",
+    "level": 2,
+    "title": "移动积分区间的第五阶主项",
+    "kind": "fill",
+    "prompt": "设 $F(x)=\\int_x^{x+x^2} t e^{t^2}\\,\\mathrm dt$，求 $\\displaystyle\\lim_{x\\to0}\\frac{F(x)-x^3-x^4/2}{x^5}$。",
+    "answer": "$1$",
+    "solution": "令 $t=x+x^2u$，$0\\le u\\le1$。积分变为 $x^2\\int_0^1(x+x^2u)e^{(x+x^2u)^2}\\,\\mathrm du$。在这个固定区间上，$e^{(x+x^2u)^2}=1+x^2+O(|x|^3)$ 一致成立。乘开后积分得 $F=x^3+x^4/2+x^5+O(|x|^6)$，所以答案为 $1$。",
+    "options": []
+  },
+  {
+    "id": "custom-mean-value-proofs-05",
+    "topic": "mean-value-proofs",
+    "level": 2,
+    "title": "含移动端点的中值式",
+    "kind": "proof",
+    "prompt": "设 $f$ 在 $[a,b]$ 连续，在 $(a,b)$ 可导。证明存在 $\\xi\\in(a,b)$ 使 $(\\xi-a)f'(\\xi)=f(b)-f(\\xi)$。",
+    "answer": "构造端点为零的乘积。",
+    "solution": "令 $F(x)=(x-a)(f(b)-f(x))$。两因子分别在 $a,b$ 为零，所以 $F(a)=F(b)=0$。继承连续性和可导性，对 $F$ 用罗尔定理得到 $F'(\\xi)=0$。用乘积法则展开 $F'$ 并移项即可。得分点是构造、条件、求导三步。",
+    "options": []
+  },
+  {
+    "id": "custom-power-limits-07",
+    "topic": "power-limits",
+    "level": 3,
+    "title": "幂式极限的两次消项",
+    "kind": "fill",
+    "prompt": "求 $\\displaystyle\\lim_{x\\to0}\\frac{(\\sin x/x)^{1/x^2}-e^{-1/6}(1-x^2/180)}{x^4}$。",
+    "answer": "$- \\frac{17}{50400 e^{\\frac{1}{6}}}$",
+    "solution": "零点附近底数为正。把 $u=\\sin x/x-1=-x^2/6+x^4/120-x^6/5040+o(x^6)$ 代入 $\\ln(1+u)=u-u^2/2+u^3/3+o(u^3)$，除以 $x^2$ 得 $-1/6-x^2/180-x^4/2835+o(x^4)$。还原指数时，二次主项的平方也贡献四次项，答案为 $e^{-1/6}(1/64800-1/2835)$。",
+    "options": []
+  },
+  {
+    "id": "custom-inverse-functions-04",
+    "topic": "inverse-functions",
+    "level": 3,
+    "title": "变限积分与反函数的五阶导数",
+    "kind": "written",
+    "prompt": "令 $F(x)=x+\\int_0^{x^2}\\sqrt{1+t}\\,\\mathrm dt$，$g$ 为 $F$ 在零点附近的反函数。求 $g^{(5)}(0)$。",
+    "answer": "$1860$",
+    "solution": "$F'(0)=1$，存在光滑的局部反函数，且 $g(0)=0,\\ g'(0)=1$。积分展开给 $F(x)=x+x^2+x^4/4+O(x^6)$。设 $g(u)=u+au^2+bu^3+cu^4+du^5+O(u^6)$。把它代入 $F(g(u))=u$，从二次到五次依次得到 $a+1=0$、$b+2a=0$、$c+2b+a^2+1/4=0$、$d+2c+2ab+a=0$。解得 $a=-1,b=2,c=-21/4,d=31/2$。因此 $g^{(5)}(0)=5!\\cdot31/2=1860$。",
+    "options": []
+  },
+  {
+    "id": "custom-rolle-basics-03",
+    "topic": "rolle-basics",
+    "level": 3,
+    "title": "指数权重下的两次罗尔定理",
+    "kind": "proof",
+    "prompt": "设 $a<b<c$，$f$ 在 $[a,c]$ 连续，在 $(a,c)$ 二阶可导，且 $f(a)=f(b)=f(c)=0$。证明存在 $\\eta\\in(a,c)$ 使 $f''(\\eta)-3f'(\\eta)+2f(\\eta)=0$。",
+    "answer": "指数加权后连续两次使用罗尔定理。",
+    "solution": "设 $u=e^{-2x}f$。它在 $a,b,c$ 三处为零，分别在 $[a,b]$ 和 $[b,c]$ 用罗尔定理，得到 $\\xi_1<\\xi_2$，满足 $u'(\\xi_i)=0$。由于 $u'=e^{-2x}(f'-2f)$，$f'-2f$ 在两处都为零。再对 $v=e^{-x}(f'-2f)$ 在 $[\\xi_1,\\xi_2]$ 用罗尔定理，得到 $v'(\\eta)=0$。展开为 $v'=e^{-x}(f''-3f'+2f)$，指数因子恒正，可约去。得分点包括两次使用罗尔的区间和第二次加权的选择。",
+    "options": []
+  }
+]

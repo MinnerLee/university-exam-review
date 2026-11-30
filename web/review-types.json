@@ -1,0 +1,77 @@
+[
+  {
+    "id": "equivalent",
+    "title": "根式差与等价无穷小",
+    "topic": "simplify-expand",
+    "question": "2/一-2",
+    "cue": "看到两个接近的大根式相减，先用共轭化简，再核对同阶项的系数。",
+    "formula": "$$\\sqrt{A}-\\sqrt{B}=\\frac{A-B}{\\sqrt A+\\sqrt B},\\qquad 1-\\cos u\\sim\\frac{u^2}{2}\\quad (u\\to0).$$",
+    "prompt": "当 $x\\to+\\infty$ 时，哪一项与 $\\dfrac{\\sqrt{x^2+1}-x}{x}$ 等价？选项见原题。",
+    "steps": [
+      "分子乘共轭后是 $1/(\\sqrt{x^2+1}+x)$。因为 $x>0$，原式化为 $1/[x^2(\\sqrt{1+1/x^2}+1)]\\sim1/(2x^2)$。",
+      "令 $u=1/x$。A 的主项是 $u$，B 是 $-u^2$，C 是 $u^2/2$，D 是 $u^2$。等价要求相除趋于 $1$，所以 C 符合。"
+    ],
+    "answer": "C，$1-\\cos(1/x)$。",
+    "pitfall": "把同阶当成等价会误选 D。这里 D 与原式相除趋于 2。"
+  },
+  {
+    "id": "power",
+    "title": "从幂式极限反推函数",
+    "topic": "power-limits",
+    "question": "2/一-5",
+    "cue": "指数含 1/x，已知整个幂式的极限。先取对数恢复底数的变化。",
+    "formula": "$$\\frac{\\ln(1+u)}{u}\\to1\\quad (u\\to0),\\qquad \\frac{\\ln(1+u)}{x}\\to L\\ \\Rightarrow\\ \\frac{u}{x}\\to L.$$",
+    "prompt": "已知 $\\lim_{x\\to0}(1+f(2x)/x)^{1/x}=e$，求 $\\lim_{x\\to0}f(x)/x^2$。",
+    "steps": [
+      "令 $u=f(2x)/x$。对原式取对数得 $\\ln(1+u)/x\\to1$，因此 $\\ln(1+u)\\to0$，推出 $u\\to0$。",
+      "由 $\\ln(1+u)\\sim u$ 得 $f(2x)/x^2\\to1$。令 $t=2x$，则 $f(t)/t^2=\\frac14 f(2x)/x^2$。"
+    ],
+    "answer": "A，$\\dfrac14$。",
+    "pitfall": "要先证明 $u\\to0$ 再用等价式。换元时分母也要跟着平方，$t^2=4x^2$。"
+  },
+  {
+    "id": "piecewise",
+    "title": "分段点的一阶与二阶导数",
+    "topic": "derivative-definition",
+    "question": "2/一-6",
+    "cue": "题目问分界点能求到几阶导数。先确定真实点值，再分别算左右差商。",
+    "formula": "$$f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}h,\\qquad f''(a)=\\lim_{h\\to0}\\frac{f'(a+h)-f'(a)}h.$$",
+    "prompt": "函数在 $x<0$ 时为 $(e^x-1-x)/x$，在 $x\\ge0$ 时为 $\\frac12\\ln(1+x)$。判断它在 $0$ 处的可导阶数。",
+    "steps": [
+      "$f(0)=0$。左差商是 $(e^x-1-x)/x^2$，右差商是 $\\ln(1+x)/(2x)$，两者都趋于 $1/2$，所以 $f'(0)=1/2$。",
+      "再比较 $f'$ 的左右差商。右边 $f'(x)=1/[2(1+x)]$，减 $1/2$ 再除 $x$ 得极限 $-1/2$。左边 $f'(x)=[(x-1)e^x+1]/x^2$，二阶差商经一次洛必达变成 $(e^x-1)/(3x)$，趋于 $1/3$。"
+    ],
+    "answer": "C，一阶可导，二阶不可导。",
+    "pitfall": "二阶差商要减 $f'(0)$。第一遍差商左右相等，只能保证一阶可导。"
+  },
+  {
+    "id": "coefficient",
+    "title": "用泰勒系数求定点高阶导",
+    "topic": "higher-derivatives",
+    "question": "2/二-5",
+    "cue": "只问零点的高阶导数，先找对应次数的系数。",
+    "formula": "$$[x^n]f(x)=\\frac{f^{(n)}(0)}{n!}\\qquad\\text{（在零点有相应阶的泰勒展开时）}.$$",
+    "prompt": "设 $f(x)=x\\cos x+\\dfrac1{1-x}$，求 $f^{(5)}(0)$。",
+    "steps": [
+      "$x\\cos x$ 外面已有一个 $x$，所以只找 $\\cos x$ 的 $x^4$ 项，得到系数 $1/4!$。",
+      "由几何级数，$1/(1-x)$ 的 $x^5$ 系数是 $1$。两个系数加起来再乘 $5!$，得到 $5+120$。"
+    ],
+    "answer": "125。",
+    "pitfall": "系数不是导数值，还要乘阶乘。外乘一个 x 时，内部只需要找低一阶的项。"
+  },
+  {
+    "id": "parametric",
+    "title": "参数方程的二阶导数",
+    "topic": "curves",
+    "question": "2/二-6",
+    "cue": "x、y 都由同一个参数给出。每求一次对 x 的导数，都要除以 dx/dt。",
+    "formula": "$$\\frac{dy}{dx}=\\frac{y_t}{x_t},\\qquad \\frac{d^2y}{dx^2}=\\frac{1}{x_t}\\frac{d}{dt}\\left(\\frac{y_t}{x_t}\\right)\\quad(x_t\\ne0).$$",
+    "prompt": "已知 $x=\\ln\\tan(t/2)+\\cos t$、$y=\\sin t$，求 $t=\\pi/4$ 时 $\\dfrac{d^2y}{dx^2}$。",
+    "steps": [
+      "$(\\ln\\tan(t/2))'=\\dfrac{1}{2\\sin(t/2)\\cos(t/2)}=1/\\sin t$。所以 $x_t=1/\\sin t-\\sin t=\\cos^2t/\\sin t$，而 $y_t=\\cos t$。",
+      "第一阶斜率是 $\\tan t$。它对 $t$ 的导数为 $\\sec^2t$，还要除以 $x_t$ 才是对 $x$ 的导数。得到 $\\sin t/\\cos^4t$，最后代 $t=\\pi/4$。"
+    ],
+    "answer": "$2\\sqrt2$。",
+    "pitfall": "先不要代入参数值。仅把斜率对 t 求导，得到的是参数变化率。"
+  }
+]

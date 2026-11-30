@@ -1,6 +1,6 @@
 # 大学考试复习 · University Exam Review
 
-这是数学分析与高等数学的复习笔记。笔记按做题方法归类，收录 64 道带推导的代表例题。
+这是数学分析与高等数学的复习笔记。笔记按做题方法归类，收录 46 道带推导的代表例题。
 
 - [在线使用数分复习簿](https://minnerlee.github.io/university-exam-review/)
 - [打开历年真题](https://minnerlee.github.io/university-exam-review/#papers)
