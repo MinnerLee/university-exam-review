@@ -1,133 +1,246 @@
+
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { marked } from './vendor/marked.esm.js';
 import katex from './vendor/katex.mjs';
 
-const input = process.argv[2] ?? '../calculus-exam-review-notes.md';
-const notes = fs.readFileSync(input, 'utf8').replace(/\r\n/g, '\n');
-const anchors = [...notes.matchAll(/^(?:&lt;a name=&quot;([\w-]+)&quot;&gt;&lt;\/a&gt;|<a name="([\w-]+)"><\/a>)[ \t]*$/gm)];
+const web = fileURLToPath(new URL('.', import.meta.url));
+const root = path.dirname(web);
+const dist = path.join(web, 'dist');
+const read = file => fs.readFileSync(path.resolve(root, file), 'utf8').replace(/\r\n/g, '\n');
+const config = JSON.parse(read('web/subjects.json'));
+const subjects = config.subjects;
+const suites = subjects.flatMap(subject => subject.exams ?? []);
+const suiteIds = new Set(suites.map(({ id }) => id));
+const subjectIds = new Set(subjects.map(({id}) => id));
+if (subjectIds.size !== subjects.length || !subjectIds.has(config.defaultSubject) || [...subjectIds].some(id => !/^[a-z][a-z0-9-]*$/.test(id))) {
+  throw new Error('Invalid subject IDs or default subject');
+}
+if (suites.length !== suiteIds.size) throw new Error('Duplicate exam suite ID');
 const issues = new Set();
-const suiteSources = [
-  {
-    id: 'engineering-analysis-midterm-2026',
-    title: '2026–2027 学年第一学期工科数学分析（上）期中',
-    course: '工科数学分析',
-    groups: [['一、填空题', 10, 50], ['二、选择题', 10, 50]],
-  },
-  {
-    id: 'mathematical-analysis-midterm-2026',
-    title: '2026–2027 学年第一学期数学分析（上）期中',
-    course: '数学分析',
-    groups: [['一、填空题', 10, 50], ['二、选择题', 10, 50]],
-  },
-  {
-    id: 'advanced-mathematics-a-midterm-2026',
-    title: '2026 年秋季高等数学 A（上）期中',
-    course: '高等数学',
-    groups: [['一、选择题', 5, 30], ['二、填空题', 5, 30], ['三、解答题', 3, 40]],
-  },
-];
-const suiteIds = new Set(suiteSources.map(({ id }) => id));
+const anchorPattern = /^(?:&lt;a name=&quot;([\w-]+)&quot;&gt;&lt;\/a&gt;|<a (?:name|id)="([\w-]+)"><\/a>)[ \t]*$/gm;
 const questionPattern = /^### 第 (\d+) 题 · (.+)\n\n<a id="question-\1"><\/a>\n\n\*\*题源\*\* (.+)\n\n\*\*题目\*\*\n\n([\s\S]+?)\n\n\*\*答案\*\*\n\n([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+?)(?=\n\n#{2,3} |(?![\s\S]))/gm;
+const outputs = new Map();
+const emit = (file, name, data) => outputs.set(file, 'globalThis.' + name + ' = ' + JSON.stringify(data) + ';\n');
 
 function html(markdown, outline = []) {
   const equations = [];
   const prepared = markdown.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (_, display, inline) => {
     const formula = (display ?? inline).trim();
-    let markup;
     try {
-      markup = katex.renderToString(formula, { displayMode: Boolean(display), strict: 'ignore' });
-    } catch {
-      issues.add(formula);
-      markup = katex.renderToString(formula, { displayMode: Boolean(display), throwOnError: false });
+      const rendered = katex.renderToString(formula, { displayMode: display !== undefined, strict: 'ignore' });
+      return 'MATHPLACEHOLDER' + (equations.push(rendered) - 1) + 'END';
+    } catch (error) {
+      issues.add(error.message);
+      return _;
     }
-    return `MATHPLACEHOLDER${equations.push(markup) - 1}END`;
   });
   let headingIndex = 0;
   return marked.parse(prepared)
-    .replace(/<h([45])>/g, (tag, depth) => {
-      const item = outline[headingIndex++];
-      return item ? '<h' + depth + ' id="point-' + item.index + '">' : tag;
+    .replace(/<h([345])>/g, (tag, depth) => {
+      const item = outline[headingIndex];
+      if (!item || Number(depth) !== item.level) return tag;
+      headingIndex++;
+      return '<h' + depth + ' id="point-' + item.index + '">';
     })
     .replace(/MATHPLACEHOLDER(\d+)END/g, (_, index) => equations[Number(index)])
-    .replace(/href="([\w-]+)\.md(?:#question-(\d+))?"/g, (link, id, number) =>
+    .replace(/href="(?:\.\.\/exams\/[\w-]+\/)?([\w-]+)\.md(?:#question-(\d+))?"/g, (link, id, number) =>
       suiteIds.has(id) ? 'href="#paper/' + id + (number ? '/' + number : '') + '"' : link)
-    .replace(/src="web\/dist\/paper-suites\//g, 'src="paper-suites/');
+    .replace(/src="(?:\.\.\/)*web\/dist\/paper-suites\//g, 'src="paper-suites/')
+    .replace(/href="\.\.\/exams\/linalg\/README\.md"/g, 'href="#papers"')
+    .replace(/href="\.\.\/exams\/linalg\/(linalg-\d+)\.md#q-(\d+)"/g, 'href="#paper/$1/$2"');
 }
 
-const entries = anchors.map((anchor, index) => {
-  const id = anchor[1] ?? anchor[2];
-  const section = notes.slice(anchor.index + anchor[0].length, anchors[index + 1]?.index).trim();
-  const heading = section.match(/^(#{2,4})\s+(.+?)(?:\n|$)/);
-  const body = heading ? section.slice(heading[0].length).trim() : section;
-  const [question, ...solution] = body.split(/(?=\*\*破题思路\*\*|\*\*思路\*\*)/);
-  const example = id.startsWith('example-') && /^example-\d/.test(id);
-  const outline = example ? [] : [...body.matchAll(/^(#{4,5})[ \t]+(.+?)$/gm)].map((match, index) => ({
-    index: index + 1, level: match[1].length, title: match[2],
-  }));
-  return {
-    id,
-    title: heading?.[2] ?? id,
-    level: heading?.[1].length ?? 0,
-    text: body,
-    html: html(example && solution.length ? question : body, outline),
-    ...(outline.length ? { outline } : {}),
-    solution: example && solution.length ? html(solution.join('')) : '',
-  };
-});
-
-const ids = new Set(entries.map(({ id }) => id));
-const missing = [...new Set([...notes.matchAll(/\]\(#([\w-]+)\)/g)].map((match) => match[1]))].filter((id) => !ids.has(id));
-if (missing.length || ids.size !== entries.length) {
-  throw new Error(`Invalid anchors. Missing: ${missing.join(', ')}`);
-}
-const customBank = JSON.parse(fs.readFileSync(new URL('./custom-quiz-data.json', import.meta.url), 'utf8'));
-if (customBank.length !== 150 || new Set(customBank.map(q => q.id)).size !== customBank.length) throw new Error('Invalid custom bank.');
-const previousMathIssueCount = issues.size;
-const difficulties = ['', 'L1 真题基准', 'L2 真题进阶', 'L3 拔高冲刺'];
-const customData = customBank.map(({ prompt, answer, solution, options, ...q }) => {
-  if (!ids.has(q.topic)) throw new Error('Invalid topic for ' + q.id);
-  return { ...q, difficulty: difficulties[q.level], text: prompt + '\n' + solution,
-    prompt: html(prompt), answer: html(answer), solution: html(solution),
-    options: options.map(option => ({ ...option, html: html(option.text) })),
-  };
-});
-if (issues.size > previousMathIssueCount) throw new Error('Invalid KaTeX in the custom bank: ' + [...issues].join(', '));
-fs.writeFileSync('dist/custom-quiz-bank.js', 'globalThis.customQuizBank = ' + JSON.stringify(customData) + ';\n');
-for (const [index, q] of customData.entries()) {
-  const orderedOptions = q.options.slice(1);
-  if (q.options.length) orderedOptions.splice(index % 4, 0, q.options[0]);
-  const options = orderedOptions.length ? '<ol type="A">' + orderedOptions.map(option => '<li>' + option.html + '</li>').join('') + '</ol>' : '';
-  const wrong = q.options.length ? '<h4>干扰项为什么错</h4><ul>' + q.options.slice(1).map(option =>
-    '<li>' + option.html + '<p>' + option.reason + '</p></li>').join('') + '</ul>' : '';
-  entries.push({
-    id: q.id, title: q.title, level: 3, difficulty: q.difficulty, topic: q.topic, kind: q.kind, text: q.text,
-    html: q.prompt + options, solution: '<h4>答案</h4>' + q.answer + '<h4>解析</h4>' + q.solution + wrong,
-  });
-}
-fs.writeFileSync('dist/notes.js', `globalThis.studyNotes = ${JSON.stringify(entries)};\n`);
-const reviewTypes = JSON.parse(fs.readFileSync(new URL('./review-types.json', import.meta.url), 'utf8'));
-const reviewEntries = reviewTypes.map(({ formula, prompt, steps, answer, pitfall, ...item }) => ({
-  ...item,
-  formula: html(formula),
-  prompt: html(prompt),
-  steps: steps.map(step => html(step)),
-  answer: html(answer),
-  pitfall: html(pitfall),
-}));
-fs.writeFileSync('dist/review-types.js', `globalThis.studyReviewTypes = ${JSON.stringify(reviewEntries)};\n`);
-
-const suites = suiteSources.map(({ id, title, course, groups }) => {
-  const examText = fs.readFileSync(new URL('../' + id + '.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const questions = [...examText.matchAll(questionPattern)]
-    .map(([, id, topic, source, prompt, answer, explanation]) => ({
-      id, topic, source, prompt: html(prompt), answer: html(answer), explanation: html(explanation),
+function parseNotes(subject) {
+  const notes = read(subject.notes);
+  const anchors = [...notes.matchAll(anchorPattern)];
+  const entries = [];
+  const worked = [];
+  const exampleCounts = new Map();
+  for (const [index, anchor] of anchors.entries()) {
+    const id = anchor[1] ?? anchor[2];
+    const section = notes.slice(anchor.index + anchor[0].length, anchors[index + 1]?.index).trim();
+    const heading = section.match(/^(#{2,4})\s+(.+?)(?:\n|$)/);
+    const body = heading ? section.slice(heading[0].length).trim() : section;
+    const example = /^example-\d/.test(id);
+    const [question, ...solution] = body.split(/(?=\*\*破题思路\*\*|\*\*思路\*\*)/);
+    const outline_pattern = subject.exampleMode === 'worked-blocks' && id !== 'course-intro'
+      ? /^(#{3,5})[ \t]+(.+?)$/gm : /^(#{4,5})[ \t]+(.+?)$/gm;
+    const outline = example ? [] : [...body.matchAll(outline_pattern)].map((match, i) => ({
+      index: i + 1, level: match[1].length, title: match[2],
     }));
-  const total = groups.reduce((sum, [, count]) => sum + count, 0);
-  if (questions.length !== total || questions.some((question, i) => question.id !== String(i + 1))) {
-    throw new Error(id + ' needs questions 1 through ' + total + ' in order.');
+    const level = heading?.[1].length ?? 0;
+    entries.push({
+      id, level, title: heading?.[2] ?? id, text: body,
+      ...(subject.textbookOrder && level === 3 && !/^\d+\.\d+\s/.test(heading[2]) ? { chapterExtra: true } : {}),
+      html: html(example && solution.length ? question : body, outline),
+      ...(outline.length ? { outline } : {}),
+      solution: example && solution.length ? html(solution.join('')) : '',
+    });
+    if (subject.exampleMode === 'worked-blocks') {
+      const origins = [...body.matchAll(/^<!-- example-origin: ([\w-]+) -->/gm)];
+      let origin = id;
+      let originIndex = 0;
+      const blocks = [...body.matchAll(/^(?:\*\*【(?:自编)?题目】\*\*|\*\*【自编例题】\*\*)[ \t　]*([\s\S]+?)(?=\n\n(?:#{2,5} |[>]|(?:\*\*【(?:自编)?题目】\*\*))|(?![\s\S]))/gm)];
+      for (const block of blocks) {
+        while (originIndex < origins.length && origins[originIndex].index < block.index) {
+          origin = origins[originIndex++][1];
+        }
+        const number = (exampleCounts.get(origin) ?? 0) + 1;
+        exampleCounts.set(origin, number);
+        const boundary = /^\*\*【(?:审题与切入点|切入点|详细解答|逐步解答|零跳步详细解答|复盘与变式|复盘|解题复盘与变式提醒)】\*\*/m.exec(block[1]);
+        if (!boundary) continue;
+        const title = (heading?.[2] ?? id) + ' · 例题 ' + number;
+        const practiceTitle = /^#### (原创变式.+)$/m.exec(body.slice(0,block.index).split(/\n(?=#### )/).at(-1))?.[1];
+        worked.push({id:'example-' + origin + '-' + number, topic:id, title:practiceTitle ?? title, level:3, example:true,
+          ...(practiceTitle ? { practiceExample:true } : {}),
+          text:block[1], html:html(block[1].slice(0,boundary.index)), solution:html(block[1].slice(boundary.index))});
+      }
+    }
   }
-  return { id, title, course, year: 2026, term: '上', exam: '期中', questions, groups };
-});
-fs.writeFileSync('dist/paper-suites.js', `globalThis.paperSuites = ${JSON.stringify(suites)};\n`);
-console.log(`Built ${entries.length} sections and ${entries.filter(e => /^example-\d/.test(e.id)).length} examples.`);
-if (issues.size) console.log(`Math rendering issues (${issues.size}):`, [...issues].slice(0, 12));
+  const ids = new Set(entries.map(entry => entry.id));
+  const missing = [...notes.matchAll(/\]\(#([\w-]+)\)/g)].map(match => match[1]).filter(id => !ids.has(id));
+  if (missing.length || ids.size !== entries.length) throw new Error(subject.id + ' invalid anchors: ' + missing.join(', '));
+  if (worked.length) entries.push({id:'worked-examples',title:'代表例题',level:2,text:'',html:''}, ...worked);
+  return { entries, ids, worked };
+}
+
+function loadCustom(custom) {
+  if (!custom) return [];
+  if (custom.source) return JSON.parse(read(custom.source));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(),'math-review-rust-'));
+  const bin = path.join(temp, process.platform === 'win32' ? 'linalg-quiz.exe' : 'linalg-quiz');
+  try {
+    execFileSync('rustc', ['--edition=2021',path.resolve(root,custom.rust),'-o',bin],{stdio:'inherit'});
+    return JSON.parse(execFileSync(bin,{encoding:'utf8'}));
+  } finally {
+    fs.rmSync(temp,{force:true,recursive:true});
+  }
+}
+
+const registry = [];
+const files = new Set();
+for (const subject of subjects) {
+  const { entries, ids, worked } = parseNotes(subject);
+  for (const file of subject.assets ?? []) files.add(file);
+  const names = Object.fromEntries(['reviewQuestionBank','papersIndex','archiveExamPapers','customQuizBank','reviewTypes','paperSuites'].map(key => [key,
+    subject.globals?.[key] ? { global:subject.globals[key] } : []]));
+  const bank = loadCustom(subject.custom);
+  const legacy = subject.custom?.legacyRust ? loadCustom({ rust: subject.custom.legacyRust }).map(item=>({...item, legacy:true})) : [];
+  const difficulty = ['', 'L1 真题基准','L2 真题进阶','L3 拔高冲刺'];
+  if (subject.custom && (bank.length !== subject.custom.count || new Set(bank.map(q=>q.id)).size !== bank.length)) {
+    throw new Error(subject.id + ' invalid custom bank length or IDs');
+  }
+  if (subject.custom?.legacyRust && bank.some((q, index) => q.id !== `LA-${String(index+1).padStart(3, '0')}` ||
+    q.topic !== q.conceptId || !q.section || q.options.length !== (q.kind === 'choice' ? 4 : 0))) {
+    throw new Error('Invalid linear algebra question schema');
+  }
+  const custom = [...bank, ...legacy].map(({prompt,answer,solution,options,...q}, index) => {
+    if (!ids.has(q.topic)) throw new Error('Unknown topic for ' + q.id);
+    const rendered = { ...q, difficulty:difficulty[q.level], text:prompt + '\n' + solution,
+      prompt:html(prompt), answer:html(answer), solution:html(solution),
+      options:options.map(option => ({ ...option, html:html(option.text) })) };
+    const ordered = rendered.options.slice(1);
+    if (ordered.length) ordered.splice(index % 4, 0, rendered.options[0]);
+    const list = ordered.length ? '<ol type="A">' + ordered.map(option=>'<li>'+option.html+'</li>').join('')+'</ol>' : '';
+    const wrong = rendered.options.slice(1).filter(option=>option.reason);
+    entries.push({id:q.id,title:q.title,level:3,difficulty:rendered.difficulty,
+      topic:q.topic,kind:q.kind,section:q.section,conceptId:q.conceptId,legacy:q.legacy,text:rendered.text,html:rendered.prompt+list,
+      solution:'<h4>答案</h4>'+rendered.answer+'<h4>解析</h4>'+rendered.solution+
+        (wrong.length ? '<h4>干扰项为什么错</h4><ul>'+wrong.map(option=>'<li>'+option.html+html(option.reason)+'</li>').join('')+'</ul>' : '')});
+    return rendered;
+  });
+  if (subject.custom) {
+    const global = subject.id === config.defaultSubject ? 'customQuizBank' : 'customQuiz_' + subject.id.replaceAll('-', '_');
+    emit(subject.custom.output, global, custom);
+    files.add(subject.custom.output);
+    names.customQuizBank = {global};
+  }
+  const review = subject.review ? JSON.parse(read(subject.review)).map(({ formula, prompt, steps, answer, pitfall,...item }) => ({
+    ...item, formula:html(formula),prompt:html(prompt),steps:steps.map(step=>html(step)),answer:html(answer),pitfall:html(pitfall),
+  })) : [];
+  if (review.length) {
+    const file=subject.id === config.defaultSubject ? 'review-types.js' : 'review-types-'+subject.id+'.js';
+    const global=subject.id === config.defaultSubject ? 'studyReviewTypes' : 'studyReviewTypes_'+subject.id.replaceAll('-', '_');
+    emit(file,global,review);
+    files.add(file);
+    names.reviewTypes={global};
+  }
+  if (subject.exams?.length) {
+    const paperSuites = subject.exams.map(({id,title,course,groups,source,year,term,exam,grading})=>{
+      const questions=[...read(source).matchAll(questionPattern)].map(([, id, topic, source, prompt, answer, explanation])=>({
+        id,topic,source,prompt:html(prompt),answer:html(answer),explanation:html(explanation),
+      }));
+      if(questions.length !== groups.reduce((sum,[,count])=>sum+count,0) ||
+          questions.some((question,i)=>question.id !== String(i+1))) throw new Error('Invalid suite ' + id);
+      return {id,title,course,year,term,exam,questions,groups,...(grading ? {grading} : {})};
+    });
+    const file=subject.id === config.defaultSubject ? 'paper-suites.js' : 'paper-suites-'+subject.id+'.js';
+    const global=subject.id === config.defaultSubject ? 'paperSuites' : 'paperSuites_'+subject.id.replaceAll('-', '_');
+    emit(file,global,paperSuites);
+    files.add(file);
+    names.paperSuites={global};
+  }
+  const notesFile='notes-'+subject.id+'.js';
+  const notesGlobal='studyNotes_'+subject.id.replaceAll('-', '_');
+  const maxPartBytes = subject.notesPartBytes;
+  if (maxPartBytes) {
+    let part = [];
+    let bytes = 0;
+    const globals = [];
+    const writePart = () => {
+      if (!part.length) return;
+      const number = globals.length + 1;
+      const name = notesGlobal + '_' + number;
+      const file = 'notes-' + subject.id + '-' + number + '.js';
+      emit(file, name, part);
+      files.add(file);
+      globals.push(name);
+      part = [];
+      bytes = 0;
+    };
+    for (const entry of entries) {
+      const size = Buffer.byteLength(JSON.stringify(entry), 'utf8') + 1;
+      if (bytes + size > maxPartBytes) writePart();
+      part.push(entry);
+      bytes += size;
+    }
+    writePart();
+    outputs.set(notesFile, 'globalThis.' + notesGlobal + ' = [' +
+      globals.map(name => '...globalThis.' + name).join(', ') + '];\n' +
+      globals.map(name => 'delete globalThis.' + name + ';').join('\n') + '\n');
+  } else emit(notesFile, notesGlobal, entries);
+  files.add(notesFile);
+  const archiveGuide = subject.archiveGuide ? JSON.parse(read(subject.archiveGuide)) : null;
+  if (archiveGuide) {
+    for (const [code, method] of Object.entries(archiveGuide.methods)) {
+      if (!ids.has(method.topic)) throw new Error('Unknown topic for archive method ' + code);
+    }
+  }
+  const archiveSolutions = subject.archiveSolutions ? [...read(subject.archiveSolutions).matchAll(/^## (\d+\/[^\n]+)\n\n([\s\S]+?)(?=\n\n## |$(?![\s\S]))/gm)] : [];
+  registry.push({id:subject.id,name:subject.name,badge:subject.badge,summary:subject.summary,
+    archiveMethods:archiveGuide ? Object.fromEntries(Object.entries(archiveGuide.methods).map(([code, method])=>
+      [code, {...method, steps:html(method.steps), pitfall:html(method.pitfall)}])) : {},
+    archiveSolutions:Object.fromEntries(archiveSolutions.map(([, id, solution])=>[id, html(solution.trim())])),
+    indexes:subject.indexes ?? [],intro:subject.intro ?? [],chapterSummaries:subject.chapterSummaries ?? {},
+    textbookOrder:!!subject.textbookOrder,
+    archive:!!subject.archive, mockFormat:subject.mockFormat ?? [], notes:{global:notesGlobal},...names});
+  console.log(subject.name+': '+entries.length+' sections, '+entries.filter(e=>/^example-\d/.test(e.id)||e.example).length+
+    ' worked examples, '+bank.length+' practice questions');
+}
+if (issues.size) throw new Error('KaTeX: ' + [...issues].join('\n'));
+const registration = '[' + registry.map(subject=>'{' + Object.entries(subject).map(([key,value])=>
+  JSON.stringify(key)+':'+(value?.global ? '(globalThis['+JSON.stringify(value.global)+'] ?? [])' : JSON.stringify(value))
+).join(',')+'}').join(',')+']';
+outputs.set('subjects.js','globalThis.defaultStudySubject = '+JSON.stringify(config.defaultSubject)+';\n'+
+  'globalThis.studySubjects = '+registration+';\n'+
+  'globalThis.studyNotes = globalThis.studySubjects.find(subject => subject.id === globalThis.defaultStudySubject).notes;\n');
+for (const [file, contents] of outputs) fs.writeFileSync(path.join(dist,file), contents);
+const indexPath=path.join(dist,'index.html');
+const index=fs.readFileSync(indexPath,'utf8');
+const dataScripts='<!-- subject-data:start -->\n'+[...files,'subjects.js'].map(file=>'  <script defer src="'+file+'"></script>').join('\n')+'\n  <!-- subject-data:end -->';
+if (!index.includes('<!-- subject-data:start -->')) throw new Error('Missing subject script markers');
+fs.writeFileSync(indexPath,index.replace(/<!-- subject-data:start -->[\s\S]*?<!-- subject-data:end -->/,dataScripts));

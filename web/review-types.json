@@ -1,6 +1,7 @@
 [
   {
     "id": "equivalent",
+    "relatedExample": "example-12",
     "title": "根式差与等价无穷小",
     "topic": "simplify-expand",
     "question": "2/一-2",
@@ -16,6 +17,7 @@
   },
   {
     "id": "power",
+    "relatedExample": "example-02",
     "title": "从幂式极限反推函数",
     "topic": "power-limits",
     "question": "2/一-5",
@@ -31,6 +33,7 @@
   },
   {
     "id": "piecewise",
+    "relatedExample": "example-06",
     "title": "分段点的一阶与二阶导数",
     "topic": "derivative-definition",
     "question": "2/一-6",
@@ -46,6 +49,7 @@
   },
   {
     "id": "coefficient",
+    "relatedExample": "example-55",
     "title": "用泰勒系数求定点高阶导",
     "topic": "higher-derivatives",
     "question": "2/二-5",
@@ -61,6 +65,7 @@
   },
   {
     "id": "parametric",
+    "relatedExample": "example-08",
     "title": "参数方程的二阶导数",
     "topic": "curves",
     "question": "2/二-6",

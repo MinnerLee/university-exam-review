@@ -1,0 +1,216 @@
+{
+  "defaultSubject": "calculus",
+  "subjects": [
+    {
+      "id": "calculus",
+      "name": "数学分析",
+      "badge": "数分",
+      "summary": "极限、导数与微分、泰勒公式和函数性态",
+      "notes": "notes/calculus-exam-review-notes.md",
+      "indexes": [
+        "example-topics",
+        "midterm-deck"
+      ],
+      "chapterSummaries": {
+        "limits-continuity": "等价无穷小、幂式极限、数列、间断点",
+        "derivatives-differentials": "左右导数、参数求导、高阶导数、相关变化率",
+        "mean-value-taylor": "罗尔定理、泰勒展开、单调性、极值与拐点"
+      },
+      "assets": [
+        "quiz-bank.js",
+        "papers-index.js",
+        "exam-archive.js"
+      ],
+      "globals": {
+        "reviewQuestionBank": "reviewQuestionBank",
+        "papersIndex": "papersIndex",
+        "archiveExamPapers": "archiveExamPapers"
+      },
+      "custom": {
+        "source": "web/custom-quiz-data.json",
+        "output": "custom-quiz-bank.js",
+        "count": 150
+      },
+      "review": "web/review-types.json",
+      "archive": true,
+      "exams": [
+        {
+          "id": "engineering-analysis-midterm-2026",
+          "title": "2026–2027 学年第一学期工科数学分析（上）期中",
+          "course": "工科数学分析",
+          "groups": [
+            [
+              "一、填空题",
+              10,
+              50
+            ],
+            [
+              "二、选择题",
+              10,
+              50
+            ]
+          ],
+          "source": "exams/calculus/engineering-analysis-midterm-2026.md",
+          "year": 2026,
+          "term": "上",
+          "exam": "期中",
+          "grading": {
+            "choice": {
+              "11": "C",
+              "12": "B",
+              "13": "D",
+              "14": "A",
+              "15": "A",
+              "16": "A",
+              "17": "D",
+              "18": "B",
+              "19": "C",
+              "20": "D"
+            }
+          }
+        },
+        {
+          "id": "mathematical-analysis-midterm-2026",
+          "title": "2026–2027 学年第一学期数学分析（上）期中",
+          "course": "数学分析",
+          "groups": [
+            [
+              "一、填空题",
+              10,
+              50
+            ],
+            [
+              "二、选择题",
+              10,
+              50
+            ]
+          ],
+          "source": "exams/calculus/mathematical-analysis-midterm-2026.md",
+          "year": 2026,
+          "term": "上",
+          "exam": "期中",
+          "grading": {
+            "choice": {
+              "11": "B",
+              "12": "A",
+              "13": [
+                "A",
+                "D",
+                "AD"
+              ],
+              "14": "D",
+              "15": "C",
+              "16": [
+                "A",
+                "C",
+                "AC"
+              ],
+              "17": "A",
+              "18": "A",
+              "19": "A",
+              "20": "C"
+            },
+            "multiple": [
+              13,
+              16
+            ]
+          }
+        },
+        {
+          "id": "advanced-mathematics-a-midterm-2026",
+          "title": "2026 年秋季高等数学 A（上）期中",
+          "course": "高等数学",
+          "groups": [
+            [
+              "一、选择题",
+              5,
+              30
+            ],
+            [
+              "二、填空题",
+              5,
+              30
+            ],
+            [
+              "三、解答题",
+              3,
+              40
+            ]
+          ],
+          "source": "exams/calculus/advanced-mathematics-a-midterm-2026.md",
+          "year": 2026,
+          "term": "上",
+          "exam": "期中",
+          "grading": {
+            "choice": {
+              "1": "D",
+              "2": "D",
+              "3": "D",
+              "4": "A",
+              "5": "D"
+            },
+            "points": {
+              "11": 10,
+              "12": 15,
+              "13": 15
+            }
+          }
+        }
+      ],
+      "mockFormat": [
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "linalg",
+      "name": "线性代数",
+      "badge": "线代",
+      "summary": "行列式、矩阵、向量组、方程组、特征值、二次型与空间几何",
+      "notes": "notes/linear-algebra-review.md",
+      "exampleMode": "worked-blocks",
+      "archive": true,
+      "assets": ["exam-archive-linalg.js"],
+      "globals": {"archiveExamPapers": "archiveExamPapers_linalg"},
+      "archiveGuide": "exams/linalg/topics.json",
+      "archiveSolutions": "exams/linalg/solutions.md",
+      "intro": [
+        "course-intro",
+        "overview",
+        "textbook-contents",
+        "course-quick-reference",
+        "video-index"
+      ],
+      "custom": {
+        "source": "web/linalg-custom-quiz-data.json",
+        "legacyRust": "web/linalg-quiz.rs",
+        "output": "custom-quiz-linalg.js",
+        "count": 100
+      },
+      "mockFormat": [[1, 8], [2, 8], [3, 4]],
+      "notesPartBytes": 3000000,
+      "textbookOrder": true,
+      "chapterSummaries": {
+        "determinants": "教材书页 1–31",
+        "matrix-chapter": "教材书页 32–71",
+        "geometry-vectors-planes": "教材书页 72–96",
+        "vector-chapter": "教材书页 97–118",
+        "systems-chapter": "教材书页 119–132",
+        "eigen-chapter": "教材书页 133–146",
+        "quadratic-chapter": "教材书页 147–173",
+        "geometry-quadrics": "教材书页 174–186",
+        "linear-maps-textbook": "教材书页 187–208"
+      }
+    }
+  ]
+}

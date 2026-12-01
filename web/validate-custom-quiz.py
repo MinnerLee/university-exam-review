@@ -63,11 +63,11 @@ def collect():
 
 def main():
     rows = collect()
-    note_path = ROOT.parent / "calculus-exam-review-notes.md"
+    note_path = ROOT.parent / "notes" / "calculus-exam-review-notes.md"
     notes = note_path.read_text(encoding="utf8")
     anchors = set(re.findall(r'<a name="([\w-]+)"></a>', notes))
     quotas = {}
-    plan = (ROOT.parent / "custom-quiz-plan.md").read_text(encoding="utf8")
+    plan = (ROOT.parent / "docs" / "calculus" / "custom-quiz-plan.md").read_text(encoding="utf8")
     for match in re.finditer(r"\| ([a-z][\w-]+) \| (\d+) \| (\d+) \| (\d+) \|", plan):
         topic, *counts = match.groups()
         quotas[topic] = tuple(map(int, counts))

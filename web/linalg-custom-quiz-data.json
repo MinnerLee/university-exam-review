@@ -1,0 +1,1931 @@
+[
+  {
+    "id": "LA-001",
+    "section": "1.1",
+    "topic": "part-11",
+    "conceptId": "part-11",
+    "level": 1,
+    "kind": "choice",
+    "title": "先造零再展开",
+    "prompt": "求 $\\begin{vmatrix}1&2&1\\\\2&5&3\\\\3&8&6\\end{vmatrix}$。要求先通过行倍加造出零。",
+    "answer": "$1$",
+    "solution": "1. 用 $r_2\\gets r_2-2r_1$ 得 $(0,1,1)$，用 $r_3\\gets r_3-3r_1$ 得 $(0,2,3)$，两次操作都保持行列式。\n\n2. 沿第一列展开，得到 $1(1\\cdot3-2\\cdot1)=1$。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$-1$",
+        "reason": "把倍加误记成交换行造成的变号。"
+      },
+      {
+        "text": "$3$",
+        "reason": "只乘化简后两个对角元，漏了副对角项。"
+      },
+      {
+        "text": "$0$",
+        "reason": "把未化简的第三行误当成前两行的线性组合。"
+      }
+    ]
+  },
+  {
+    "id": "LA-002",
+    "section": "1.1",
+    "topic": "part-11",
+    "conceptId": "part-11",
+    "level": 2,
+    "kind": "fill",
+    "title": "利用线性结构找唯一参数",
+    "prompt": "求使 $\\begin{vmatrix}1&2&1\\\\2&4&t\\\\3&5&4\\end{vmatrix}=6$ 的实数 $t$。",
+    "answer": "$8$",
+    "solution": "1. 用 $r_2\\gets r_2-2r_1$ 与 $r_3\\gets r_3-3r_1$，得到下面两行 $(0,0,t-2)$ 与 $(0,-1,1)$。\n\n2. 沿第一列展开得 $(t-2)$，所以 $t-2=6$ 给出 $t=8$。",
+    "options": []
+  },
+  {
+    "id": "LA-003",
+    "section": "1.2",
+    "topic": "determinant-permutations",
+    "conceptId": "determinant-permutations",
+    "level": 1,
+    "kind": "choice",
+    "title": "按目标列找排列符号",
+    "prompt": "在四阶行列式定义中，含 $a_{13}a_{24}a_{32}a_{41}$ 的项符号是多少？",
+    "answer": "$-1$",
+    "solution": "1. 逐行读所选列号为 $(3,4,2,1)$。\n\n2. $3$ 后有两个较小数，$4$ 后有两个，$2$ 后有一个，共五个逆序，所以符号为 $-1$。",
+    "options": [
+      {
+        "text": "$-1$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "把跨两个位置的交换次数误作逆序数。"
+      },
+      {
+        "text": "$0$",
+        "reason": "误以为主对角线之外的排列项都为零。"
+      },
+      {
+        "text": "$-5$",
+        "reason": "把逆序数带负号当成排列符号。"
+      }
+    ]
+  },
+  {
+    "id": "LA-004",
+    "section": "1.2",
+    "topic": "determinant-permutations",
+    "conceptId": "determinant-permutations",
+    "level": 2,
+    "kind": "fill",
+    "title": "排列限制后只留两项",
+    "prompt": "在四阶行列式中，把所有含 $a_{12}a_{34}$ 的项相加。用 $a,b,c,d$ 分别表示 $a_{21},a_{23},a_{41},a_{43}$，再用 $x,y$ 表示 $a_{12},a_{34}$。",
+    "answer": "$x y \\left(a d - b c\\right)$",
+    "solution": "1. 第 1、3 行占用了第 2、4 列，因此剩下两行只能在第 1、3 列各取一个。\n\n2. 列序 $(2,1,4,3)$ 有两个逆序，取 $xyad$；$(2,3,4,1)$ 有三个逆序，取 $-xybc$。两项相加。",
+    "options": []
+  },
+  {
+    "id": "LA-005",
+    "section": "1.3",
+    "topic": "part-14",
+    "conceptId": "part-14",
+    "level": 1,
+    "kind": "fill",
+    "title": "矩阵多项式的最高次抵消",
+    "prompt": "求 $\\det(tI+A)$ 中 $t^2$ 的系数，其中 $A=\\begin{pmatrix}1&2&0\\\\3&-2&4\\\\0&0&1\\end{pmatrix}$。",
+    "answer": "$0$",
+    "solution": "1. 贡献 $t^2$ 的乘积必须从两个不同对角位置选 $t$。\n\n2. 剩余那一行只剩同编号列可选，所以系数等于 $1-2+1=0$。",
+    "options": []
+  },
+  {
+    "id": "LA-006",
+    "section": "1.3",
+    "topic": "part-14",
+    "conceptId": "part-14",
+    "level": 2,
+    "kind": "choice",
+    "title": "选择不冲突的两次幂",
+    "prompt": "求 $\\begin{vmatrix}t&1&0&0\\\\2&t&1&0\\\\0&3&t&1\\\\0&0&4&t\\end{vmatrix}$ 的 $t^2$ 项系数和常数项。",
+    "answer": "$\\left( -9, \\  8\\right)$",
+    "solution": "1. 贡献 $t^2$ 的非对角选择只能交换某对相邻下标，三对给出的贡献是 $-2,-3,-4$，相加为 $-9$。\n\n2. 常数项不能取任何对角元，唯一完整选择是同时交换 $(1,2)$ 和 $(3,4)$，两次变号抵消，乘积为 $2\\cdot4=8$。",
+    "options": [
+      {
+        "text": "$\\left( -9, \\  8\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( -9, \\  -8\\right)$",
+        "reason": "把两个换列的符号都保留。"
+      },
+      {
+        "text": "$\\left( 9, \\  8\\right)$",
+        "reason": "忘记单次相邻换列的负号。"
+      },
+      {
+        "text": "$\\left( -5, \\  8\\right)$",
+        "reason": "漏掉最下面一组相邻交换贡献。"
+      }
+    ]
+  },
+  {
+    "id": "LA-007",
+    "section": "1.3",
+    "topic": "part-14",
+    "conceptId": "part-14",
+    "level": 3,
+    "kind": "choice",
+    "title": "两处参数耦合的混合系数",
+    "prompt": "令 $B=\\begin{pmatrix}1&2&0\\\\3&4&1\\\\0&2&5\\end{pmatrix}$。在 $B$ 的第 $(1,1)$ 元加 $x$、第 $(2,2)$ 元加 $x$、第 $(2,3)$ 元加 $y$，求所得行列式的 $x^2$、$xy$、$x^2y$ 系数。",
+    "answer": "$\\left( 5, \\  -2, \\  0\\right)$",
+    "solution": "1. $x^2$ 只能同时取 $(1,1),(2,2)$，剩余第 $(3,3)$ 元是 5，符号正。\n\n2. $xy$ 只能用 $(1,1)$ 的 $x$，否则会和 $y$ 共用第 2 行。剩下 $(3,2)$ 元 2，列序 $(1,3,2)$ 贡献 $-2$。\n\n3. 取 $x^2$ 已用第 2 行，不能再取 $y$，故 $x^2y$ 系数为 0。",
+    "options": [
+      {
+        "text": "$\\left( 5, \\  -2, \\  0\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( 5, \\  2, \\  0\\right)$",
+        "reason": "漏掉列序 (1,3,2) 的反号。"
+      },
+      {
+        "text": "$\\left( 5, \\  -2, \\  -2\\right)$",
+        "reason": "同时从同一行取了两个因子。"
+      },
+      {
+        "text": "$\\left( 0, \\  -2, \\  0\\right)$",
+        "reason": "把同一参数出现在两行误当作不能同时选取。"
+      }
+    ]
+  },
+  {
+    "id": "LA-008",
+    "section": "1.4",
+    "topic": "determinant-properties",
+    "conceptId": "determinant-properties",
+    "level": 1,
+    "kind": "choice",
+    "title": "两组列混合后的倍率",
+    "prompt": "设 $D=\\det(u,v,w)=-3$。求 $\\det(u+v,u-v,2w)$。",
+    "answer": "$12$",
+    "solution": "1. 只变换列坐标，相当于右乘 $\\begin{pmatrix}1&1&0\\\\1&-1&0\\\\0&0&2\\end{pmatrix}$。\n\n2. 该坐标矩阵的行列式为 $2(-1-1)=-4$，故新值为 $(-3)(-4)=12$。",
+    "options": [
+      {
+        "text": "$12$",
+        "reason": ""
+      },
+      {
+        "text": "$-12$",
+        "reason": "漏记前两列交换所引入的符号。"
+      },
+      {
+        "text": "$6$",
+        "reason": "漏掉第三列的倍数。"
+      },
+      {
+        "text": "$0$",
+        "reason": "误以为前两列组合后必相关。"
+      }
+    ]
+  },
+  {
+    "id": "LA-009",
+    "section": "1.4",
+    "topic": "determinant-properties",
+    "conceptId": "determinant-properties",
+    "level": 2,
+    "kind": "choice",
+    "title": "秩一扰动与退化参数",
+    "prompt": "求使三阶矩阵 $\\begin{pmatrix}t+2&2&2\\\\1&t+1&1\\\\3&3&t+3\\end{pmatrix}$ 奇异的所有实数。",
+    "answer": "$\\left\\{-6, 0\\right\\}$",
+    "solution": "1. 写成 $tI+u(1,1,1)$，其中 $u=(2,1,3)^T$。坐标和为零的二维空间上，外积项为零，故给两个因子 $t$。\n\n2. $u$ 方向上外积项是 $6u$，第三个因子为 $t+6$。因此实根为 $-6,0$。",
+    "options": [
+      {
+        "text": "$\\left\\{-6, 0\\right\\}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left\\{-6\\right\\}$",
+        "reason": "约掉二维子空间对应的两个 t 因子。"
+      },
+      {
+        "text": "$\\left\\{0, 6\\right\\}$",
+        "reason": "把外积的点积反号。"
+      },
+      {
+        "text": "$\\left\\{-3, 0\\right\\}$",
+        "reason": "把外积第二因子误当成单位坐标行，导致点积只取一项。"
+      }
+    ]
+  },
+  {
+    "id": "LA-010",
+    "section": "1.5",
+    "topic": "part-13",
+    "conceptId": "part-13",
+    "level": 1,
+    "kind": "choice",
+    "title": "用余子式读取待替换行",
+    "prompt": "设 $A$ 的前两行为 $(1,2,1)$、$(2,-1,0)$，且 $\\det A=4$。用 $(4,3,2)$ 替换第一行后，求新行列式。",
+    "answer": "$8$",
+    "solution": "1. 新行是旧第一行的 2 倍加旧第二行。\n\n2. 按第一行线性分开，重复第二行的项为零，所以新值为 $2\\det A=8$。",
+    "options": [
+      {
+        "text": "$8$",
+        "reason": ""
+      },
+      {
+        "text": "$4$",
+        "reason": "把倍加部分正确消掉，却漏了首行原有的倍数 2。"
+      },
+      {
+        "text": "$0$",
+        "reason": "只保留了重复行的那一项。"
+      },
+      {
+        "text": "$16$",
+        "reason": "把一行的倍数又重复计算了一次。"
+      }
+    ]
+  },
+  {
+    "id": "LA-011",
+    "section": "1.5",
+    "topic": "part-13",
+    "conceptId": "part-13",
+    "level": 2,
+    "kind": "written",
+    "title": "带边角的三对角展开",
+    "prompt": "求 $\\begin{vmatrix}2&1&0&t\\\\1&2&1&0\\\\0&1&2&1\\\\0&0&1&2\\end{vmatrix}$。",
+    "answer": "$5 - t$",
+    "solution": "1. 沿第一行拆出含 $t$ 项。去掉第 1 行第 4 列的矩阵为上三角且对角全 1，代数余子式为 $-1$。\n\n2. 不含 $t$ 的部分为三对角行列式，递推 $D_k=2D_{k-1}-D_{k-2}$，从 $1,2$ 得 $3,4,5$。合并为 $5-t$。",
+    "options": []
+  },
+  {
+    "id": "LA-012",
+    "section": "1.5",
+    "topic": "part-13",
+    "conceptId": "part-13",
+    "level": 3,
+    "kind": "written",
+    "title": "用替换行成批求伴随向量",
+    "prompt": "设 $A=\\begin{pmatrix}1&1&0\\\\1&2&1\\\\0&1&2\\end{pmatrix}$，$b=(2,1,0)^T$。用替换列的行列式求 $A^*b$，并说明无需逐项计算整个伴随矩阵。",
+    "answer": "$\\begin{pmatrix}4\\\\-2\\\\1\\end{pmatrix}$",
+    "solution": "1. 第 $j$ 分量为 $\\sum_i C_{ij}b_i$，即把第 $j$ 列换成 $b$ 后沿那一列展开。\n\n2. 第 1 列替换后得到 $2(4-1)-2=4$；第 2 列替换后得到 $2-4=-2$；第 3 列替换后沿第三行展开，得到 $-1+2=1$。\n\n3. 汇总为 $(4,-2,1)^T$。",
+    "options": []
+  },
+  {
+    "id": "LA-013",
+    "section": "1.6",
+    "topic": "part-41",
+    "conceptId": "part-41",
+    "level": 1,
+    "kind": "choice",
+    "title": "只求一个未知量时选对分子",
+    "prompt": "方程组的系数阵为 $\\begin{pmatrix}1&1&1\\\\1&2&1\\\\1&1&3\\end{pmatrix}$，右端为 $(2,1,4)^T$。用列替换求 $x_2$。",
+    "answer": "$-1$",
+    "solution": "1. 原行列式用后两行分别减第一行得到 $2$。\n\n2. 第 2 列换右端后做相同行变换，第二行是 $(0,-1,0)$，第三行是 $(0,2,2)$，分子为 $-2$。所以 $x_2=-1$。",
+    "options": [
+      {
+        "text": "$-1$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "把第二行右端差写成 $2-1$。"
+      },
+      {
+        "text": "$2$",
+        "reason": "用原行列式或错误替换列充当答案。"
+      },
+      {
+        "text": "$-2$",
+        "reason": "只写了分子，未除以行列式。"
+      }
+    ]
+  },
+  {
+    "id": "LA-014",
+    "section": "1.6",
+    "topic": "part-41",
+    "conceptId": "part-41",
+    "level": 2,
+    "kind": "written",
+    "title": "范德蒙德系数阵里的插值权重",
+    "prompt": "$\\sum_{j=1}^3 x_j=1$、$\\sum_{j=1}^3 jx_j=t$、$\\sum_{j=1}^3 j^2x_j=t^2$。求 $(x_1,x_2,x_3)^T$。",
+    "answer": "$\\begin{pmatrix}\\frac{\\left(t - 3\\right) \\left(t - 2\\right)}{2}\\\\\\left(1 - t\\right) \\left(t - 3\\right)\\\\\\frac{\\left(t - 2\\right) \\left(t - 1\\right)}{2}\\end{pmatrix}$",
+    "solution": "1. 列分别对应 $1,2,3$，系数阵的范德蒙德行列式为 $(2-1)(3-1)(3-2)=2$。\n\n2. 第二式减第一式得 $x_2+2x_3=t-1$；第三式减第一式得 $3x_2+8x_3=t^2-1$。后式减三倍前式得 $2x_3=(t-1)(t-2)$。\n\n3. 回代得到 $x_2=-(t-1)(t-3)$，再用和为 1 得 $x_1=(t-2)(t-3)/2$。",
+    "options": []
+  },
+  {
+    "id": "LA-015",
+    "section": "1.6",
+    "topic": "part-41",
+    "conceptId": "part-41",
+    "level": 3,
+    "kind": "written",
+    "title": "克拉默比例在奇异点的延拓",
+    "prompt": "对 $\\begin{pmatrix}1&1\\\\2&2+t\\end{pmatrix}x=(1,2+t^2)^T$，先给 $t\\ne0$ 的克拉默解，再判断 $t=0$ 的原方程。所填列向量为唯一解支路的表达式。",
+    "answer": "$\\begin{pmatrix}1 - t\\\\t\\end{pmatrix}$",
+    "solution": "1. 原行列式为 $t$。替换第二列得到 $t^2$，故 $x_2=t$；由首行得 $x_1=1-t$。\n\n2. $t=0$ 时，第二行连同右端都是第一行的两倍，原方程有通解 $(1-s,s)^T$。\n\n3. 唯一解支路的极限只是原方程诸解中的 $(1,0)^T$，不能把约分后的式子当作奇异处的唯一答案。",
+    "options": []
+  },
+  {
+    "id": "LA-016",
+    "section": "2.1",
+    "topic": "matrix-concept",
+    "conceptId": "matrix-concept",
+    "level": 1,
+    "kind": "fill",
+    "title": "矩形乘积中的矩阵元",
+    "prompt": "设 $A$ 的行向量为 $(1,0,2),(0,1,-1)$，$B=A^T$。求 $AB$ 与 $BA$ 的阶数和迹，按 $(AB\\text{ 的阶},BA\\text{ 的阶},\\operatorname{tr}AB,\\operatorname{tr}BA)$ 填写。",
+    "answer": "$\\left( 2, \\  3, \\  7, \\  7\\right)$",
+    "solution": "1. $A$ 为 $2\\times3$，转置为 $3\\times2$，故两积分别为二阶和三阶。\n\n2. 两个迹都等于所有元素的平方和，即 $1+4+1+1=7$。这是相同迹，矩阵尺寸仍不同。",
+    "options": []
+  },
+  {
+    "id": "LA-017",
+    "section": "2.1",
+    "topic": "matrix-concept",
+    "conceptId": "matrix-concept",
+    "level": 2,
+    "kind": "written",
+    "title": "恢复矩阵的位置与约束",
+    "prompt": "设 $X$ 为 $3\\times2$，满足 $Xe_1=(1,2,0)^T$、$X(1,1)^T=(3,1,4)^T$。求矩阵 $X$，并判断它是否有左逆。",
+    "answer": "$\\begin{pmatrix}1 & 2\\\\2 & -1\\\\0 & 4\\end{pmatrix}$",
+    "solution": "1. 第一式给第一列，第二式给两列之和。减去第一列得到第二列 $(2,-1,4)^T$。\n\n2. 前两行组成的二阶子式为 $-1-4=-5$，列满秩，故线性映射单射并存在左逆。",
+    "options": []
+  },
+  {
+    "id": "LA-018",
+    "section": "2.2",
+    "topic": "part-21",
+    "conceptId": "part-21",
+    "level": 1,
+    "kind": "choice",
+    "title": "矩阵逆序的反例计算",
+    "prompt": "设 $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$，求 $AB-BA$。",
+    "answer": "$\\begin{pmatrix}2 & 0\\\\0 & -2\\end{pmatrix}$",
+    "solution": "1. 按行乘列得 $AB=\\begin{pmatrix}3&1\\\\2&1\\end{pmatrix}$、$BA=\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}$。\n\n2. 对应相减得到 $\\operatorname{diag}(2,-2)$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}2 & 0\\\\0 & -2\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}0 & 0\\\\0 & 0\\end{pmatrix}$",
+        "reason": "默认两个非对角矩阵可交换。"
+      },
+      {
+        "text": "$\\begin{pmatrix}-2 & 0\\\\0 & 2\\end{pmatrix}$",
+        "reason": "把两项前后次序写反。"
+      },
+      {
+        "text": "$\\begin{pmatrix}2 & 0\\\\0 & 2\\end{pmatrix}$",
+        "reason": "做差时对第二个对角元漏写负号。"
+      }
+    ]
+  },
+  {
+    "id": "LA-019",
+    "section": "2.2",
+    "topic": "part-21",
+    "conceptId": "part-21",
+    "level": 2,
+    "kind": "written",
+    "title": "低秩更新的高次幂",
+    "prompt": "令 $u=(1,2)^T$，$v=(2,-1)^T$。求 $(I+uv^T)^5$，说明可否直接按元乘方。",
+    "answer": "$\\begin{pmatrix}11 & -5\\\\20 & -9\\end{pmatrix}$",
+    "solution": "1. 先算 $v^Tu=2-2=0$，所以 $N=uv^T$ 满足 $N^2=u(v^Tu)v^T=0$。\n\n2. 展开 $(I+N)^5=I+5N$，而 $N=\\begin{pmatrix}2&-1\\\\4&-2\\end{pmatrix}$。于是答案是 $\\begin{pmatrix}11&-5\\\\20&-9\\end{pmatrix}$；矩阵幂按乘法定义。",
+    "options": []
+  },
+  {
+    "id": "LA-020",
+    "section": "2.3",
+    "topic": "part-23",
+    "conceptId": "part-23",
+    "level": 1,
+    "kind": "choice",
+    "title": "先因式分解再取逆",
+    "prompt": "若可逆矩阵 $A$ 满足 $A^2+3A=I$，求 $(A+3I)^{-1}$。选项中的 $t$ 表示 $A$，常数项表示对应的单位矩阵倍数。",
+    "answer": "$t$",
+    "solution": "1. 将左侧提成 $A(A+3I)=I$。\n\n2. 方阵若有一侧逆就有双侧逆，所以 $(A+3I)^{-1}=A$。四个多项式在 $t^2+3t-1$ 下的余式互不相同。",
+    "options": [
+      {
+        "text": "$t$",
+        "reason": ""
+      },
+      {
+        "text": "$t + 3$",
+        "reason": "把原矩阵直接写成自身的逆。"
+      },
+      {
+        "text": "$- t$",
+        "reason": "移项提取时误加负号。"
+      },
+      {
+        "text": "$1 - 3 t$",
+        "reason": "把题设给出的 $A^2$ 误作所求逆。"
+      }
+    ]
+  },
+  {
+    "id": "LA-021",
+    "section": "2.3",
+    "topic": "part-23",
+    "conceptId": "part-23",
+    "level": 2,
+    "kind": "written",
+    "title": "通过同一次消元求两列逆",
+    "prompt": "对 $A=\\begin{pmatrix}1&2\\\\2&5\\end{pmatrix}$ 求 $A^{-1}$，并计算 $A^{-1}(3,7)^T$。答案填 $(A^{-1},A^{-1}b)$。",
+    "answer": "$\\left( \\begin{pmatrix}5 & -2\\\\-2 & 1\\end{pmatrix}, \\  \\begin{pmatrix}1\\\\1\\end{pmatrix}\\right)$",
+    "solution": "1. 对 $\\left(\\begin{array}{cc|cc}1&2&1&0\\\\2&5&0&1\\end{array}\\right)$ 作 $r_2\\gets r_2-2r_1$，得到第二行 $(0,1,-2,1)$。\n\n2. 用 $r_1\\gets r_1-2r_2$，右块变为 $\\begin{pmatrix}5&-2\\\\-2&1\\end{pmatrix}$。\n\n3. 乘 $(3,7)^T$ 得 $(15-14,-6+7)^T=(1,1)^T$。",
+    "options": []
+  },
+  {
+    "id": "LA-022",
+    "section": "2.3",
+    "topic": "part-23",
+    "conceptId": "part-23",
+    "level": 3,
+    "kind": "proof",
+    "title": "从外积更新推导逆阵",
+    "prompt": "证明 $I+uv^T$ 在 $1+v^Tu\\ne0$ 时可逆。取 $u=(1,2)^T,v=(3,1)^T$ 写出其逆作为答案。",
+    "answer": "$\\begin{pmatrix}\\frac{1}{2} & - \\frac{1}{6}\\\\-1 & \\frac{2}{3}\\end{pmatrix}$",
+    "solution": "1. 将候选逆写作 $I-cuv^T$，利用 $(uv^T)^2=(v^Tu)uv^T$。两因子相乘后，外积系数是 $1-c(1+v^Tu)$。\n\n2. 令 $c=1/(1+v^Tu)$，该系数为零，两种乘法顺序都得到 $I$。\n\n3. 此处点积为 5，故逆是 $I-\\frac16\\begin{pmatrix}3&1\\\\6&2\\end{pmatrix}$。",
+    "options": []
+  },
+  {
+    "id": "LA-023",
+    "section": "2.4",
+    "topic": "part-29",
+    "conceptId": "part-29",
+    "level": 1,
+    "kind": "choice",
+    "title": "已知秩反推消元参数",
+    "prompt": "设 $M=\\begin{pmatrix}1&2&0\\\\2&4&1\\\\1&t&1\\end{pmatrix}$ 的秩为 2，求 $t$。",
+    "answer": "$2$",
+    "solution": "1. 作 $r_2\\gets r_2-2r_1$ 与 $r_3\\gets r_3-r_1$，后两行成 $(0,0,1)$、$(0,t-2,1)$。\n\n2. 再减第二行得 $(0,t-2,0)$，要恰有两个主元须 $t=2$。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$-2$",
+        "reason": "移项令 $t-2=0$ 时取错符号。"
+      },
+      {
+        "text": "$4$",
+        "reason": "把另一行第 2 列的 4 当成消元系数。"
+      },
+      {
+        "text": "$0$",
+        "reason": "忽略第一行含非零第 2 列元素。"
+      }
+    ]
+  },
+  {
+    "id": "LA-024",
+    "section": "2.4",
+    "topic": "part-29",
+    "conceptId": "part-29",
+    "level": 2,
+    "kind": "choice",
+    "title": "乘以秩亏矩阵保留哪些列方向",
+    "prompt": "设 $A=\\begin{pmatrix}1&0&1\\\\0&1&1\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\0&t\\\\0&1\\end{pmatrix}$，求使 $r(AB)=1$ 的 $t$，并给出此时一组像空间的基。",
+    "answer": "$\\left( -1, \\  \\begin{pmatrix}1\\\\0\\end{pmatrix}\\right)$",
+    "solution": "1. 第一列相乘得到 $(1,0)^T$，第二列是 $t(0,1)^T+(1,1)^T=(1,t+1)^T$。\n\n2. 两列相关恰好 $t+1=0$。此时两列都等于第一列，基可取 $\\{(1,0)^T\\}$。",
+    "options": [
+      {
+        "text": "$\\left( -1, \\  \\begin{pmatrix}1\\\\0\\end{pmatrix}\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( -1, \\  \\begin{pmatrix}0\\\\1\\end{pmatrix}\\right)$",
+        "reason": "把非零行方向误认成像空间的列方向。"
+      },
+      {
+        "text": "$\\left( 0, \\  \\begin{pmatrix}1\\\\1\\end{pmatrix}\\right)$",
+        "reason": "把第二列的参数项为零误当成降秩。"
+      },
+      {
+        "text": "$\\left( 1, \\  \\begin{pmatrix}1\\\\0\\end{pmatrix}\\right)$",
+        "reason": "由 t+1=0 得到相反号。"
+      }
+    ]
+  },
+  {
+    "id": "LA-025",
+    "section": "2.4",
+    "topic": "part-29",
+    "conceptId": "part-29",
+    "level": 3,
+    "kind": "proof",
+    "title": "零乘积所能达到的秩上界",
+    "prompt": "设 $A=\\begin{pmatrix}1&1&0\\\\0&0&1\\end{pmatrix}$。在所有 $3\\times3$ 实矩阵 $B$ 且 $AB=0$ 中求最大秩，并构造达到上界的 $B$。",
+    "answer": "$1$",
+    "solution": "1. $AB=0$ 说明每列 $b_j$ 解 $Ax=0$。约束为 $x_1+x_2=0,x_3=0$，故零空间只由 $(1,-1,0)^T$ 张成。\n\n2. 所有 $B$ 的列只能落在这条直线上，上界为 1。取第一列为该向量、其余列为零即可达成。",
+    "options": []
+  },
+  {
+    "id": "LA-026",
+    "section": "2.5",
+    "topic": "part-28",
+    "conceptId": "part-28",
+    "level": 1,
+    "kind": "choice",
+    "title": "同一初等阵左乘与右乘",
+    "prompt": "$A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$，$E$ 由 $I$ 的第二行减去第一行的两倍得到。求 $AE$。",
+    "answer": "$\\begin{pmatrix}-3 & 2\\\\-5 & 4\\end{pmatrix}$",
+    "solution": "1. 在 $I$ 上完成操作得 $E=\\begin{pmatrix}1&0\\\\-2&1\\end{pmatrix}$。\n\n2. 右乘读列，第一列变成旧第一列减两倍旧第二列，第二列不动，所以结果为 $\\begin{pmatrix}-3&2\\\\-5&4\\end{pmatrix}$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}-3 & 2\\\\-5 & 4\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}1 & 2\\\\1 & 0\\end{pmatrix}$",
+        "reason": "算成左乘 $EA$，改了第二行。"
+      },
+      {
+        "text": "$\\begin{pmatrix}1 & 0\\\\3 & -2\\end{pmatrix}$",
+        "reason": "误把第 2 列当成被更新的列。"
+      },
+      {
+        "text": "$\\begin{pmatrix}5 & 2\\\\11 & 4\\end{pmatrix}$",
+        "reason": "把减两倍误写成加两倍。"
+      }
+    ]
+  },
+  {
+    "id": "LA-027",
+    "section": "2.5",
+    "topic": "part-28",
+    "conceptId": "part-28",
+    "level": 2,
+    "kind": "written",
+    "title": "由两次行变换恢复原矩阵",
+    "prompt": "对未知的 $A$ 先作 $r_2\\gets r_2-3r_1$，再交换两行，得到 $B=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$。求 $A$。",
+    "answer": "$\\begin{pmatrix}2 & 1\\\\7 & 3\\end{pmatrix}$",
+    "solution": "1. 逆向必须先交换两行，得到 $\\begin{pmatrix}2&1\\\\1&0\\end{pmatrix}$。\n\n2. 再作 $r_2\\gets r_2+3r_1$ 得 $A=\\begin{pmatrix}2&1\\\\7&3\\end{pmatrix}$。代回先得 $(1,0)$ 这一第二行，交换后确为 $B$。",
+    "options": []
+  },
+  {
+    "id": "LA-028",
+    "section": "2.6",
+    "topic": "part-26",
+    "conceptId": "part-26",
+    "level": 1,
+    "kind": "fill",
+    "title": "分块上三角的逆对角块",
+    "prompt": "矩阵 $M=\\begin{pmatrix}2&1&4\\\\0&1&2\\\\0&0&2\\end{pmatrix}$ 由左上二阶块与右下一阶块构成。求逆矩阵的右上列块。",
+    "answer": "$\\begin{pmatrix}- \\frac{1}{2}\\\\-1\\end{pmatrix}$",
+    "solution": "1. 记左上块为 $A$、右上列为 $b$，右下块为 2。设右上逆块为 $u$，分块乘法给 $Au+b/2=0$。\n\n2. 解 $\\begin{pmatrix}2&1\\\\0&1\\end{pmatrix}u=(-2,-1)^T$，先得 $u_2=-1$，再得 $u_1=-1/2$。",
+    "options": []
+  },
+  {
+    "id": "LA-029",
+    "section": "2.6",
+    "topic": "part-26",
+    "conceptId": "part-26",
+    "level": 2,
+    "kind": "written",
+    "title": "先消下块再求分块行列式",
+    "prompt": "求 $\\det\\begin{pmatrix}I&B\\\\C&2I\\end{pmatrix}$，其中 $B=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix},C=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，各块二阶。",
+    "answer": "$1$",
+    "solution": "1. 用下块行减去 $C$ 乘上块行，相当于左乘行列式为 1 的块下三角阵。\n\n2. 右下块变成 $2I-CB=\\begin{pmatrix}2&-1\\\\-1&1\\end{pmatrix}$，左下块为零。上三角块的行列式为 $1(2-1)=1$。",
+    "options": []
+  },
+  {
+    "id": "LA-030",
+    "section": "2.6",
+    "topic": "part-26",
+    "conceptId": "part-26",
+    "level": 3,
+    "kind": "choice",
+    "title": "奇异舒尔补给出整个核",
+    "prompt": "令 $M=\\begin{pmatrix}I&B\\\\C&D\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$，$C=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，$D=\\begin{pmatrix}2&2\\\\2&1\\end{pmatrix}$。求 $M$ 的秩和一个第四分量为 1 的核基向量。",
+    "answer": "$\\left( 3, \\  \\begin{pmatrix}1\\\\0\\\\-1\\\\1\\end{pmatrix}\\right)$",
+    "solution": "1. 列向量分成 $x,y$ 两块，首块给 $x=-By$。\n\n2. 代入第二块得 $(D-CB)y=0$。差矩阵两行都是 $(1,1)$，归一可取 $y=(-1,1)^T$。\n\n3. 得 $x=(1,0)^T$，核维数为 1，故 $r(M)=4-1=3$。",
+    "options": [
+      {
+        "text": "$\\left( 3, \\  \\begin{pmatrix}1\\\\0\\\\-1\\\\1\\end{pmatrix}\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( 4, \\  \\begin{pmatrix}1\\\\0\\\\-1\\\\1\\end{pmatrix}\\right)$",
+        "reason": "将右下原块可逆误读为全阵可逆。"
+      },
+      {
+        "text": "$\\left( 3, \\  \\begin{pmatrix}-1\\\\0\\\\-1\\\\1\\end{pmatrix}\\right)$",
+        "reason": "忘了首块方程要求 x=-By。"
+      },
+      {
+        "text": "$\\left( 3, \\  \\begin{pmatrix}1\\\\0\\\\1\\\\1\\end{pmatrix}\\right)$",
+        "reason": "舒尔补核的两分量误取同号。"
+      }
+    ]
+  },
+  {
+    "id": "LA-031",
+    "section": "3.1",
+    "topic": "geometry-vector-operations",
+    "conceptId": "geometry-vector-operations",
+    "level": 1,
+    "kind": "fill",
+    "title": "空间三角形的重心反推顶点",
+    "prompt": "已知三角形两顶点 $(1,0,2),(3,1,0)$，重心为 $(2,1,1)$。求第三顶点。",
+    "answer": "$\\begin{pmatrix}2\\\\2\\\\1\\end{pmatrix}$",
+    "solution": "1. 将三条位置向量相加等于重心向量的三倍。\n\n2. 计算 $(6,3,3)-(1,0,2)-(3,1,0)=(2,2,1)$，再代入重心公式核对。",
+    "options": []
+  },
+  {
+    "id": "LA-032",
+    "section": "3.1",
+    "topic": "geometry-vector-operations",
+    "conceptId": "geometry-vector-operations",
+    "level": 2,
+    "kind": "written",
+    "title": "分点约束与垂直条件联立",
+    "prompt": "$A=(1,0,0),B=(3,2,0),C=(0,2,1)$。求直线 $AB$ 上点 $P$ 使 $CP\\perp AB$，并判点是否在线段内。",
+    "answer": "$\\begin{pmatrix}\\frac{3}{2}\\\\\\frac{1}{2}\\\\0\\end{pmatrix}$",
+    "solution": "1. 写 $P=A+t(B-A)=(1+2t,2t,0)$。\n\n2. $(P-C)\\cdot(B-A)=2(1+2t)+2(2t-2)=8t-2$，故 $t=1/4$。\n\n3. $0<t<1$，点在线段内。坐标为 $(3/2,1/2,0)$。",
+    "options": []
+  },
+  {
+    "id": "LA-033",
+    "section": "3.2",
+    "topic": "geometry-products",
+    "conceptId": "geometry-products",
+    "level": 1,
+    "kind": "choice",
+    "title": "四面体体积与有向体积",
+    "prompt": "三条从同一顶点出发的边是 $(1,0,2),(0,1,1),(1,1,0)$，求四面体的体积。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "1. 前两向量叉积是 $(-2,-1,1)$，再点乘第三向量得 $-3$。\n\n2. 混合积绝对值是平行六面体体积，四面体取其六分之一，所以答案为 $1/2$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$3$",
+        "reason": "把平行六面体体积直接当成四面体体积。"
+      },
+      {
+        "text": "$- \\frac{1}{2}$",
+        "reason": "使用有向混合积时漏取绝对值。"
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "只按三角形面积除以二，漏了棱锥体积的三分之一。"
+      }
+    ]
+  },
+  {
+    "id": "LA-034",
+    "section": "3.2",
+    "topic": "geometry-products",
+    "conceptId": "geometry-products",
+    "level": 2,
+    "kind": "choice",
+    "title": "两方向的公垂向量再定长度",
+    "prompt": "找垂直于 $(1,1,0),(1,0,1)$、长度为 3 且第一分量为正的向量。",
+    "answer": "$\\begin{pmatrix}\\sqrt{3}\\\\- \\sqrt{3}\\\\- \\sqrt{3}\\end{pmatrix}$",
+    "solution": "1. 两向量叉积是 $(1,-1,-1)$，它的第一分量满足要求。\n\n2. 其长度为 $\\sqrt3$，乘 $3/\\sqrt3=\\sqrt3$ 后得到 $(\\sqrt3,-\\sqrt3,-\\sqrt3)$。\n\n3. 点乘两个原方向均为零，长度平方为 9。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}\\sqrt{3}\\\\- \\sqrt{3}\\\\- \\sqrt{3}\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}1\\\\-1\\\\-1\\end{pmatrix}$",
+        "reason": "求了正确方向但没有把长度定为 3。"
+      },
+      {
+        "text": "$\\begin{pmatrix}- \\sqrt{3}\\\\\\sqrt{3}\\\\\\sqrt{3}\\end{pmatrix}$",
+        "reason": "交换叉积顺序后漏核对首分量。"
+      },
+      {
+        "text": "$\\begin{pmatrix}3\\\\-3\\\\-3\\end{pmatrix}$",
+        "reason": "直接乘以 3，漏除原方向模长。"
+      }
+    ]
+  },
+  {
+    "id": "LA-035",
+    "section": "3.3",
+    "topic": "geometry-planes",
+    "conceptId": "geometry-planes",
+    "level": 1,
+    "kind": "fill",
+    "title": "交线所在平面的法向选取",
+    "prompt": "已知平面 $x+y=1$ 与 $y+z=2$，求包含它们的交线且经过原点的平面。答案写成 $x$ 系数为 2 的线性式，等于零。",
+    "answer": "$2 x + y - z$",
+    "solution": "1. 包含交线的平面可写 $a(x+y-1)+b(y+z-2)=0$。\n\n2. 代原点得 $a+2b=0$，取 $a=2,b=-1$，得到 $2x+y-z=0$。",
+    "options": []
+  },
+  {
+    "id": "LA-036",
+    "section": "3.3",
+    "topic": "geometry-planes",
+    "conceptId": "geometry-planes",
+    "level": 2,
+    "kind": "written",
+    "title": "角平分平面必须先归一",
+    "prompt": "求包含 $x=1$ 和 $3y=6$ 的交线、且经过 $(2,3,0)$ 的角平分平面。把方程写成 $x$ 系数为 1 的线性式等于零。",
+    "answer": "$x - y + 1$",
+    "solution": "1. 两平面的法向长度分别为 1 和 3，所以有向距离为 $x-1$ 与 $y-2$。\n\n2. 角平分平面满足 $x-1=\\pm(y-2)$。给定点两边有向距离都为 1，选择同号。\n\n3. 整理得 $x-y+1=0$。",
+    "options": []
+  },
+  {
+    "id": "LA-037",
+    "section": "3.4",
+    "topic": "geometry-lines",
+    "conceptId": "geometry-lines",
+    "level": 1,
+    "kind": "choice",
+    "title": "点向式代入平面求交点",
+    "prompt": "直线 $(x,y,z)=(1,-1,2)+t(2,1,-1)$ 与平面 $x+2y+z=7$ 相交于哪一点？",
+    "answer": "$\\begin{pmatrix}5\\\\1\\\\0\\end{pmatrix}$",
+    "solution": "1. 代入后左边变为 $1+3t$，所以 $t=2$。\n\n2. 把该参数逐项回代，交点为 $(5,1,0)$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}5\\\\1\\\\0\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}3\\\\0\\\\1\\end{pmatrix}$",
+        "reason": "把常数项与方向系数合并错，误取 $t=1$。"
+      },
+      {
+        "text": "$\\begin{pmatrix}5\\\\1\\\\4\\end{pmatrix}$",
+        "reason": "末坐标忽略方向分量为负。"
+      },
+      {
+        "text": "$\\begin{pmatrix}4\\\\2\\\\-2\\end{pmatrix}$",
+        "reason": "只计算 $2(2,1,-1)$，漏加直线起点。"
+      }
+    ]
+  },
+  {
+    "id": "LA-038",
+    "section": "3.4",
+    "topic": "geometry-lines",
+    "conceptId": "geometry-lines",
+    "level": 2,
+    "kind": "written",
+    "title": "线面夹角的正余弦择用",
+    "prompt": "直线方向为 $(1,2,2)$，平面法向为 $(2,-1,2)$。求线面锐角的正弦。",
+    "answer": "$\\frac{4}{9}$",
+    "solution": "1. 两向量的模都为 3，点积为 $2-2+4=4$。\n\n2. 方向与法向的角和线面锐角互余，故所求为绝对点积除以模的乘积，即 $4/9$。",
+    "options": []
+  },
+  {
+    "id": "LA-039",
+    "section": "3.4",
+    "topic": "geometry-lines",
+    "conceptId": "geometry-lines",
+    "level": 3,
+    "kind": "written",
+    "title": "异面直线垂足联立",
+    "prompt": "设 $L_1=(s,0,0)$，$L_2=(1,t,1+t)$，求两直线上最近的两点及距离。答案按 $(s,t,\\text{距离})$ 填写。",
+    "answer": "$\\left( 1, \\  - \\frac{1}{2}, \\  \\frac{\\sqrt{2}}{2}\\right)$",
+    "solution": "1. 连线向量为 $(1-s,t,1+t)$，与第一条的方向 $(1,0,0)$ 垂直给 $1-s=0$。\n\n2. 与第二条方向 $(0,1,1)$ 垂直给 $1+2t=0$。\n\n3. 得 $s=1,t=-1/2$，连线为 $(0,-1/2,1/2)$，其长为 $\\sqrt2/2$。任何其他连线在此正交分量外还会多一个平行于两方向张成空间的分量，所以更长或相等。",
+    "options": []
+  },
+  {
+    "id": "LA-040",
+    "section": "4.1",
+    "topic": "vector-coordinates",
+    "conceptId": "vector-coordinates",
+    "level": 1,
+    "kind": "fill",
+    "title": "对向量差施加坐标限制",
+    "prompt": "设 $u=(1,0,2,-1)^T,v=(2,1,0,1)^T$。求所有 $u+tv$ 中满足第一、第四分量相同的向量。",
+    "answer": "$\\begin{pmatrix}-3\\\\-2\\\\2\\\\-3\\end{pmatrix}$",
+    "solution": "1. 第一分量为 $1+2t$，第四分量为 $-1+t$。\n\n2. 令两者相等得 $t=-2$，代回得到 $(-3,-2,2,-3)^T$。",
+    "options": []
+  },
+  {
+    "id": "LA-041",
+    "section": "4.1",
+    "topic": "vector-coordinates",
+    "conceptId": "vector-coordinates",
+    "level": 2,
+    "kind": "written",
+    "title": "在坐标有限制时比较解的存在性",
+    "prompt": "设 $u=(1,1,0,2)^T,v=(0,1,1,1)^T,w=(2,3,1,t)^T$。求使 $w\\in\\operatorname{span}(u,v)$ 的 $t$ 及表示系数。",
+    "answer": "$\\left( 5, \\  2, \\  1\\right)$",
+    "solution": "1. 设 $w=au+bv$。由第一、三分量可先读出 $a=2,b=1$。\n\n2. 第二分量给 $a+b=3$，已满足；第四分量给 $t=2a+b=5$。",
+    "options": []
+  },
+  {
+    "id": "LA-042",
+    "section": "4.2",
+    "topic": "part-31",
+    "conceptId": "part-31",
+    "level": 1,
+    "kind": "choice",
+    "title": "零组合中能否换掉旧向量",
+    "prompt": "已知 $u,v,w$ 无关。求 $(u+v,v+w,u+w)$ 的秩。",
+    "answer": "$3$",
+    "solution": "1. 在旧基下把新向量作为列，得到系数阵 $\\begin{pmatrix}1&0&1\\\\1&1&0\\\\0&1&1\\end{pmatrix}$。\n\n2. 用第二行减第一行、第三行减新第二行，末主元为 2。三个主元均非零，秩为 3。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$2$",
+        "reason": "把奇数循环全加误认为偶数循环，误判存在交替零组合。"
+      },
+      {
+        "text": "$1$",
+        "reason": "把三列每列恰有两个非零元误当成互相成比例。"
+      },
+      {
+        "text": "$0$",
+        "reason": "误以为改用表示矩阵后向量组变为零组。"
+      }
+    ]
+  },
+  {
+    "id": "LA-043",
+    "section": "4.2",
+    "topic": "part-31",
+    "conceptId": "part-31",
+    "level": 2,
+    "kind": "written",
+    "title": "已有独立组时选可交换的向量",
+    "prompt": "$u,v,w$ 独立。令 $a=u+2v,b=v+w,c=u+3v+w$。求所有关系 $\\alpha a+\\beta b+\\gamma c=0$，用 $\\gamma$ 作自由参数。",
+    "answer": "$\\begin{pmatrix}- t\\\\- t\\\\t\\end{pmatrix}$",
+    "solution": "1. 先观察 $c=a+b$。代入得 $(\\alpha+\\gamma)a+(\\beta+\\gamma)b=0$。\n\n2. $a,b$ 独立，因为 $a$ 的 $u$ 分量为 1，$b$ 的 $w$ 分量为 1。故 $\\alpha=\\beta=-\\gamma$，把 $\\gamma$ 记作 $t$ 得到关系向量。",
+    "options": []
+  },
+  {
+    "id": "LA-044",
+    "section": "4.2",
+    "topic": "part-31",
+    "conceptId": "part-31",
+    "level": 3,
+    "kind": "proof",
+    "title": "覆盖各向量的依赖关系不必唯一",
+    "prompt": "构造四个非零二维列向量，使每个向量都能用其余三个表示，且四个向量之间至少有两条线性无关的关系。给出关系空间的维数。",
+    "answer": "$2$",
+    "solution": "1. 取列 $e_1,e_2,e_1+e_2,e_1-e_2$。后两列是前两列的组合；前两列也能由后两列相加、相减后除以 2 表示。\n\n2. 其矩阵有两列标准基，秩为 2，故四元关系空间维数为 2。\n\n3. 可取关系 $(-1,-1,1,0)^T$ 和 $(-1,1,0,1)^T$，末两坐标保证它们无关。",
+    "options": []
+  },
+  {
+    "id": "LA-045",
+    "section": "4.3",
+    "topic": "part-34",
+    "conceptId": "part-34",
+    "level": 1,
+    "kind": "fill",
+    "title": "含参列组先找固定非零子式",
+    "prompt": "求使 $(1,1,0)^T,(0,1,1)^T,(t,1,t)^T$ 线性相关的 $t$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "1. 前两列独立，若第三列可由它们表示，其系数由第一、第三分量直接读出，都是 $t$。\n\n2. 第二分量要求 $2t=1$，故 $t=1/2$；此时确能线性表示。",
+    "options": []
+  },
+  {
+    "id": "LA-046",
+    "section": "4.3",
+    "topic": "part-34",
+    "conceptId": "part-34",
+    "level": 2,
+    "kind": "choice",
+    "title": "两组同秩却未必等价",
+    "prompt": "两组分别为 $u=(1,0,1)^T,v=(0,1,1)^T$ 和 $u,w=(0,1,t)^T$。求它们张成相同空间的 $t$，并解释为什么只比较秩不够。",
+    "answer": "$1$",
+    "solution": "1. 两组各自都含独立的两列，因此其秩始终都是 2。\n\n2. 要张成同平面，还需 $w=au+bv$。第一分量得 $a=0$，第二分量得 $b=1$，故第三分量必须 $t=1$。\n\n3. 此时 $w=v$，两组确实等价。",
+    "options": [
+      {
+        "text": "$1$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "用 w 缺失的第一分量代替所求第三分量。"
+      },
+      {
+        "text": "$-1$",
+        "reason": "把 v 的第三分量误为负。"
+      },
+      {
+        "text": "$2$",
+        "reason": "按两个组都是秩 2 误套对秩的条件。"
+      }
+    ]
+  },
+  {
+    "id": "LA-047",
+    "section": "4.3",
+    "topic": "part-34",
+    "conceptId": "part-34",
+    "level": 3,
+    "kind": "proof",
+    "title": "参数为零特征方向时仍可替换",
+    "prompt": "设 $v_1,v_2,v_3$ 无关，令 $w_i=v_i+t(v_1+v_2+v_3)$。证明仅在某一个 $t$ 相关，并给出此时非零关系。答案为异常参数。",
+    "answer": "$- \\frac{1}{3}$",
+    "solution": "1. 若有 $\\sum a_iw_i=0$，记 $S=\\sum a_i$。按旧向量逐个取系数得 $a_i+tS=0$。\n\n2. 三式相加得 $(1+3t)S=0$。若 $1+3t\\ne0$，则 $S=0$，进而各 $a_i=0$。\n\n3. $t=-1/3$ 时，三列相加恰为零，系数 $(1,1,1)$ 就是一条关系。",
+    "options": []
+  },
+  {
+    "id": "LA-048",
+    "section": "4.4",
+    "topic": "part-32",
+    "conceptId": "part-32",
+    "level": 1,
+    "kind": "choice",
+    "title": "阶梯形记录列对应关系",
+    "prompt": "把列组排成矩阵后行化简为 $\\begin{pmatrix}1&2&0&-1\\\\0&0&1&3\\\\0&0&0&0\\end{pmatrix}$。若用原第 1、3 列作基，原第 4 列的坐标为多少？",
+    "answer": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+    "solution": "1. 主元在第 1、3 列，化简后的对应两列为 $e_1,e_2$。\n\n2. 化简后第 4 列是 $-e_1+3e_2$。行变换可逆，原列保留同一组合系数。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}3\\\\-1\\end{pmatrix}$",
+        "reason": "交换了原第 1、3 基列的次序。"
+      },
+      {
+        "text": "$\\begin{pmatrix}-1\\\\-3\\end{pmatrix}$",
+        "reason": "误把第三主元列系数取反。"
+      },
+      {
+        "text": "$\\begin{pmatrix}2\\\\0\\end{pmatrix}$",
+        "reason": "把非主元的第 2 列坐标读成了第 4 列。"
+      }
+    ]
+  },
+  {
+    "id": "LA-049",
+    "section": "4.4",
+    "topic": "part-32",
+    "conceptId": "part-32",
+    "level": 2,
+    "kind": "written",
+    "title": "从列消元得到秩分解的坐标矩阵",
+    "prompt": "设 $A=\\begin{pmatrix}1&2&0&3\\\\0&0&1&-1\\\\1&2&1&2\\end{pmatrix}$。选原第 1、3 列构成 $B$，求唯一的 $C$ 使 $A=BC$。",
+    "answer": "$\\begin{pmatrix}1 & 2 & 0 & 3\\\\0 & 0 & 1 & -1\\end{pmatrix}$",
+    "solution": "1. 第三行减去第一、二行后变为零行，前两行保持不变。\n\n2. 此时第 1、3 列为标准坐标方向，四列的坐标依次是 $(1,0),(2,0),(0,1),(3,-1)$。\n\n3. $B$ 满列秩，所以逐列坐标唯一。",
+    "options": []
+  },
+  {
+    "id": "LA-050",
+    "section": "4.5",
+    "topic": "part-36",
+    "conceptId": "part-36",
+    "level": 1,
+    "kind": "fill",
+    "title": "由两个约束判断空间维数",
+    "prompt": "求满足 $x_1+x_2+x_3=0$、$x_2-x_3=0$ 的向量空间的维数，并写一个末坐标为 1 的基向量。答案按 $(\\dim,V)$ 填写。",
+    "answer": "$\\left( 1, \\  \\begin{pmatrix}-2\\\\1\\\\1\\end{pmatrix}\\right)$",
+    "solution": "1. 第二式给 $x_2=x_3=t$，第一式再给 $x_1=-2t$。\n\n2. 只剩一个自由参数，一组基由 $(-2,1,1)^T$ 构成。",
+    "options": []
+  },
+  {
+    "id": "LA-051",
+    "section": "4.5",
+    "topic": "part-36",
+    "conceptId": "part-36",
+    "level": 2,
+    "kind": "written",
+    "title": "两平面的和与交空间",
+    "prompt": "在 $\\mathbb R^3$ 中，$U$ 是 $x+y=0$，$W$ 是 $y+z=0$。求 $(\\dim(U\\cap W),\\dim(U+W))$。",
+    "answer": "$\\left( 1, \\  3\\right)$",
+    "solution": "1. 交空间同时满足两式，写成 $(t,-t,t)$，维数为 1。\n\n2. 两个原空间各是二维平面，维数公式给 $\\dim(U+W)=2+2-1=3$。\n\n3. 可用交空间的一组基扩充为两个原空间各自的基来理解减掉的 1。",
+    "options": []
+  },
+  {
+    "id": "LA-052",
+    "section": "4.5",
+    "topic": "part-36",
+    "conceptId": "part-36",
+    "level": 3,
+    "kind": "proof",
+    "title": "相等维数不足以推出直和",
+    "prompt": "在 $\\mathbb R^4$ 找两个不同的二维子空间，其交恰为一维。证明它们的和不是直和，并给出和的维数。",
+    "answer": "$3$",
+    "solution": "1. 取 $U=\\operatorname{span}(e_1,e_2)$，$W=\\operatorname{span}(e_2,e_3)$。对照第 1、3 坐标知交恰是 $\\operatorname{span}(e_2)$。\n\n2. $e_2$ 同时能写成 $e_2+0$ 和 $0+e_2$，分解不唯一，所以和不是直和。\n\n3. 和由 $e_1,e_2,e_3$ 张成，维数为 3。",
+    "options": []
+  },
+  {
+    "id": "LA-053",
+    "section": "5.1",
+    "topic": "part-44",
+    "conceptId": "part-44",
+    "level": 1,
+    "kind": "choice",
+    "title": "零行出现后数对自由变量",
+    "prompt": "求 $\\begin{pmatrix}1&1&0&2\\\\2&2&0&4\\\\0&0&1&1\\end{pmatrix}x=0$ 的基础解系含几个向量。",
+    "answer": "$2$",
+    "solution": "1. 第二行减两倍首行得到零行，其余两行分别在第 1、3 列有主元。\n\n2. 共有 4 个未知量、2 个主元，零空间维数为 2。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "只数零行而非自由变量。"
+      },
+      {
+        "text": "$3$",
+        "reason": "把方程组的行数当成解空间维数。"
+      },
+      {
+        "text": "$0$",
+        "reason": "把有主元误读成每一列都有主元。"
+      }
+    ]
+  },
+  {
+    "id": "LA-054",
+    "section": "5.1",
+    "topic": "part-44",
+    "conceptId": "part-44",
+    "level": 2,
+    "kind": "written",
+    "title": "基础解系的参数列逐个取值",
+    "prompt": "求方程 $x_1+2x_2-x_4=0$、$x_2+x_3+x_4=0$ 的基础解系，依次取 $x_3,x_4$ 为自由变量。",
+    "answer": "$\\left( \\begin{pmatrix}2\\\\-1\\\\1\\\\0\\end{pmatrix}, \\  \\begin{pmatrix}3\\\\-1\\\\0\\\\1\\end{pmatrix}\\right)$",
+    "solution": "1. 由第二式 $x_2=-x_3-x_4$；代入第一式得 $x_1=2x_3+3x_4$。\n\n2. 依次令自由变量为 $(1,0),(0,1)$，得到 $(2,-1,1,0)^T$ 与 $(3,-1,0,1)^T$，两列由末两个坐标直接验证无关。",
+    "options": []
+  },
+  {
+    "id": "LA-055",
+    "section": "5.1",
+    "topic": "part-44",
+    "conceptId": "part-44",
+    "level": 3,
+    "kind": "written",
+    "title": "两个齐次解空间交集的最小描述",
+    "prompt": "设 $U=\\{x:x_1+x_2=0,\\ x_3=0\\}$，$W=\\{x:x_2+x_4=0,\\ x_1+x_3+x_4=0\\}$，其中 $x\\in\\mathbb R^4$。求公共零空间的维数。",
+    "answer": "$0$",
+    "solution": "1. 由 $U$ 写 $x_1=-x_2,x_3=0$。由 $W$ 的第一式得 $x_4=-x_2$。\n\n2. 代入 $W$ 的第二式变成 $-2x_2=0$，故全部坐标为零，维数为 0。\n\n3. 这相当于对上下拼接的系数阵求核，而不是对各自维数作减法。",
+    "options": []
+  },
+  {
+    "id": "LA-056",
+    "section": "5.2",
+    "topic": "part-42",
+    "conceptId": "part-42",
+    "level": 1,
+    "kind": "fill",
+    "title": "第三行作为前两行的相容条件",
+    "prompt": "$x+y=2$、$y+z=3$、$x+2y+z=t$。何时有解？",
+    "answer": "$5$",
+    "solution": "1. 用第三个等式减去前两个等式，左端全消，右端为 $t-5$。\n\n2. 必须 $t=5$；此时保留前两式即可，例如 $y=0$ 时 $x=2,z=3$。",
+    "options": []
+  },
+  {
+    "id": "LA-057",
+    "section": "5.2",
+    "topic": "part-42",
+    "conceptId": "part-42",
+    "level": 2,
+    "kind": "choice",
+    "title": "两处参数区分无解与任意自由度",
+    "prompt": "给定 $x+y=1$、$x+ty=t$、$x+2y+tz=2$。什么实数 $t$ 使方程组有唯一解？",
+    "answer": "$\\left(-\\infty, 0\\right) \\cup \\left(0, 1\\right) \\cup \\left(1, \\infty\\right)$",
+    "solution": "1. 第二式减第一式得 $(t-1)y=t-1$。\n\n2. 若 $t\\ne1$，它给 $y=1$、$x=0$；第三式再变成 $tz=0$，只有 $t\\ne0$ 时确定 $z=0$。\n\n3. $t=1$ 时第二式成为零行，还有一个自由变量；$t=0$ 时第三式与所得 $(0,1)$ 相容，$z$ 自由。唯一解区间去掉 0 和 1。",
+    "options": [
+      {
+        "text": "$\\left(-\\infty, 0\\right) \\cup \\left(0, 1\\right) \\cup \\left(1, \\infty\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left(-\\infty, 0\\right) \\cup \\left(0, \\infty\\right)$",
+        "reason": "只排除末主元为零，漏了第二主元。"
+      },
+      {
+        "text": "$\\left(-\\infty, 1\\right) \\cup \\left(1, \\infty\\right)$",
+        "reason": "只排除第二行重合，漏了 t=0。"
+      },
+      {
+        "text": "$\\left(0, 1\\right)$",
+        "reason": "把非零条件误当作要求两因子正负相反。"
+      }
+    ]
+  },
+  {
+    "id": "LA-058",
+    "section": "5.2",
+    "topic": "part-42",
+    "conceptId": "part-42",
+    "level": 3,
+    "kind": "written",
+    "title": "无解数据的法方程与最小残差",
+    "prompt": "$A=\\begin{pmatrix}1&0\\\\0&1\\\\1&1\\end{pmatrix}$，$b=(1,1,5)^T$。求最小二乘解和最小残差平方。",
+    "answer": "$\\left( \\begin{pmatrix}2\\\\2\\end{pmatrix}, \\  3\\right)$",
+    "solution": "1. 前两行要求 $x=y=1$，会与第三行 $x+y=5$ 矛盾。\n\n2. 计算 $A^TA=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$、$A^Tb=(6,6)^T$。两式相减得 $x=y$，故 $x=y=2$。\n\n3. 残差为 $(1,1,-1)^T$，平方和为 3。该残差与两列正交，因而任意偏离都只会增加一个非负平方项。",
+    "options": []
+  },
+  {
+    "id": "LA-059",
+    "section": "6.1",
+    "topic": "part-51",
+    "conceptId": "part-51",
+    "level": 1,
+    "kind": "choice",
+    "title": "先追踪两个方向再应用多项式",
+    "prompt": "设 $u,w$ 线性无关，$Au=-2u,Aw=u+2w$。令 $B=A^2+A-3I$。求 $B(u+w)$ 在 $(u,w)$ 下的坐标。",
+    "answer": "$\\begin{pmatrix}0\\\\3\\end{pmatrix}$",
+    "solution": "1. $A^2u=4u$；$A^2w=Au+2Aw=-2u+2u+4w=4w$。\n\n2. 因此 $Bu=-u$，$Bw=u+3w$，相加恰抵掉 $u$ 项，坐标是 $(0,3)^T$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}0\\\\3\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+        "reason": "把 w 也当成特征向量，忽略 Aw 的 u 分量。"
+      },
+      {
+        "text": "$\\begin{pmatrix}2\\\\3\\end{pmatrix}$",
+        "reason": "把 Au 的系数写为正，造成第一分量错误。"
+      },
+      {
+        "text": "$\\begin{pmatrix}3\\\\6\\end{pmatrix}$",
+        "reason": "计算多项式时漏减 3I。"
+      }
+    ]
+  },
+  {
+    "id": "LA-060",
+    "section": "6.1",
+    "topic": "part-51",
+    "conceptId": "part-51",
+    "level": 2,
+    "kind": "written",
+    "title": "由迹与乘积恢复剩余特征值",
+    "prompt": "某三阶矩阵已知一个特征值为 2，迹为 3，行列式为 $-8$。求另外两个特征值，按从小到大排列。",
+    "answer": "$\\left( \\frac{1}{2} - \\frac{\\sqrt{17}}{2}, \\  \\frac{1}{2} + \\frac{\\sqrt{17}}{2}\\right)$",
+    "solution": "1. 设剩余两值为 $\\lambda,\\mu$。用迹得 $\\lambda+\\mu=1$，用行列式得 $\\lambda\\mu=-4$。\n\n2. 它们是 $t^2-t-4=0$ 的两根，分别为 $(1-\\sqrt{17})/2$ 与 $(1+\\sqrt{17})/2$。",
+    "options": []
+  },
+  {
+    "id": "LA-061",
+    "section": "6.1",
+    "topic": "part-51",
+    "conceptId": "part-51",
+    "level": 3,
+    "kind": "proof",
+    "title": "平方后合并特征值不能倒推",
+    "prompt": "给出实二阶可逆矩阵反例，说明 $A^2u=u$ 不能推出 $u$ 是 $A$ 的特征向量。并求反例中 $A$ 的特征多项式。",
+    "answer": "$t^{2} - 1$",
+    "solution": "1. 取 $A=\\operatorname{diag}(1,-1)$、$u=(1,1)^T$。平方得 $A^2=I$。\n\n2. $Au=(1,-1)^T$ 并非 $u$ 的倍数，因为比例从第一分量读为 1，从第二分量读为 $-1$。\n\n3. 特征多项式为 $(t-1)(t+1)$。两个不同的特征值平方后合并。",
+    "options": []
+  },
+  {
+    "id": "LA-062",
+    "section": "6.2",
+    "topic": "part-53",
+    "conceptId": "part-53",
+    "level": 1,
+    "kind": "fill",
+    "title": "从给定特征基反求矩阵",
+    "prompt": "若 $(1,0),(1,1)$ 分别是 $A$ 属于 2 和 5 的特征向量，求 $A$。",
+    "answer": "$\\begin{pmatrix}2 & 3\\\\0 & 5\\end{pmatrix}$",
+    "solution": "1. 首列由 $Ae_1=2e_1$ 得到 $(2,0)^T$。\n\n2. 第二列为 $A(1,1)^T-Ae_1=(5,5)^T-(2,0)^T=(3,5)^T$。列次序与标准基一致。",
+    "options": []
+  },
+  {
+    "id": "LA-063",
+    "section": "6.2",
+    "topic": "part-53",
+    "conceptId": "part-53",
+    "level": 2,
+    "kind": "choice",
+    "title": "重根处用秩而非重数判对角化",
+    "prompt": "给定 $A=\\begin{pmatrix}2&t&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}$，求可对角化的 $t$。",
+    "answer": "$0$",
+    "solution": "1. 特征值为 $2,2,3$。对 $\\lambda=2$，方程 $(A-2I)v=0$ 给 $tv_2=0,v_3=0$。\n\n2. 若 $t\\ne0$，只剩一个自由变量，不能凑够两个独立特征向量。$t=0$ 时本身是对角阵。",
+    "options": [
+      {
+        "text": "$0$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "误以为存在一个非零的非对角项也能扩充重根特征空间。"
+      },
+      {
+        "text": "$2$",
+        "reason": "填了重复特征值而非参数。"
+      },
+      {
+        "text": "$3$",
+        "reason": "把另一特征值直接用作参数。"
+      }
+    ]
+  },
+  {
+    "id": "LA-064",
+    "section": "6.2",
+    "topic": "part-53",
+    "conceptId": "part-53",
+    "level": 3,
+    "kind": "proof",
+    "title": "利用互素分解构造两个谱投影",
+    "prompt": "设 $A^2-4A+3I=0$。证明可对角化，并求投影到特征值 3 的空间的矩阵，以多项式 $p(t)$ 表达。",
+    "answer": "$\\frac{t}{2} - \\frac{1}{2}$",
+    "solution": "1. 令 $P=(A-I)/2$、$Q=I-P=(3I-A)/2$。由原式可知 $(A-I)(A-3I)=0$。\n\n2. 于是 $(A-3I)P=0,\\ (A-I)Q=0$，每个向量 $v=Pv+Qv$ 都是两特征空间之和。交集里同时有 $Av=v$ 和 $Av=3v$，故只有零向量。\n\n3. $P$ 在特征值 3 方向上是恒等，在特征值 1 方向上为零，所以 $p(t)=(t-1)/2$。",
+    "options": []
+  },
+  {
+    "id": "LA-065",
+    "section": "7.1",
+    "topic": "orthonormal-basis",
+    "conceptId": "orthonormal-basis",
+    "level": 1,
+    "kind": "fill",
+    "title": "一步施密特后区分方向与单位长度",
+    "prompt": "对 $u=(1,2,0)^T$、$v=(2,1,0)^T$ 作施密特正交化，保持第一方向不变，求未单位化的第二向量。",
+    "answer": "$\\begin{pmatrix}\\frac{6}{5}\\\\- \\frac{3}{5}\\\\0\\end{pmatrix}$",
+    "solution": "1. 投影系数是 $(u^Tv)/(u^Tu)=4/5$。\n\n2. 计算 $v-\\frac45u=(6/5,-3/5,0)^T$，点乘 $u$ 得 0。",
+    "options": []
+  },
+  {
+    "id": "LA-066",
+    "section": "7.1",
+    "topic": "orthonormal-basis",
+    "conceptId": "orthonormal-basis",
+    "level": 2,
+    "kind": "written",
+    "title": "三列正交化保留符号与顺序",
+    "prompt": "对 $u=(1,1,0)^T,v=(1,0,1)^T,w=(0,0,1)^T$ 依次求未单位化的第三个施密特向量。",
+    "answer": "$\\begin{pmatrix}- \\frac{1}{3}\\\\\\frac{1}{3}\\\\\\frac{1}{3}\\end{pmatrix}$",
+    "solution": "1. 先留 $q_1=u$，计算 $q_2=v-u/2=(1/2,-1/2,1)^T$，长度平方为 $3/2$。\n\n2. $w\\cdot q_1=0$、$w\\cdot q_2=1$，则 $q_3=w-(2/3)q_2=(-1/3,1/3,1/3)^T$。\n\n3. 该向量与前两向量点积均为零，并且非零。",
+    "options": []
+  },
+  {
+    "id": "LA-067",
+    "section": "7.2",
+    "topic": "part-54",
+    "conceptId": "part-54",
+    "level": 1,
+    "kind": "choice",
+    "title": "已知对称块后快速齐谱",
+    "prompt": "$A=\\begin{pmatrix}3&2&0\\\\2&3&0\\\\0&0&1\\end{pmatrix}$ 的正交标准形按系数升序为哪一项？",
+    "answer": "$\\begin{pmatrix}1 & 0 & 0\\\\0 & 1 & 0\\\\0 & 0 & 5\\end{pmatrix}$",
+    "solution": "1. 前两维取方向 $(1,1,0)$ 与 $(1,-1,0)$，对应系数 $3+2=5$ 与 $3-2=1$。\n\n2. 第三方向系数为 1。三个方向互相垂直，单位化后给系数 $1,1,5$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}1 & 0 & 0\\\\0 & 1 & 0\\\\0 & 0 & 5\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}1 & 0 & 0\\\\0 & 3 & 0\\\\0 & 0 & 3\\end{pmatrix}$",
+        "reason": "直接把原对角元素当成特征值。"
+      },
+      {
+        "text": "$\\begin{pmatrix}-1 & 0 & 0\\\\0 & 1 & 0\\\\0 & 0 & 5\\end{pmatrix}$",
+        "reason": "把 $3-2$ 看成 $2-3$。"
+      },
+      {
+        "text": "$\\begin{pmatrix}1 & 0 & 0\\\\0 & 5 & 0\\\\0 & 0 & 5\\end{pmatrix}$",
+        "reason": "把重复特征空间错配给较大的特征值。"
+      }
+    ]
+  },
+  {
+    "id": "LA-068",
+    "section": "7.2",
+    "topic": "part-54",
+    "conceptId": "part-54",
+    "level": 2,
+    "kind": "written",
+    "title": "用一条单位方向反推整个对称阵",
+    "prompt": "实对称三阶阵在 $u=(1,2,2)^T/3$ 方向上的特征值为 $-2$，在其正交补上为 1。求矩阵。",
+    "answer": "$\\begin{pmatrix}\\frac{2}{3} & - \\frac{2}{3} & - \\frac{2}{3}\\\\- \\frac{2}{3} & - \\frac{1}{3} & - \\frac{4}{3}\\\\- \\frac{2}{3} & - \\frac{4}{3} & - \\frac{1}{3}\\end{pmatrix}$",
+    "solution": "1. 矩阵可写成两个正交投影的加权和，$-2uu^T+(I-uu^T)=I-3uu^T$。\n\n2. 外积乘 3 得 $\\frac13\\begin{pmatrix}1&2&2\\\\2&4&4\\\\2&4&4\\end{pmatrix}$。从单位阵减去它。\n\n3. 代入 $u$ 和与 $u$ 垂直的向量，可恢复原两个特征值。",
+    "options": []
+  },
+  {
+    "id": "LA-069",
+    "section": "7.2",
+    "topic": "part-54",
+    "conceptId": "part-54",
+    "level": 3,
+    "kind": "proof",
+    "title": "重根子空间内为何还要正交化",
+    "prompt": "$A=I+J$，$J$ 为三阶全 1 矩阵。选择第一列 $q_1=(1,1,1)^T/\\sqrt3$，对 $(1,-1,0)^T,(1,0,-1)^T$ 按序施密特，生成另两列。给出末列和对角阵。",
+    "answer": "$\\left( \\begin{pmatrix}\\frac{\\sqrt{6}}{6}\\\\\\frac{\\sqrt{6}}{6}\\\\- \\frac{\\sqrt{6}}{3}\\end{pmatrix}, \\  \\begin{pmatrix}4 & 0 & 0\\\\0 & 1 & 0\\\\0 & 0 & 1\\end{pmatrix}\\right)$",
+    "solution": "1. 两条给定方向分量和均为 0，属于特征值 1 的空间；$q_1$ 属于特征值 4。\n\n2. $q_2=(1,-1,0)^T/\\sqrt2$；第三方向减去投影 $(1,-1,0)^T/2$ 剩 $(1/2,1/2,-1)^T$。\n\n3. 单位化得 $q_3=(1,1,-2)^T/\\sqrt6$，所有列正交归一，按原列顺序得 $\\operatorname{diag}(4,1,1)$。",
+    "options": []
+  },
+  {
+    "id": "LA-070",
+    "section": "7.3",
+    "topic": "part-61",
+    "conceptId": "part-61",
+    "level": 1,
+    "kind": "choice",
+    "title": "交叉项均分再取二阶主子式",
+    "prompt": "求 $2x^2+3y^2+z^2-4xy+2xz$ 的对称矩阵左上二阶主子式。",
+    "answer": "$2$",
+    "solution": "1. 从 $-4xy$ 读出 $a_{12}=a_{21}=-2$，主对角是 $2,3$。\n\n2. 左上子式为 $2\\cdot3-(-2)^2=2$。 $xz$ 的项位于第三行列，本题不参与该子式。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$-10$",
+        "reason": "把整个交叉系数 $-4$ 写进两处非对角元。"
+      },
+      {
+        "text": "$6$",
+        "reason": "漏掉交叉项。"
+      },
+      {
+        "text": "$10$",
+        "reason": "在二阶行列式中把两项误加。"
+      }
+    ]
+  },
+  {
+    "id": "LA-071",
+    "section": "7.3",
+    "topic": "part-61",
+    "conceptId": "part-61",
+    "level": 2,
+    "kind": "written",
+    "title": "给非对称矩阵时先取对称部分",
+    "prompt": "设 $f(x,y)=(x,y)\\begin{pmatrix}2&4\\\\0&2\\end{pmatrix}(x,y)^T$。求新坐标 $u=(x+y)/\\sqrt2,v=(x-y)/\\sqrt2$ 中的标准形。",
+    "answer": "$4 x^{2}$",
+    "solution": "1. 反对称部分的二次型恒为零，因为一个标量转置后保持不变，反对称会改变它的符号。\n\n2. 展开或直接取对称部分，$f=2x^2+4xy+2y^2=2(x+y)^2$。\n\n3. 代入 $x+y=\\sqrt2u$，得到 $4u^2$。答案用 $x$ 表示新坐标 $u$。",
+    "options": []
+  },
+  {
+    "id": "LA-072",
+    "section": "7.4",
+    "topic": "part-62",
+    "conceptId": "part-62",
+    "level": 1,
+    "kind": "choice",
+    "title": "配方分出一正一负与零项",
+    "prompt": "求 $x^2+4xy+3y^2$ 视为三元二次型时的惯性三元组。",
+    "answer": "$\\left( 1, \\  1, \\  1\\right)$",
+    "solution": "1. 先配方得 $(x+2y)^2-y^2$。\n\n2. 变换 $(x,y,z)\\mapsto(x+2y,y,z)$ 可逆，得到一个正项、一个负项、一个零项。",
+    "options": [
+      {
+        "text": "$\\left( 1, \\  1, \\  1\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( 2, \\  0, \\  1\\right)$",
+        "reason": "只看原始平方项系数，漏算交叉项。"
+      },
+      {
+        "text": "$\\left( 1, \\  1, \\  0\\right)$",
+        "reason": "数惯性时忘了原题的第三个变量。"
+      },
+      {
+        "text": "$\\left( 0, \\  2, \\  1\\right)$",
+        "reason": "把配方后的首平方项符号误判为负。"
+      }
+    ]
+  },
+  {
+    "id": "LA-073",
+    "section": "7.4",
+    "topic": "part-62",
+    "conceptId": "part-62",
+    "level": 2,
+    "kind": "choice",
+    "title": "含参二次型逐区间数惯性",
+    "prompt": "讨论 $x^2+2txy+y^2$ 的惯性，以 $t=-2,-1,0,1,2$ 为代表按该顺序给五组惯性三元组。",
+    "answer": "$\\left( \\left( 1, \\  1, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 1, \\  1, \\  0\\right)\\right)$",
+    "solution": "1. 取正交坐标 $(x+y)/\\sqrt2,(x-y)/\\sqrt2$，得到系数 $1+t,1-t$。\n\n2. $|t|<1$ 两系数正，$|t|=1$ 一正一零，$|t|>1$ 一正一负。\n\n3. 按五个参数顺序填 $(1,1,0),(1,0,1),(2,0,0),(1,0,1),(1,1,0)$。",
+    "options": [
+      {
+        "text": "$\\left( \\left( 1, \\  1, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 1, \\  1, \\  0\\right)\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left( \\left( 1, \\  1, \\  0\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 1, \\  1, \\  0\\right)\\right)$",
+        "reason": "把零特征值也算作正。"
+      },
+      {
+        "text": "$\\left( \\left( 2, \\  0, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 1, \\  0, \\  1\\right), \\  \\left( 2, \\  0, \\  0\\right)\\right)$",
+        "reason": "认为原对角项为正可保证区间外仍正定。"
+      },
+      {
+        "text": "$\\left( \\left( 1, \\  1, \\  0\\right), \\  \\left( 0, \\  1, \\  1\\right), \\  \\left( 2, \\  0, \\  0\\right), \\  \\left( 0, \\  1, \\  1\\right), \\  \\left( 1, \\  1, \\  0\\right)\\right)$",
+        "reason": "把临界处余下的正特征值记成负。"
+      }
+    ]
+  },
+  {
+    "id": "LA-074",
+    "section": "7.4",
+    "topic": "part-62",
+    "conceptId": "part-62",
+    "level": 3,
+    "kind": "proof",
+    "title": "合同但不相似的显式证据",
+    "prompt": "检验 $A=\\operatorname{diag}(1,-1,0)$ 与 $B=\\operatorname{diag}(4,-9,0)$ 是否合同、是否相似，并给出实现合同的正对角矩阵 $P$（约定末对角元为 1）。",
+    "answer": "$\\begin{pmatrix}2 & 0 & 0\\\\0 & 3 & 0\\\\0 & 0 & 1\\end{pmatrix}$",
+    "solution": "1. 从 $P^TAP=B$ 比较前三项，前两项需满足 $p_1^2=4,p_2^2=9$，取正数并令 $p_3=1$，故 $P=\\operatorname{diag}(2,3,1)$。\n\n2. 它可逆，代入验证合同。\n\n3. 迹分别是 $0,-5$，相似保持迹，所以不相似。",
+    "options": []
+  },
+  {
+    "id": "LA-075",
+    "section": "7.5",
+    "topic": "quadratic-definiteness",
+    "conceptId": "quadratic-definiteness",
+    "level": 1,
+    "kind": "choice",
+    "title": "首两主子式过关还需查第三个",
+    "prompt": "求使 $\\begin{pmatrix}1&1&0\\\\1&2&1\\\\0&1&t\\end{pmatrix}$ 正定的 $t$。",
+    "answer": "$\\left(1, \\infty\\right)$",
+    "solution": "1. 首两顺序主子式分别为 1 和 $2-1=1$。\n\n2. 全行列式为 $(2t-1)-t=t-1$，严格为正恰好 $t>1$。",
+    "options": [
+      {
+        "text": "$\\left(1, \\infty\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left(0, \\infty\\right)$",
+        "reason": "只检查最后一个对角元为正。"
+      },
+      {
+        "text": "$\\left(2, \\infty\\right)$",
+        "reason": "把 $t-1$ 误写成 $t-2$。"
+      },
+      {
+        "text": "$\\left(-\\infty, 1\\right)$",
+        "reason": "把顺序主子式的严格正条件反向读成负。"
+      }
+    ]
+  },
+  {
+    "id": "LA-076",
+    "section": "7.5",
+    "topic": "quadratic-definiteness",
+    "conceptId": "quadratic-definiteness",
+    "level": 2,
+    "kind": "written",
+    "title": "同一个 shift 同时逼近正定和负谱边界",
+    "prompt": "若 $A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$，求 $t$ 使 $tI-A$ 与 $5I-tI+A$ 同时正定。",
+    "answer": "$\\left(3, 6\\right)$",
+    "solution": "1. 在两个正交方向上，$A$ 的特征值为 1 和 3。\n\n2. 第一个矩阵要求 $t-1>0,t-3>0$，等价于 $t>3$。\n\n3. 第二个要求 $6-t>0,8-t>0$，等价于 $t<6$。交集为 $(3,6)$。",
+    "options": []
+  },
+  {
+    "id": "LA-077",
+    "section": "7.5",
+    "topic": "quadratic-definiteness",
+    "conceptId": "quadratic-definiteness",
+    "level": 3,
+    "kind": "proof",
+    "title": "合同变换保持正定需要何种列秩",
+    "prompt": "设 $A=\\operatorname{diag}(1,2,3)$、$C=\\begin{pmatrix}1&1\\\\1&0\\\\0&t\\end{pmatrix}$。证明 $C^TAC$ 对所有实数 $t$ 正定，给出其二阶行列式。",
+    "answer": "$9 t^{2} + 2$",
+    "solution": "1. $C$ 的前两个行给二阶子式 $-1$，因此列满秩。对非零 $x$，有 $Cx\\ne0$。\n\n2. 由于 $A$ 正定，$x^TC^TACx=(Cx)^TA(Cx)>0$。\n\n3. 算得 $C^TAC=\\begin{pmatrix}3&1\\\\1&1+3t^2\\end{pmatrix}$，行列式 $2+9t^2$。",
+    "options": []
+  },
+  {
+    "id": "LA-078",
+    "section": "8.1",
+    "topic": "surface-equations",
+    "conceptId": "surface-equations",
+    "level": 1,
+    "kind": "fill",
+    "title": "平移后读球心和半径",
+    "prompt": "求 $x^2+y^2+z^2-2x+4y-6z+5=0$ 的球心与半径平方，答案填 $(\\text{球心列向量},r^2)$。",
+    "answer": "$\\left( \\begin{pmatrix}1\\\\-2\\\\3\\end{pmatrix}, \\  9\\right)$",
+    "solution": "1. 分别配方得 $(x-1)^2+(y+2)^2+(z-3)^2=1+4+9-5=9$。\n\n2. 因此球心为 $(1,-2,3)$，半径平方为 9。",
+    "options": []
+  },
+  {
+    "id": "LA-079",
+    "section": "8.1",
+    "topic": "surface-equations",
+    "conceptId": "surface-equations",
+    "level": 2,
+    "kind": "written",
+    "title": "旋转后恢复截面方程",
+    "prompt": "将 $xz$ 平面内的曲线 $z=3+(x-1)^2$ 绕直线 $x=1,y=0$ 旋转。写曲面方程，并求 $z=7$ 截面圆半径。答案填半径。",
+    "answer": "$2$",
+    "solution": "1. 旋转轴平行于 $z$ 轴，在水平面内距轴的平方是 $(x-1)^2+y^2$。\n\n2. 原母线关系变成 $z=3+(x-1)^2+y^2$。\n\n3. $z=7$ 时半径平方为 $4$，半径为 2。",
+    "options": []
+  },
+  {
+    "id": "LA-080",
+    "section": "8.2",
+    "topic": "quadric-classification",
+    "conceptId": "quadric-classification",
+    "level": 1,
+    "kind": "choice",
+    "title": "判一个截面及其退化临界值",
+    "prompt": "取单叶双曲面 $x^2+y^2-2z^2=1$ 与球面 $x^2+y^2+z^2=13$ 的公共截线。求其位于 $z>0$ 的那一支的半径。",
+    "answer": "$3$",
+    "solution": "1. 两式相减给 $3z^2=12$。取上半支 $z=2$，下半支不符合条件。\n\n2. 将该高度代入双曲面得 $x^2+y^2=1+2\\cdot4=9$，所以半径为 3。",
+    "options": [
+      {
+        "text": "$3$",
+        "reason": ""
+      },
+      {
+        "text": "$9$",
+        "reason": "把半径平方直接填入。"
+      },
+      {
+        "text": "$\\sqrt{7}$",
+        "reason": "把右端移到另一侧时把加号写成减号。"
+      },
+      {
+        "text": "$\\sqrt{5}$",
+        "reason": "用 $2z$ 代替 $2z^2$。"
+      }
+    ]
+  },
+  {
+    "id": "LA-081",
+    "section": "8.2",
+    "topic": "quadric-classification",
+    "conceptId": "quadric-classification",
+    "level": 2,
+    "kind": "choice",
+    "title": "通过配方判断退化椭球的临界常数",
+    "prompt": "曲面 $2x^2+2xy+2y^2+z^2-2z=t$ 何时是非退化椭球面？",
+    "answer": "$\\left(-1, \\infty\\right)$",
+    "solution": "1. 配方得 $2(x+y/2)^2+(3/2)y^2+(z-1)^2=t+1$。\n\n2. 左侧是三个独立方向的正平方和。$t+1>0$ 得非退化椭球；为零只有一个点，为负无实点。",
+    "options": [
+      {
+        "text": "$\\left(-1, \\infty\\right)$",
+        "reason": ""
+      },
+      {
+        "text": "$\\left(0, \\infty\\right)$",
+        "reason": "完成平方后漏把常数移项。"
+      },
+      {
+        "text": "$\\left(1, \\infty\\right)$",
+        "reason": "把右端 t+1 写成 t-1。"
+      },
+      {
+        "text": "$\\left(-\\infty, -1\\right)$",
+        "reason": "把椭球方程右侧为正的条件反过来。"
+      }
+    ]
+  },
+  {
+    "id": "LA-082",
+    "section": "8.2",
+    "topic": "quadric-classification",
+    "conceptId": "quadric-classification",
+    "level": 3,
+    "kind": "written",
+    "title": "零特征值与双曲柱面",
+    "prompt": "研究 $(x+y)^2-(x-y)^2+tz^2=4$ 的二次部分惯性，按 $t=-1,0,1$ 顺序给出，并指出 $t=0$ 时曲面是否退化。",
+    "answer": "$\\left( \\left( 1, \\  2, \\  0\\right), \\  \\left( 1, \\  1, \\  1\\right), \\  \\left( 2, \\  1, \\  0\\right)\\right)$",
+    "solution": "1. 令 $u=(x+y)/\\sqrt2,v=(x-y)/\\sqrt2$，左侧为 $2u^2-2v^2+tz^2$。\n\n2. 顺次得到 $(1,2,0),(1,1,1),(2,1,0)$。\n\n3. $t=0$ 时原式为 $xy=1$，$z$ 自由，因此是双曲柱面。零特征值带来缺项，这里并不分解为两个平面。",
+    "options": []
+  },
+  {
+    "id": "LA-083",
+    "section": "8.3",
+    "topic": "space-curves",
+    "conceptId": "space-curves",
+    "level": 1,
+    "kind": "fill",
+    "title": "交线投影不能漏掉平面条件",
+    "prompt": "球面 $x^2+y^2+z^2=9$ 与 $z=x+1$ 交成曲线。求投影到 $xOy$ 的二次方程，写成左侧等于零，二次项 $x^2$ 系数为 2。",
+    "answer": "$2 x^{2} + 2 x + y^{2} - 8$",
+    "solution": "1. 投影时由截平面唯一得到提升的高度 $z=x+1$。\n\n2. 代入球方程得到 $x^2+y^2+(x+1)^2-9=0$，展开是 $2x^2+2x+y^2-8=0$。由于每个投影点可按此高度还原，没有增根。",
+    "options": []
+  },
+  {
+    "id": "LA-084",
+    "section": "8.3",
+    "topic": "space-curves",
+    "conceptId": "space-curves",
+    "level": 2,
+    "kind": "written",
+    "title": "带根号约束的投影区间",
+    "prompt": "空间曲线满足 $y=x^2,z=\\sqrt{1-y},z=x$。求它的 $x$ 坐标。",
+    "answer": "$\\frac{\\sqrt{2}}{2}$",
+    "solution": "1. 根号说明 $z\\ge0$，结合 $z=x$ 得 $x\\ge0$。\n\n2. 平方得 $x^2=1-x^2$，所以 $x^2=1/2$。取非负根 $\\sqrt2/2$，代回原根式可核对。",
+    "options": []
+  },
+  {
+    "id": "LA-085",
+    "section": "9.1",
+    "topic": "linear-space-properties",
+    "conceptId": "linear-space-properties",
+    "level": 1,
+    "kind": "fill",
+    "title": "齐次条件决定子空间维数",
+    "prompt": "令 $W$ 为满足 $a+d=0$ 且 $b=2c$ 的二阶实矩阵 $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ 的集合。求 $\\dim W$。",
+    "answer": "$2$",
+    "solution": "1. 条件是两个独立的齐次线性约束，零矩阵满足条件，且求和、数乘保持条件。\n\n2. 写成 $\\begin{pmatrix}a&2c\\\\c&-a\\end{pmatrix}$，参数 $a,c$ 可以自由独立选择，故维数为 2。",
+    "options": []
+  },
+  {
+    "id": "LA-086",
+    "section": "9.1",
+    "topic": "linear-space-properties",
+    "conceptId": "linear-space-properties",
+    "level": 2,
+    "kind": "proof",
+    "title": "仿射约束何时真正给子空间",
+    "prompt": "讨论所有满足 $p(0)+p(1)=t$ 的实二次以下多项式何时构成线性子空间，并给出此时的维数。答案为 $(t,\\dim)$。",
+    "answer": "$\\left( 0, \\  2\\right)$",
+    "solution": "1. 子空间必须含零多项式，因此要求 $t=0$。\n\n2. 此时条件对加法和数乘封闭。写 $p=a+bx+cx^2$，条件成 $2a+b+c=0$。\n\n3. $b,c$ 可任取，$a=-(b+c)/2$，故维数为 2。",
+    "options": []
+  },
+  {
+    "id": "LA-087",
+    "section": "9.2",
+    "topic": "linear-space-bases",
+    "conceptId": "linear-space-bases",
+    "level": 1,
+    "kind": "fill",
+    "title": "用特殊值拆出多项式坐标",
+    "prompt": "求 $p(x)=2+3x+x^2$ 在基 $(1,1+x,x+x^2)$ 中的坐标。",
+    "answer": "$\\begin{pmatrix}0\\\\2\\\\1\\end{pmatrix}$",
+    "solution": "1. 设坐标为 $(c_1,c_2,c_3)$。先按二次项得到 $c_3=1$。\n\n2. 一次项给 $c_2+c_3=3$，常数项给 $c_1+c_2=2$。由此 $c_2=2,c_1=0$。",
+    "options": []
+  },
+  {
+    "id": "LA-088",
+    "section": "9.2",
+    "topic": "linear-space-bases",
+    "conceptId": "linear-space-bases",
+    "level": 2,
+    "kind": "written",
+    "title": "从三点求值反向构造插值基",
+    "prompt": "在次数至多 2 的多项式空间内，找 $q$ 使 $q(-1)=q(1)=0$、$q(0)=1$。再解释这三个取值为何足以确定坐标。",
+    "answer": "$1 - x^{2}$",
+    "solution": "1. 两个零点给 $q(x)=c(x-1)(x+1)$，$q(0)=1$ 给 $c=-1$。\n\n2. 若两个多项式有相同三个取值，差有三个不同零点，次数至多 2，只能恒等于零。\n\n3. 因而三处取值唯一确定 $q(x)=1-x^2$。",
+    "options": []
+  },
+  {
+    "id": "LA-089",
+    "section": "9.3",
+    "topic": "abstract-change-basis",
+    "conceptId": "abstract-change-basis",
+    "level": 1,
+    "kind": "choice",
+    "title": "坐标逆向换基应求解而非直接乘",
+    "prompt": "新基在旧基中的列为 $(1,1)^T,(1,2)^T$。向量旧坐标为 $(4,7)^T$，求新坐标。",
+    "answer": "$\\begin{pmatrix}1\\\\3\\end{pmatrix}$",
+    "solution": "1. 令新坐标 $(u,v)^T$。列式 $u+v=4,u+2v=7$。\n\n2. 后式减前式得 $v=3$，回代得 $u=1$。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}1\\\\3\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}11\\\\18\\end{pmatrix}$",
+        "reason": "把旧坐标直接乘新基过渡矩阵。"
+      },
+      {
+        "text": "$\\begin{pmatrix}3\\\\1\\end{pmatrix}$",
+        "reason": "交换了新基向量的编号。"
+      },
+      {
+        "text": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+        "reason": "消元后回代常数项符号写反。"
+      }
+    ]
+  },
+  {
+    "id": "LA-090",
+    "section": "9.3",
+    "topic": "abstract-change-basis",
+    "conceptId": "abstract-change-basis",
+    "level": 2,
+    "kind": "choice",
+    "title": "换基矩阵链按中间坐标消去",
+    "prompt": "从 $C$ 到 $B$ 的过渡矩阵为 $P=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$，从 $B$ 到 $A$ 的为 $Q=\\begin{pmatrix}2&0\\\\1&1\\end{pmatrix}$。求 $[v]_A=(4,5)^T$ 时的 $[v]_C$。",
+    "answer": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+    "solution": "1. 先解 $Q[v]_B=[v]_A$，得到 $[v]_B=(2,3)^T$。\n\n2. 再解 $P[v]_C=[v]_B$，先读末坐标 3，首坐标为 $2-3=-1$。\n\n3. 整体上 $[v]_A=QP[v]_C$，顺序由中间坐标一致决定。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}-1\\\\3\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}- \\frac{1}{2}\\\\\\frac{11}{2}\\end{pmatrix}$",
+        "reason": "按相反次序左乘两个逆矩阵。"
+      },
+      {
+        "text": "$\\begin{pmatrix}2\\\\3\\end{pmatrix}$",
+        "reason": "只做 A 到 B 的逆变换。"
+      },
+      {
+        "text": "$\\begin{pmatrix}5\\\\3\\end{pmatrix}$",
+        "reason": "第二次换基时用了 P 而不是 P 的逆。"
+      }
+    ]
+  },
+  {
+    "id": "LA-091",
+    "section": "9.4",
+    "topic": "linear-map-definition",
+    "conceptId": "linear-map-definition",
+    "level": 1,
+    "kind": "fill",
+    "title": "对仿射映射先检验零点",
+    "prompt": "对 $T_t(x,y)=(x+ty,\\ 2x-y+t-1)$，求使它线性的实参数。",
+    "answer": "$1$",
+    "solution": "1. 若映射线性，则 $T_t(0,0)=(0,t-1)$ 必须是零，所以 $t=1$。\n\n2. 代回后每一分量都是齐次一次式，能表示为矩阵乘向量，因此该条件也充分。",
+    "options": []
+  },
+  {
+    "id": "LA-092",
+    "section": "9.4",
+    "topic": "linear-map-definition",
+    "conceptId": "linear-map-definition",
+    "level": 2,
+    "kind": "choice",
+    "title": "算子复合的顺序会改变导数系数",
+    "prompt": "在多项式空间上设 $D$ 为求导，$M$ 为乘以自变量。求 $(D\\circ M-M\\circ D)(2+x^2)$。",
+    "answer": "$x^{2} + 2$",
+    "solution": "1. 对任意多项式 $p$，$(DM)p=(xp)'=p+xp'$。\n\n2. $(MD)p=xp'$，相减剩 $p$。代给定式得 $2+x^2$。",
+    "options": [
+      {
+        "text": "$x^{2} + 2$",
+        "reason": ""
+      },
+      {
+        "text": "$x^{2}$",
+        "reason": "漏掉原多项式的常数项。"
+      },
+      {
+        "text": "$- x^{2} - 2$",
+        "reason": "把交换子的两项次序颠倒。"
+      },
+      {
+        "text": "$0$",
+        "reason": "误设求导和乘自变量可交换。"
+      }
+    ]
+  },
+  {
+    "id": "LA-093",
+    "section": "9.5",
+    "topic": "linear-map-matrix",
+    "conceptId": "linear-map-matrix",
+    "level": 1,
+    "kind": "fill",
+    "title": "按基向量的像逐列构造矩阵",
+    "prompt": "$T(p)=p'+p(1)$，定义域和陪域均为次数至多 2 的多项式，基均取 $(1,x,x^2)$。求表示矩阵。",
+    "answer": "$\\begin{pmatrix}1 & 2 & 1\\\\0 & 0 & 2\\\\0 & 0 & 0\\end{pmatrix}$",
+    "solution": "1. 依次计算 $T(1)=1$、$T(x)=2$、$T(x^2)=1+2x$。\n\n2. 把这三个像的系数按列排列，得到 $\\begin{pmatrix}1&2&1\\\\0&0&2\\\\0&0&0\\end{pmatrix}$。",
+    "options": []
+  },
+  {
+    "id": "LA-094",
+    "section": "9.5",
+    "topic": "linear-map-matrix",
+    "conceptId": "linear-map-matrix",
+    "level": 2,
+    "kind": "choice",
+    "title": "同一个变换使用不同定义域与陪域基",
+    "prompt": "对 $T(x,y)=(x+2y,x-y)$，输入基为 $((1,1),(0,1))$，输出基为 $((1,0),(1,1))$。求矩阵。",
+    "answer": "$\\begin{pmatrix}3 & 3\\\\0 & -1\\end{pmatrix}$",
+    "solution": "1. 作用于两个输入基，得到 $(3,0)^T,(2,-1)^T$。\n\n2. 输出基下标准向量 $(u,v)^T$ 的坐标为 $(u-v,v)^T$。\n\n3. 两个像的坐标是 $(3,0)^T,(3,-1)^T$，组成所求矩阵。",
+    "options": [
+      {
+        "text": "$\\begin{pmatrix}3 & 3\\\\0 & -1\\end{pmatrix}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\begin{pmatrix}3 & 2\\\\0 & -1\\end{pmatrix}$",
+        "reason": "算出标准坐标却没有变到指定输出基。"
+      },
+      {
+        "text": "$\\begin{pmatrix}3 & 1\\\\0 & -1\\end{pmatrix}$",
+        "reason": "求第一个输出坐标时错把减第二分量写成加。"
+      },
+      {
+        "text": "$\\begin{pmatrix}1 & 2\\\\1 & -1\\end{pmatrix}$",
+        "reason": "照搬标准矩阵，忽略输入和输出基。"
+      }
+    ]
+  },
+  {
+    "id": "LA-095",
+    "section": "9.5",
+    "topic": "linear-map-matrix",
+    "conceptId": "linear-map-matrix",
+    "level": 3,
+    "kind": "proof",
+    "title": "交换子算子在矩阵空间的核像",
+    "prompt": "在二阶实矩阵空间上，令 $T(X)=AX-XA$，$A=\\operatorname{diag}(1,3)$。证明其核与像直和为全空间，并给出特征多项式。",
+    "answer": "$t^{2} \\left(t^{2} - 4\\right)$",
+    "solution": "1. 若 $X=(x_{ij})$，则 $T(X)_{ij}=(a_{ii}-a_{jj})x_{ij}$。\n\n2. 因此对角矩阵构成核，两个非对角矩阵单位构成像，作用系数为 $-2,2$。任意矩阵能唯一拆为对角与非对角两部分。\n\n3. 取基 $E_{11},E_{12},E_{21},E_{22}$，矩阵为 $\\operatorname{diag}(0,-2,2,0)$，特征多项式 $t^2(t^2-4)$。",
+    "options": []
+  },
+  {
+    "id": "LA-096",
+    "section": "9.6",
+    "topic": "euclidean-space",
+    "conceptId": "euclidean-space",
+    "level": 1,
+    "kind": "choice",
+    "title": "非正交基下范数由 Gram 阵决定",
+    "prompt": "在标准内积下取基 $v_1=(1,1),v_2=(0,1)$。若某向量坐标为 $(2,1)$，求它的长度平方。",
+    "answer": "$13$",
+    "solution": "1. 先还原向量 $2v_1+v_2=(2,3)$。\n\n2. 平方和为 $2^2+3^2=13$。可另用 Gram 阵 $\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$ 计算 $8+4+1=13$ 来核对。",
+    "options": [
+      {
+        "text": "$13$",
+        "reason": ""
+      },
+      {
+        "text": "$9$",
+        "reason": "只用 Gram 阵的对角元，漏了交叉项。"
+      },
+      {
+        "text": "$11$",
+        "reason": "将 Gram 交叉项只计算了一次。"
+      },
+      {
+        "text": "$5$",
+        "reason": "误把新坐标当直角坐标直接平方相加。"
+      }
+    ]
+  },
+  {
+    "id": "LA-097",
+    "section": "9.6",
+    "topic": "euclidean-space",
+    "conceptId": "euclidean-space",
+    "level": 2,
+    "kind": "written",
+    "title": "带权内积下的正交投影",
+    "prompt": "定义 $\\langle u,v\\rangle=u_1v_1+2u_2v_2$。求 $(2,1)$ 到 $\\operatorname{span}(1,1)$ 的正交投影。",
+    "answer": "$\\begin{pmatrix}\\frac{4}{3}\\\\\\frac{4}{3}\\end{pmatrix}$",
+    "solution": "1. 设投影为 $c(1,1)$，残差应与 $(1,1)$ 在给定内积下垂直。\n\n2. 解 $(2-c)+2(1-c)=0$ 得 $c=4/3$，投影为 $(4/3,4/3)$。\n\n3. 直接按普通点积投影会丢掉第二坐标的权重。",
+    "options": []
+  },
+  {
+    "id": "LA-098",
+    "section": "9.6",
+    "topic": "euclidean-space",
+    "conceptId": "euclidean-space",
+    "level": 3,
+    "kind": "choice",
+    "title": "同一变换在非标准内积下可以自伴",
+    "prompt": "给定 $A=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}$，内积矩阵 $G=\\begin{pmatrix}1&t\\\\t&2\\end{pmatrix}$。求使 $G$ 正定且 $A$ 自伴的 $t$。",
+    "answer": "$-1$",
+    "solution": "1. 自伴要求 $A^TG=GA$。比较第 $(1,2)$ 元得 $t=1+2t$，故 $t=-1$。\n\n2. 当 $t=-1$ 时，两侧所有元素相等，且 $G$ 的顺序主子式为 $1,1$，故确为内积。\n\n3. 在标准内积下 $A$ 的非对称性不能作这里的判据。",
+    "options": [
+      {
+        "text": "$-1$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "移项时把 1 的符号保留成正。"
+      },
+      {
+        "text": "$0$",
+        "reason": "误以为对角的内积矩阵能改变此矩阵的自伴性。"
+      },
+      {
+        "text": "$-2$",
+        "reason": "比较对角分量时错用内积权重。"
+      }
+    ]
+  },
+  {
+    "id": "LA-099",
+    "section": "9.7",
+    "topic": "space-isomorphism",
+    "conceptId": "space-isomorphism",
+    "level": 1,
+    "kind": "fill",
+    "title": "用反解验证坐标映射为同构",
+    "prompt": "定义 $\\Phi(a+bx+cx^2)=(a+b,b+c,c)^T$。求 $(3,4,1)^T$ 的原像并判断同构性。",
+    "answer": "$x^{2} + 3 x$",
+    "solution": "1. 从第三分量读 $c=1$，第二分量给 $b=3$，第一分量给 $a=0$。\n\n2. 对任意坐标都可按这三个步骤唯一反解，且 $\\Phi$ 线性，因此是同构。所求原像为 $3x+x^2$。",
+    "options": []
+  },
+  {
+    "id": "LA-100",
+    "section": "9.7",
+    "topic": "space-isomorphism",
+    "conceptId": "space-isomorphism",
+    "level": 2,
+    "kind": "proof",
+    "title": "把指定向量映到指定向量的同构构造",
+    "prompt": "令 $U$ 为实对称二阶矩阵空间。按上左元、右下元、非对角元记坐标 $(a,d,b)$。构造线性同构 $U\\to\\mathbb R^3$ 将 $(1,1,0)$ 映到 $(1,0,0)$，将 $(1,-1,0)$ 映到 $(0,1,0)$，将 $(0,0,1)$ 映到 $(0,0,1)$。给出按坐标表示的矩阵。",
+    "answer": "$\\begin{pmatrix}\\frac{1}{2} & \\frac{1}{2} & 0\\\\\\frac{1}{2} & - \\frac{1}{2} & 0\\\\0 & 0 & 1\\end{pmatrix}$",
+    "solution": "1. 将三个输入方向按列形成 $P=\\begin{pmatrix}1&1&0\\\\1&-1&0\\\\0&0&1\\end{pmatrix}$，其行列式为 $-2$，故为一组基。\n\n2. 表示矩阵 $B$ 满足 $BP=I$，所以 $B=P^{-1}$。前两坐标分别取 $(a+d)/2,(a-d)/2$，第三坐标保留 $b$。\n\n3. $B$ 可逆，给出所求同构。",
+    "options": []
+  }
+]

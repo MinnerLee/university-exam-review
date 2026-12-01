@@ -1,59 +1,86 @@
-const notes = globalThis.studyNotes;
-const byId = new Map(notes.map(entry => [entry.id, entry]));
-const chapterSummaries = {
-  'limits-continuity': '等价无穷小、幂式极限、数列、间断点',
-  'derivatives-differentials': '左右导数、参数求导、高阶导数、相关变化率',
-  'mean-value-taylor': '罗尔定理、泰勒展开、单调性、极值与拐点',
-};
-const groups = [];
-const otherTopics = { id: 'other-topics', chapterId: 'other-topics', title: '其它考点', points: [] };
-const sectionByRoute = new Map();
-let currentSection;
-let currentPoint;
-for (const entry of notes) {
-  if (entry.id === 'worked-examples') break;
-  if (entry.level === 2 && entry.id !== 'study-navigation') {
-    groups.push({ ...entry, title: entry.title.replace(/^[一二三四五六七八九十]+、/, ''), summary: chapterSummaries[entry.id] ?? '', sections: [] });
-    currentSection = null;
-    currentPoint = null;
-  } else if (entry.level === 3 && groups.length) {
-    currentSection = { ...entry, chapterId: groups.at(-1).id, points: [] };
-    groups.at(-1).sections.push(currentSection);
-    currentPoint = null;
+function makeSubjectContext(subject) {
+  const notes = subject.notes;
+  const chapterSummaries = subject.chapterSummaries;
+  const byId = new Map(notes.map(entry => [entry.id, entry]));
+  const noteOrder = new Map(notes.map((entry, index) => [entry.id, index]));
+  const groups = [];
+  const otherTopics = { id: 'other-topics', chapterId: 'other-topics', title: '其它考点', points: [] };
+  const sectionByRoute = new Map();
+  let currentSection;
+  let currentPoint;
+  for (const entry of notes) {
+    if (entry.id === 'worked-examples') break;
+    if (subject.intro.includes(entry.id) || subject.indexes.includes(entry.id)) continue;
+    if (entry.level === 2 && entry.id !== 'study-navigation') {
+      groups.push({ ...entry, title: entry.title.replace(/^[一二三四五六七八九十]+、/, ''), summary: chapterSummaries[entry.id] ?? '', sections: [], extras: [] });
+      currentSection = null;
+      currentPoint = null;
+    } else if (entry.level === 3 && groups.length) {
+      currentSection = { ...entry, chapterId: groups.at(-1).id, points: [] };
+      (entry.chapterExtra ? groups.at(-1).extras : groups.at(-1).sections).push(currentSection);
+      currentPoint = null;
+    }
+    if (!groups.length) continue;
+    const section = currentSection ?? otherTopics;
+    if (entry.level === 4) {
+      currentPoint = { ...entry, points: [] };
+      section.points.push(currentPoint);
+    }
+    if (entry.level >= 3) sectionByRoute.set(entry.id, section);
+    for (const point of entry.outline ?? []) {
+      const item = { id: entry.id + '/point-' + point.index, title: point.title, points: [] };
+      if (point.level === 5 && currentPoint) currentPoint.points.push(item);
+      else { section.points.push(item); currentPoint = item; }
+      sectionByRoute.set(item.id, section);
+    }
   }
-  if (!groups.length) continue;
-  const section = currentSection ?? otherTopics;
-  if (entry.level === 4) {
-    currentPoint = { ...entry, points: [] };
-    section.points.push(currentPoint);
-  }
-  if (entry.level >= 3) sectionByRoute.set(entry.id, section);
-  for (const point of entry.outline ?? []) {
-    const item = { id: entry.id + '/point-' + point.index, title: point.title, points: [] };
-    if (point.level === 5 && currentPoint) currentPoint.points.push(item);
-    else { section.points.push(item); currentPoint = item; }
-    sectionByRoute.set(item.id, section);
-  }
+  const state = { done: [], saved: [], recent: [], answers: {}, ...subjectStorage.read(subject.id, 'progress') };
+  const examples = notes.filter(entry => !entry.legacy && (/^example-\d/.test(entry.id) || entry.example || entry.difficulty));
+  const chapterByTopic = new Map(groups.flatMap(chapter => [chapter, ...chapter.sections, ...chapter.extras,
+    ...chapter.sections.flatMap(section => section.points)].map(entry => [entry.id, chapter])));
+  const quiz = createReviewQuiz(subject, chapterByTopic);
+  return { subject, notes, byId, noteOrder, groups, otherTopics, sectionByRoute, chapterByTopic, state,
+    indexes:subject.indexes, examples,
+    quiz, flow:createStudyReview(subject, examples, byId, chapterByTopic),
+    exams:createExamPractice(subject, chapterByTopic, quiz), papers:createExamPapers(subject), exampleFilter:'all', exampleChapter:'', examplePage:0 };
 }
+
+const defaultSubject = globalThis.defaultStudySubject;
+const contexts = new Map(globalThis.studySubjects.map(subject => [subject.id, makeSubjectContext(subject)]));
+let active;
+let byId, groups, otherTopics, sectionByRoute, indexes, examples, customExamples, otherTopicRanks, reviewQuiz, studyReview, examPractice, examPapers, state;
+
+function activate(id) {
+  const context = contexts.get(id);
+  if (context === active) return;
+  active = context;
+  ({byId, groups, otherTopics, sectionByRoute, indexes, examples, state,
+    quiz:reviewQuiz, flow:studyReview, exams:examPractice, papers:examPapers} = active);
+  customExamples = examples.filter(entry => entry.difficulty);
+  if (active.subject.textbookOrder) customExamples.sort((left, right) => compareTopicOrder(left.topic, right.topic));
+  otherTopicRanks = new Map(otherTopics.points.map((point,index)=>[point.id,index+1]));
+  renderSidebars();
+}
+
+function compareTopicOrder(left, right) {
+  return (active.noteOrder.get(left) ?? Infinity) - (active.noteOrder.get(right) ?? Infinity);
+}
+
 function topicLabel(title) {
   return title
     .replace('(\$u\\to0\$)', '')
     .replace('（$u\\to0$）', '（u → 0）')
     .replace('$\\ln(x+\\sqrt{x^2+c})$', 'ln(x + √(x² + c))')
     .replace("$f''-\\lambda^2 f=0$", 'f″ − λ²f = 0')
+    .replace(/\$([a-zA-Z])\$/g, '$1')
     .replace(/\$[^$]+\$/g, '公式');
 }
-const otherTopicRanks = new Map(otherTopics.points.map((point, index) => [point.id, index + 1]));
 
 function numberedTopicTitle(id, title) {
   const rank = otherTopicRanks.get(id);
   const label = topicLabel(title);
   return rank ? `考点 ${rank}：${label.replace(/^考点\s*\d+[：:]\s*/, '')}` : label;
 }
-const indexes = ['example-topics', 'midterm-deck'];
-const examples = notes.filter(entry => /^example-\d/.test(entry.id) || entry.difficulty);
-const customExamples = examples.filter(entry => entry.difficulty);
-
 const main = document.querySelector('main');
 const layout = main.closest('.layout');
 const sidebar = layout.querySelector('.sidebar');
@@ -63,14 +90,12 @@ const dialog = document.querySelector('#search-dialog');
 const search = document.querySelector('#search-query');
 const searchResults = document.querySelector('#search-results');
 const themeToggle = document.querySelector('#theme-toggle');
-const storageKey = 'calculus-review-v1';
 const themeKey = 'calculus-review-theme';
-let state = { done: [], saved: [], recent: [], answers: {} };
-try { state = { ...state, ...JSON.parse(localStorage.getItem(storageKey) || '{}') }; } catch {}
-let exampleFilter = 'all';
+const subjectSelect = document.querySelector('#subject-select');
+const searchScope = document.querySelector('#search-scope');
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+  try { localStorage.setItem(subjectStorage.key(active.subject.id, 'progress'), JSON.stringify(state)); } catch {}
 }
 
 function syncThemeIcon() {
@@ -96,7 +121,9 @@ function safe(value) {
 }
 
 function paperImage([path, width, height], alt) {
-  return `<img class="quiz-paper-image" src="${safe(path)}" width="${width}" height="${height}" alt="${safe(alt)}" loading="lazy">`;
+  const image = `<img class="quiz-paper-image" src="${safe(path)}" width="${width}" height="${height}" alt="${safe(alt)}" loading="lazy">`;
+  if (!path.startsWith('linalg-archive/')) return image;
+  return `<button type="button" class="archive-zoom" data-archive-zoom aria-label="放大${safe(alt)}">${image}<span>点按放大</span></button>`;
 }
 
 function metaClass(meta) {
@@ -106,32 +133,54 @@ function metaClass(meta) {
   return '';
 }
 
-function row(entry, meta = '') {
-  const title = otherTopicRanks.has(entry.id) ? numberedTopicTitle(entry.id, entry.title) : entry.title;
-  return `<a class="row" href="#${entry.id}"><strong>${safe(title)}</strong>${meta ? `<span class="row-meta${metaClass(meta)}">${safe(meta)}</span>` : ''}</a>`;
+function hrefFor(route, subject = active?.subject.id ?? defaultSubject) {
+  return route === 'home' ? '#home' : '#' + subject + '/' + route;
+}
+
+function scopeLinks(container) {
+  for (const link of container.querySelectorAll('a[href^="#"]')) {
+    const id = link.getAttribute('href').slice(1);
+    if (id && id !== 'main' && !contexts.has(id.split('/')[0])) link.href = hrefFor(id);
+  }
+}
+
+function row(entry, meta = '', subject = active.subject.id) {
+  const title = subject === active.subject.id ? numberedTopicTitle(entry.id, entry.title) : topicLabel(entry.title);
+  return `<a class="row" href="${hrefFor(entry.id, subject)}"><strong>${safe(title)}</strong>${meta ? `<span class="row-meta${metaClass(meta)}">${safe(meta)}</span>` : ''}</a>`;
 }
 
 function button(href, label, variant = '') {
   return `<a class="button ${variant}" href="#${href}">${safe(label)}</a>`;
 }
 
+function questionBadges(item) {
+  const topic = byId.get(item.conceptId ?? item.topic);
+  return `<div class="question-tags"><span>自编题</span>${item.id?.startsWith('LA-') ? `<span>${safe(item.id)}</span>` : ''}
+    ${item.difficulty ? `<span>${safe(item.difficulty)}</span>` : ''}
+    ${topic ? `<a href="#${topic.id}">${safe(topicLabel(topic.title))}</a>` : ''}</div>`;
+}
+
 function heading(title, description = '', back = '') {
   return `<header class="page-head">${back}<h1>${safe(title)}</h1>${description ? `<p>${safe(description)}</p>` : ''}</header>`;
 }
 
-function groupCards() {
-  return `<div class="grid">${groups.map((group, index) => `<a class="card" href="#${group.id}"><span class="chapter-num">[第 ${index + 1} 章]</span><h3>${group.title}</h3><p>${group.summary}</p></a>`).join('')}</div>`;
-}
-
 function home() {
-  const visited = state.recent.filter(id => byId.has(id)).slice(0, 3).map(id => byId.get(id));
-  const starter = ['continuity', 'derivative-definition', 'common-maclaurin'].map(id => byId.get(id)).filter(Boolean);
-  const finishedExamples = examples.filter(entry => state.done.includes(entry.id)).length;
-  return `<section class="hero"><div class="hero-copy"><div class="overline">数学分析 / 高等数学</div><h1>数分复习簿</h1><p>查考点，顺着例题推一遍，再做几道自测。</p><div class="actions">${button(visited[0]?.id ?? 'topics', visited.length ? '继续上次复习' : '开始复习', 'primary')}${button('quiz-small', '做一组小测', 'quiet')}${button('papers', '刷历年真题', 'quiet')}</div></div><figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 及其在 (1,1) 处的切线"></canvas><figcaption>y = x² <span>在 (1, 1) 处的切线</span></figcaption></figure></section>
-    <section class="section flow-entry"><div><h2>按题型复习</h2><p>看原题、练第一步，再对照解法和公式。</p></div>${button('study-review', '打开题型复习', 'primary')}</section>
-    <section class="section"><div class="section-heading"><h2>按章节复习</h2><a href="#topics">查看全部考点</a></div>${groupCards()}</section>
-    <section class="section"><div class="section-heading"><h2>${visited.length ? '最近复习' : '先从这几个考点开始'}</h2></div><div class="row-list">${(visited.length ? visited : starter).map(entry => row(entry)).join('')}</div></section>
-    <section class="section card progress-card"><h2>代表例题进度</h2><span class="row-meta is-done">已完成 ${finishedExamples} / ${examples.length}</span><progress value="${finishedExamples}" max="${examples.length}" aria-label="代表例题完成进度"></progress><p>可在例题里标记完成或加入待复习。</p><a href="#examples">打开例题库</a></section>`;
+  const steps = [['topics','考点笔记'],['examples','例题库'],['quiz','随堂测验'],['quiz-exam','整卷自测']];
+  const cards = [...contexts.values()].map(context => {
+    const {subject, examples, state, byId} = context;
+    const completed = examples.filter(item => state.done.includes(item.id)).length;
+    const recent = state.recent.map(id => byId.get(id)).find(Boolean);
+    return `<article class="card subject-card"><h2>${safe(subject.name)}</h2><p>${safe(subject.summary)}</p>
+      <p>例题进度 ${completed} / ${examples.length}</p><progress aria-label="${safe(subject.name)}例题完成进度" value="${completed}" max="${Math.max(examples.length, 1)}"></progress>
+      <p class="muted">${recent ? '最近学习 · ' + safe(topicLabel(recent.title)) : '还没有学习记录'}</p>
+      <a class="button primary" href="${hrefFor(recent?.id ?? 'topics', subject.id)}">${recent ? '继续上次复习' : '进入考点笔记'}</a>
+      <ol class="learning-path" aria-label="${safe(subject.name)}学习路径">${steps.map(([id,label]) =>
+        `<li><a href="${hrefFor(id, subject.id)}">${label}</a></li>`).join('')}</ol>
+    </article>`;
+  }).join('');
+  return `<section class="hero"><div class="hero-copy"><h1>MinnerLee的数学复习簿</h1><p>选一门课，从考点、例题和自测开始复习。</p></div>
+    <figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 和它的一条切线"></canvas></figure></section>
+    <section class="section"><h2>选择科目</h2><div class="example-sources">${cards}</div></section>`;
 }
 
 function drawHero() {
@@ -189,21 +238,28 @@ function pointLinks(points, active = '') {
 
 function sectionLink(section) {
   const title = topicLabel(section.title);
-  const [, number, label] = title.match(/^(\d+\.\d+)\s+(.+)$/) ?? ['', '', title];
-  return `<a class="directory-section-link" href="#${section.id}">${number ? '<span class="directory-number">' + number + '</span>' : ''}<span>${safe(label)}</span></a>`;
+  const [, number, label] = title.match(/^(\d+[.-]\d+)\s+(.+)$/) ?? ['', '', title];
+  return `<a class="directory-section-link${number ? '' : ' is-unnumbered'}" href="#${section.id}">${number ? '<span class="directory-number">' + number + '</span>' : ''}<span class="directory-label">${safe(label)}</span></a>`;
 }
 
 function directoryChapter(chapter, isOverview) {
+  const extras = chapter.extras.length ? `<footer class="directory-extras"><span>练习与速查</span><ul>${
+    chapter.extras.map(entry => `<li><a href="#${entry.id}">${safe(topicLabel(entry.title))}</a></li>`).join('')
+  }</ul></footer>` : '';
   return `<section class="directory-chapter">
-    ${isOverview ? `<header><h2><a href="#${chapter.id}">${safe(chapter.title)}</a></h2><p>${safe(chapter.summary)}</p></header>` : ''}
-    <ul class="directory-sections">${chapter.sections.map(section => `<li>${sectionLink(section)}
+    ${isOverview ? `<header><h2><a href="#${chapter.id}">${safe(chapter.title)}</a></h2>${chapter.summary ? `<p>${safe(chapter.summary)}</p>` : ''}</header>` : ''}
+    <ul class="directory-sections">${chapter.sections.length ? '' : `<li>${row(chapter, '阅读专题')}</li>`}${chapter.sections.map(section => `<li>${sectionLink(section)}
       ${section.points.length ? `<details class="directory-details"><summary aria-label="${safe(topicLabel(section.title))}的小考点">${section.points.length} 个考点</summary>
-        ${pointLinks(section.points)}</details>` : ''}</li>`).join('')}</ul></section>`;
+        ${pointLinks(section.points)}</details>` : ''}</li>`).join('')}</ul>${extras}</section>`;
 }
 
 function topicList(group) {
   if (group) return heading(group.title, group.summary, '<p class="breadcrumb"><a href="#topics">复习目录</a></p>') + directoryChapter(group, false);
-  return heading('复习目录') + `<div class="directory-overview">${groups.map(chapter => directoryChapter(chapter, true)).join('')}${otherTopicPanel(true)}</div>`;
+  const intro = active.subject.textbookOrder ? '《线性代数与几何（第 2 版）》教材顺序' : '';
+  const references = active.subject.textbookOrder ? `<nav class="actions textbook-reference-links" aria-label="复习资料">
+    <a href="#overview">序篇</a><a href="#course-quick-reference">全课速查</a><a href="#video-index">视频课程对照</a>
+  </nav>` : '';
+  return heading('复习目录', intro) + `${references}<div class="directory-overview">${groups.map(chapter => directoryChapter(chapter, true)).join('')}${otherTopicPanel(true)}</div>`;
 }
 
 function otherTopicPanel(isOverview) {
@@ -226,12 +282,17 @@ function readingDirectory(id) {
 }
 
 function exampleList() {
+  const archive = active.subject.textbookOrder && examPapers.count;
+  const variants = examples.filter(entry => entry.practiceExample).length;
+  const sourceLabels = archive ? { all: '全部', archive: '历年真题', worked: '笔记例题', custom: '自编练习', saved: '待复习', done: '已完成' } :
+    { all: '全部例题', custom: '自编题', saved: '待复习', done: '已完成' };
   return heading('例题库') + `<section class="example-sources">
-    <a class="card" href="#papers"><h2>历年真题</h2><p>${examPapers.count} 套试卷 · ${examPapers.questionCount} 个题号可查</p></a>
-    <a class="card" href="#example-topics"><h2>代表例题</h2><p>${examples.length - customExamples.length} 道带解析例题 · 按题型复习</p></a>
-    <a class="card" href="#study-review"><h2>题型复习</h2><p>原题截图、分步讲解和公式速查。</p></a>
-    <a class="card" href="#custom-examples"><h2>自编题</h2><p>${customExamples.length} 道题 · 含填空、选择、计算和证明</p></a>
-  </section><div class="field section"><input id="example-query" type="search" aria-label="筛选例题" placeholder="搜索例题，例如「二阶导数」「2.2.91」"></div><div class="filters" aria-label="例题状态">${Object.entries({ all: '全部例题', custom: '自编题', saved: '待复习', done: '已完成' }).map(([id, label]) => `<button type="button" class="button" data-filter="${id}" aria-pressed="${exampleFilter === id}">${label}</button>`).join('')}</div><div id="example-results" class="section row-list"></div>`;
+    ${examPapers.count ? `<a class="card" href="#papers"><h2>历年真题</h2><p>${examPapers.count} 套试卷 · ${examPapers.questionCount} 个题号可查</p></a>` : ''}
+    <a class="card" href="#study-review"><h2>考点题型复习</h2><p>${studyReview.count} 道例题 · 讲解、只做题与公式速查</p></a>
+    <a class="card" href="#custom-examples"><h2>自编题</h2><p>${customExamples.length} 道题${variants ? ' · ' + variants + ' 道真题变式' : ' · 按题型和难度筛选'}</p></a>
+  </section><div class="field section example-search"><input id="example-query" type="search" aria-label="搜索例题" placeholder="${archive ? '搜考点、学年或卷号，例如「卷 98」' : '搜索例题，例如「二阶导数」「2.2.91」'}">
+  ${archive ? `<label>教材章节 <select id="example-chapter"><option value="">全部章节</option>${groups.map(group => `<option value="${group.id}"${active.exampleChapter === group.id ? ' selected' : ''}>${safe(group.title)}</option>`).join('')}</select></label>` : ''}</div>
+  <div class="filters" aria-label="例题题源或状态">${Object.entries(sourceLabels).map(([id, label]) => `<button type="button" class="button" data-filter="${id}" aria-pressed="${active.exampleFilter === id}">${label}</button>`).join('')}</div><div id="example-results" class="section row-list"></div>`;
 }
 
 function normalize(value) {
@@ -244,24 +305,46 @@ function matches(entry, query) {
 
 function renderExampleResults() {
   const query = document.querySelector('#example-query').value;
-  const result = examples.filter(entry => (exampleFilter === 'all' ||
-    (exampleFilter === 'custom' ? entry.difficulty : state[exampleFilter].includes(entry.id))) && matches(entry, query));
-  const papers = exampleFilter === 'saved' || exampleFilter === 'done' ? examPapers.marked(state[exampleFilter], query) : [];
-  document.querySelector('#example-results').innerHTML = [...result, ...papers].map(entry => row(entry, state.done.includes(entry.id) ? '已完成' : state.saved.includes(entry.id) ? '待复习' : entry.difficulty ?? '')).join('') || '<p class="muted">这里暂时没有符合条件的例题。</p>';
-  for (const filter of main.querySelectorAll('[data-filter]')) filter.setAttribute('aria-pressed', filter.dataset.filter === exampleFilter);
+  const group = groups.find(chapter => chapter.id === active.exampleChapter);
+  const topics = group ? new Set([group.id, ...group.sections.map(section => section.id), ...group.extras.map(section => section.id)]) : null;
+  const filter = active.exampleFilter;
+  const result = examples.filter(entry => (!topics || topics.has(entry.topic)) && (
+    filter === 'all' || filter === 'custom' && (entry.difficulty || entry.practiceExample) ||
+    filter === 'worked' && !entry.difficulty && !entry.practiceExample ||
+    state[filter]?.includes(entry.id)) && matches(entry, query));
+  const papers = filter === 'saved' || filter === 'done' ? examPapers.marked(state[filter], query) :
+    filter === 'all' || filter === 'archive' ? examPapers.findQuestions(query, topics) : [];
+  const items = [...result, ...papers.filter(entry => !topics || topics.has(entry.topic))];
+  const pageSize = active.subject.textbookOrder ? 30 : Math.max(items.length, 1);
+  const pages = Math.ceil(items.length / pageSize);
+  const page = Math.max(0, Math.min(active.examplePage, pages - 1));
+  document.querySelector('#example-results').innerHTML = items.length ?
+    (active.subject.textbookOrder ? `<p class="muted" role="status">共 ${items.length} 道${pages > 1 ? ' · 第 ' + (page + 1) + ' / ' + pages + ' 页' : ''}</p>` : '') +
+    items.slice(page * pageSize, (page + 1) * pageSize).map(entry => row(entry, state.done.includes(entry.id) ? '已完成' : state.saved.includes(entry.id) ? '待复习' :
+      entry.id.startsWith('paper/') ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ?? '')).join('') :
+    '<p class="muted">这里暂时没有符合条件的例题。</p>';
+  if (pages > 1) {
+    const controls = (label, offset, disabled) => `<button class="button" type="button" data-example-page="${offset}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+    document.querySelector('#example-results').insertAdjacentHTML('beforeend', `<nav class="actions" aria-label="例题分页">
+      ${controls('上一页', -1, page === 0)}${controls('下一页', 1, page + 1 === pages)}</nav>`);
+  }
+  for (const filter of main.querySelectorAll('[data-filter]')) filter.setAttribute('aria-pressed', filter.dataset.filter === active.exampleFilter);
 }
 
 function article(entry, id) {
-  const isExample = examples.includes(entry);
+  const isExample = examples.includes(entry) || entry.legacy;
   const section = sectionByRoute.get(id);
   const chapter = section === otherTopics ? otherTopics : groups.find(group => group.id === section?.chapterId);
   const back = isExample ? '<p class="breadcrumb"><a href="#examples">例题库</a>' + (entry.difficulty ? ' / <a href="#custom-examples">自编题</a>' : '') + '</p>' :
     `<p class="breadcrumb"><a href="#topics">复习目录</a>${chapter ? `<span aria-hidden="true"> / </span><a href="#${chapter.id}">${safe(chapter.title)}</a>` : ''}</p>`;
   const related = [];
   if (!isExample) {
-    for (const candidate of examples) if (candidate.text.includes(`](#${entry.id})`)) related.push(candidate);
+    for (const candidate of examples) if (candidate.topic === entry.id || candidate.text.includes(`](#${entry.id})`)) related.push(candidate);
   }
-  const relatedHtml = related.length ? `<section class="section"><div class="section-heading"><h2>配套例题</h2></div><div class="row-list">${related.map(candidate => row(candidate, '例题')).join('')}</div></section>` : '';
+  const paperExamples = isExample ? [] : examPapers.findQuestions('', new Set([entry.id]));
+  if (paperExamples.length) related.push(...paperExamples);
+  const relatedHtml = related.length ? `<section class="section"><div class="section-heading"><h2>配套例题</h2></div><div class="row-list">${related.map(candidate =>
+    row(candidate, candidate.id.startsWith('paper/') ? '历年真题' : candidate.practiceExample ? '原创变式' : '例题')).join('')}</div></section>` : '';
   const previous = examples[examples.indexOf(entry) - 1];
   const next = examples[examples.indexOf(entry) + 1];
   const sectionNotes = section?.id === id ? section.points.map(point => {
@@ -270,7 +353,7 @@ function article(entry, id) {
   }).join('') : '';
   const content = entry.html + sectionNotes + (entry.solution ? `<details><summary>${safe(entry.solutionLabel ?? '展开思路与解析')}</summary>${entry.solution}</details>` : '');
   const topicLink = entry.topic ? `<p>${button(entry.topic, '回看考点笔记')}</p>` : '';
-  return heading(numberedTopicTitle(entry.id, entry.title), entry.difficulty ?? '', back) + readingDirectory(id) + (content.trim() ? `<article class="article">${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id, '上一题') : ''}${next ? button(next.id, '下一题') : ''}</div></div>` : relatedHtml);
+  return heading(numberedTopicTitle(entry.id, entry.title), entry.difficulty ?? '', back) + readingDirectory(id) + (content.trim() ? `<article class="article">${entry.conceptId ? questionBadges(entry) : ''}${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id, '上一题') : ''}${next ? button(next.id, '下一题') : ''}</div></div>` : relatedHtml);
 }
 
 function quizView(id) {
@@ -280,15 +363,24 @@ function quizView(id) {
   const date = value => new Date(value).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
   const score = record => Math.round(record.correct / record.total * 100);
   const start = label => `<button type="button" class="button primary" data-quiz="start">${label}</button>`;
+  const sources = [];
+  if (reviewQuiz.hasArchive && (reviewQuiz.hasCustom || reviewQuiz.hasPractice)) sources.push(['mixed', '混合练习']);
+  if (reviewQuiz.hasArchive) sources.push(['archive', '仅历年真题']);
+  if (reviewQuiz.hasCustom) sources.push(['custom', '仅自编题']);
+  if (!sources.length) sources.push(['mixed', '考点练习']);
   const settings = `<div class="actions quiz-settings">
-    <label>题源 <select id="small-source"><option value="mixed">混合练习</option><option value="archive"${round?.source === 'archive' ? ' selected' : ''}>仅历年真题</option><option value="custom"${round?.source === 'custom' ? ' selected' : ''}>仅自编题</option></select></label>
+    <label>题源 <select id="small-source">${sources.map(([value,label]) => `<option value="${value}"${round?.source === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
     <label>自编题难度 <select id="small-level"${round?.source === 'archive' ? ' disabled' : ''}><option value="0">全部难度</option>${[1, 2, 3].map(level => '<option value="' + level + '"' + (round?.level === level ? ' selected' : '') + '>L' + level + '（' + reviewQuiz.customCount(level) + ' 道单选）</option>').join('')}</select></label>
-    <label>考点 <select id="small-topic"><option value="">全部考点</option>${reviewQuiz.topics.map(id =>
+    ${active.subject.textbookOrder ? `<label>教材章节<select id="small-chapter"><option value="">全部章节</option>${groups.map(chapter =>
+      `<option value="${safe(chapter.id)}"${round?.chapter === chapter.id ? ' selected' : ''}>${safe(chapter.title)}</option>`).join('')}</select></label>` : ''}
+    <label>考点 <select id="small-topic"><option value="">全部考点</option>${(active.subject.textbookOrder ? [...reviewQuiz.topics].sort(compareTopicOrder) : reviewQuiz.topics).map(id =>
       `<option value="${safe(id)}"${round?.topic === id ? ' selected' : ''}>${safe(byId.has(id) ? topicLabel(byId.get(id).title) : ({
         other: '其他考点', multivariable: '多元微分', 'one-integral': '一元积分',
         'multiple-integrals': '重积分', 'vector-integrals': '曲线与曲面积分', series: '级数',
       }[id] ?? id))}</option>`).join('')}</select></label>
-    <label>优先抽取 <select id="small-priority"><option value="fresh">未做和近期未抽到的题</option><option value="missed"${round?.priority === 'missed' ? ' selected' : ''}>历史错题</option></select></label>
+    <label>抽题偏好 <select id="small-priority"><option value="fresh">优先抽近期未做的题</option>
+    <option value="unseen"${round?.priority === 'unseen' ? ' selected' : ''}>仅抽未做题</option>
+    <option value="missed"${round?.priority === 'missed' ? ' selected' : ''}>历史错题优先</option></select></label>
   </div><p id="quiz-selection-message" role="status"></p>`;
   const reviewLink = item => item.examLink ? button(item.examLink, '打开整套原卷') :
     item.reviewRoute ? button(item.reviewRoute, '查看自编题解析') : button(item.topic, '回看考点笔记');
@@ -340,9 +432,10 @@ function quizView(id) {
       </section>`;
   }
 
+  if (!reviewQuiz.count) return heading('随堂小测') + '<p>本科目暂未收录小测题。</p>' + button('topics', '查看考点笔记');
   if (!round) {
     return heading('随堂小测', `题库有 ${reviewQuiz.count} 道单选题，每轮最多抽 ${reviewQuiz.size} 道。成绩按正确率换算为百分制。`) +
-      `<section class="article">${onlineNote}<p>混合练习会抽取真题、自编题和原有考点练习。分数与错题保存在当前浏览器。</p>${settings}<div class="actions">${start('开始抽题')}${historyLink}</div></section>`;
+      `<section class="article">${onlineNote}<p>${reviewQuiz.hasArchive ? '混合练习会抽取真题、自编题和原有考点练习。' : '可按难度和考点抽取单选题。'}分数与错题按科目保存。</p>${settings}<div class="actions">${start('开始抽题')}${historyLink}</div></section>`;
   }
 
   const entry = round.items[round.index];
@@ -355,7 +448,7 @@ function quizView(id) {
   return heading('随堂小测', `第 ${round.index + 1} / ${round.items.length} 题 · ${item.title}`) +
     `<article class="article">${onlineNote}<p class="muted">已答 ${answeredCount} / ${round.items.length}${item.promptImage ? ' · 历年真题' : ''}</p>
     ${item.promptImage ? `<p>${safe(item.prompt)}</p>${paperImage(item.promptImage, item.title + '原题')}` :
-      item.custom ? `<p class="muted">自编题 · ${safe(item.difficulty)}</p>${item.prompt}` : `<h2>${safe(item.prompt)}</h2>`}
+      item.custom ? questionBadges(item) + item.prompt : `<h2>${safe(item.prompt)}</h2>`}
     <div class="quiz-options">${entry.order.map((index, position) => {
       const style = answered && index === item.answer ? 'correct' : answered && position === entry.choice ? 'wrong' : '';
       const label = item.custom ? item.options[index].html.replace(/^<p>|<\/p>\s*$/g, '') : safe(item.options[index]);
@@ -369,76 +462,101 @@ function customExampleList() {
   const types = { choice: '单选题', fill: '填空题', written: '综合计算', proof: '证明题' };
   const choices = (id, label, options) => `<label>${label} <select id="${id}"><option value="">全部</option>${
     options.map(([value, title]) => `<option value="${safe(value)}">${safe(title)}</option>`).join('')}</select></label>`;
-  const topics = [...new Set(customExamples.map(item => item.topic))]
+  const variants = examples.filter(entry => entry.practiceExample);
+  const topics = [...new Set([...customExamples, ...variants].map(item => item.topic))]
     .map(id => [id, topicLabel(byId.get(id).title)]);
   return heading('自编题', '按难度、考点或题型练习', '<p class="breadcrumb"><a href="#examples">例题库</a></p>') +
     '<div class="actions quiz-settings">' +
+    (active.subject.textbookOrder ? choices('custom-chapter', '教材章节', groups.map(chapter => [chapter.id, chapter.title])) : '') +
     choices('custom-level', '难度', [[1, 'L1 真题基准'], [2, 'L2 真题进阶'], [3, 'L3 拔高冲刺']]) +
     choices('custom-topic', '考点', topics) +
-    choices('custom-type', '题型', Object.entries(types)) + '</div>' +
+    choices('custom-type', '题型', [...Object.entries(types), ...(variants.length ? [['variant','原创变式']] : [])]) + '</div>' +
     '<p id="custom-count" class="muted" role="status"></p><div class="row-list">' +
-    customExamples.map(item => `<div data-custom-kind="${item.kind}" data-custom-topic="${item.topic}" data-custom-level="${item.difficulty[1]}">${row(item, item.difficulty + ' · ' + types[item.kind])}</div>`).join('') + '</div>';
+    variants.map(item => `<div data-custom-kind="variant" data-custom-topic="${item.topic}" data-custom-level="">${row(item, '原创变式')}</div>`).join('') +
+    customExamples.map(item => `<div data-custom-kind="${item.kind}" data-custom-topic="${item.topic}" data-custom-level="${item.difficulty[1]}">${row(item.conceptId ? {...item,title:item.id+' · '+item.title} : item, item.difficulty + ' · ' + types[item.kind])}</div>`).join('') + '</div>';
 }
 
 function filterCustomExamples() {
   const filters = ['level', 'topic', 'type'].map(id => main.querySelector('#custom-' + id).value);
+  const chapter = main.querySelector('#custom-chapter')?.value;
   let count = 0;
   for (const row of main.querySelectorAll('[data-custom-kind]')) {
     const { customLevel, customTopic, customKind } = row.dataset;
-    row.hidden = ![customLevel, customTopic, customKind].every((value, index) => !filters[index] || filters[index] === value);
+    row.hidden = Boolean(chapter && active.chapterByTopic.get(customTopic)?.id !== chapter) ||
+      (customKind === 'variant' && filters[2] !== 'variant') ||
+      ![customLevel, customTopic, customKind].every((value, index) => !filters[index] || filters[index] === value);
     if (!row.hidden) count++;
   }
   main.querySelector('#custom-count').textContent = '共 ' + count + ' 道题';
 }
 
-function currentRoute() {
-  const hash = location.hash.slice(1);
-  try { return decodeURIComponent(hash); } catch { return hash; }
+function readRoute() {
+  let hash = location.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch {}
+  const [first, ...rest] = hash.split('/');
+  if (contexts.has(first)) return { subject: first, route: rest.join('/') || 'topics' };
+  return { subject: defaultSubject, route: hash || 'home' };
+}
+
+function emptyPaperPage(title) {
+  return heading(title, active.subject.name) + '<section class="article"><p>本科目暂未收录历年真题 PDF 或整套试卷。</p>' +
+    '<div class="actions">' + button('quiz-small', '做随堂小测', 'primary') + button('examples', '打开例题库') + '</div></section>';
 }
 
 function route(resetScroll = true) {
-  const hash = currentRoute();
+  const { subject, route: hash } = readRoute();
+  activate(subject);
+  subjectSelect.value = subject;
   const id = hash === 'worked-examples' ? 'examples' : hash === 'quiz-major' ? 'quiz-small' : hash || 'home';
   const topicRoute = id.match(/^([\w-]+)\/(point-\d+)$/);
-  const reviewRoute = id.match(/^study-review(?:\/([\w-]+))?$/);
+  const reviewRoute = (['example-topics', 'worked-library'].includes(id) ? 'study-review' : id)
+    .match(/^study-review(?:\/([\w-]+))?$/);
   const entry = byId.get(topicRoute?.[1] ?? id);
   const group = groups.find(item => item.id === id);
   const isQuiz = id === 'quiz' || id === 'quiz-small' || id === 'quiz-history' || id.startsWith('quiz-result/');
   const examRoute = id.match(/^quiz-exam(?:\/([\w-]+))?$/);
   const isPaper = id === 'papers' || id.startsWith('paper/');
-  const tab = isQuiz || examRoute ? 'quiz' : isPaper || reviewRoute || id === 'examples' || id === 'custom-examples' ||
-    examples.includes(entry) || indexes.includes(id) ? 'examples' :
+  const tab = isQuiz || examRoute ? 'quiz' : isPaper || reviewRoute || id === 'examples' || id === 'custom-examples' || id === 'worked-library' ||
+    examples.includes(entry) || entry?.legacy || indexes.includes(id) ? 'examples' :
     id === 'topics' || id === otherTopics.id || entry ? 'topics' : 'home';
   topicSidebar.hidden = tab !== 'topics';
   exampleSidebar.hidden = tab !== 'examples';
   sidebar.hidden = topicSidebar.hidden && exampleSidebar.hidden;
   layout.classList.toggle('layout-wide', sidebar.hidden);
+  layout.classList.toggle('layout-study', Boolean(reviewRoute));
   for (const link of document.querySelectorAll('[data-tab]')) {
+    link.href = hrefFor(link.dataset.tab);
     if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  const sectionId = sectionByRoute.get(id)?.id;
+  const currentSection = sectionByRoute.get(id);
+  const sectionId = currentSection?.id;
   for (const link of document.querySelectorAll('.sidebar a')) {
-    if (link.hash === `#${id}` || (sectionId && link.hash === `#${sectionId}`)) {
-      link.setAttribute('aria-current', link.hash === `#${id}` ? 'page' : 'location');
+    if (link.hash === hrefFor(id) || (sectionId && link.hash === hrefFor(sectionId)) ||
+        (reviewRoute && link.hash === hrefFor('study-review'))) {
+      link.setAttribute('aria-current', link.hash === hrefFor(id) ? 'page' : 'location');
       const section = link.closest('details');
       if (section) section.open = true;
     } else link.removeAttribute('aria-current');
   }
-  for (const chapter of document.querySelectorAll('#chapter-nav details')) {
-    if (chapter.dataset.chapter === id || chapter.dataset.chapter === sectionByRoute.get(id)?.chapterId || (id === 'topics' && !document.querySelector('#chapter-nav details[open]'))) chapter.open = true;
+  for (const chapter of document.querySelectorAll('#chapter-nav > details')) {
+    if (chapter.dataset.chapter === id || chapter.dataset.chapter === currentSection?.chapterId || (id === 'topics' && !document.querySelector('#chapter-nav > details[open]'))) chapter.open = true;
   }
   if (id === 'quiz') main.innerHTML = heading('随堂测验') + `<div class="example-sources">
-    <a class="card" href="#quiz-small"><h2>随堂小测</h2><p>每轮最多 10 题，可选真题、自编题或混合练习。</p></a>
-    <a class="card" href="#quiz-exam"><h2>考试自测</h2><p>按原卷作答，交卷后核对填空、计算与证明。</p></a>
+    <a class="card" href="#quiz-small"><h2>随堂小测</h2><p>${reviewQuiz.hasArchive ? '每轮最多 10 题，可选真题、自编题或混合练习。' : '按考点和难度抽题，交卷后复盘。'}</p></a>
+    <a class="card" href="#quiz-exam"><h2>考试自测</h2><p>${examPractice.available ? '按套卷作答，交卷后核对填空、计算与证明。' : '查看本科目的整卷收录情况。'}</p></a>
+    ${active.subject.textbookOrder ? '<a class="card" href="#quiz-exam/compose-custom"><h2>自编题随机练</h2><p>选择、填空、计算与证明均可按范围抽取。</p></a>' : ''}
   </div>`;
-  else if (examRoute) main.innerHTML = examPractice.view(examRoute[1]);
+  else if (examRoute) main.innerHTML = examPractice.available ? examPractice.view(examRoute[1]) : emptyPaperPage('考试自测');
   else if (isQuiz) main.innerHTML = quizView(id);
-  else if (isPaper) { main.innerHTML = examPapers.view(id); examPapers.renderList(); }
+  else if (isPaper) {
+    main.innerHTML = examPapers.count ? examPapers.view(id) : emptyPaperPage('历年真题');
+    if (examPapers.count) examPapers.renderList();
+  }
   else if (reviewRoute) main.innerHTML = studyReview.view(reviewRoute[1]);
   else if (id === 'custom-examples') { main.innerHTML = customExampleList(); filterCustomExamples(); }
   else if (id === 'examples') { main.innerHTML = exampleList(); renderExampleResults(); }
-  else if (id === 'topics' || group) main.innerHTML = topicList(group);
+  else if (id === 'topics' || group?.sections.length) main.innerHTML = topicList(group);
   else if (id === otherTopics.id) main.innerHTML = heading(otherTopics.title, '', '<p class="breadcrumb"><a href="#topics">复习目录</a></p>') + otherTopicPanel(false);
   else if (entry) {
     state.recent = [entry.id, ...state.recent.filter(key => key !== entry.id)].slice(0, 6);
@@ -446,29 +564,53 @@ function route(resetScroll = true) {
     main.innerHTML = article(entry, id);
   }
   else { main.innerHTML = home(); drawHero(); }
+  const composer = main.querySelector('#exam-compose');
+  if (composer) examPractice.refreshComposer(composer);
+  scopeLinks(main);
+  for (const formula of main.querySelectorAll('.katex-display')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'math-scroll';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('aria-label', '横向滚动查看公式');
+    formula.before(wrap); wrap.append(formula);
+  }
   for (const table of main.querySelectorAll('table')) {
     const wrap = document.createElement('div');
     wrap.className = 'table-wrap';
     table.before(wrap); wrap.append(table);
   }
-  document.title = entry ? `${numberedTopicTitle(entry.id, entry.title)} · 数分复习簿` : reviewRoute ? '题型复习 · 数分复习簿' : id === otherTopics.id ? '其它考点 · 数分复习簿' : '数分复习簿';
+  document.title = id === 'home' ? 'MinnerLee的数学复习簿' : (main.querySelector('h1')?.textContent ?? active.subject.name) + ' · MinnerLee的数学复习簿';
   if (resetScroll) {
     window.scrollTo(0, 0);
     if (topicRoute && sectionByRoute.has(id)) document.getElementById(topicRoute[2])?.scrollIntoView();
-    if (reviewRoute?.[1]) document.getElementById('flow-' + reviewRoute[1])?.scrollIntoView();
+    if (reviewRoute) studyReview.position(reviewRoute[1]);
     if (isPaper) document.getElementById('suite-question-' + id.split('/')[2])?.scrollIntoView();
   }
 }
 
 function updateSearch() {
   const query = search.value.trim();
-  const entries = query ? notes.filter(entry => entry.id !== 'study-navigation' && matches(entry, query)) : ['continuity', 'common-maclaurin', 'example-08'].map(id => byId.get(id)).filter(Boolean);
-  entries.unshift(...studyReview.search(query));
-  if (query && otherTopics.points.length && normalize(otherTopics.title).includes(normalize(query.replace('其他', '其它')))) {
-    entries.unshift({ ...otherTopics, text: '' });
+  const keyword = normalize(query);
+  const scope = searchScope.value === 'all' ? [...contexts.values()] : [active];
+  const bySubject = scope.map(context => {
+    const entries = query ? context.notes.filter(item => !item.legacy && item.id !== 'study-navigation' &&
+      normalize(item.title + ' ' + item.text).includes(keyword)) : context.groups.slice(0, 3);
+    entries.unshift(...context.flow.search(query));
+    if (query) entries.push(...context.papers.findQuestions(query));
+    if (query && context.otherTopics.points.length && normalize(context.otherTopics.title).includes(normalize(query.replace('其他','其它')))) {
+      entries.unshift(context.otherTopics);
+    }
+    return entries.map(entry => ({entry, context,
+      titleMatch: query && normalize(entry.title).includes(keyword) ? 1 : 0})).sort((a,b) => b.titleMatch - a.titleMatch);
+  });
+  const results = [];
+  for (let i = 0; results.length < 16 && bySubject.some(items => items.length > i); i++) {
+    for (const items of bySubject) if (items[i] && results.length < 16) results.push(items[i]);
   }
-  if (query) entries.sort((a, b) => Number(normalize(numberedTopicTitle(b.id, b.title)).includes(normalize(query))) - Number(normalize(numberedTopicTitle(a.id, a.title)).includes(normalize(query))));
-  searchResults.innerHTML = entries.slice(0, 12).map(entry => row(entry, entry.id.startsWith('study-review/') ? '题型' : entry.id === otherTopics.id ? '目录' : examples.includes(entry) ? '例题' : '笔记')).join('') || '<p class="muted">没有匹配内容。可以换个关键词或输入题号。</p>';
+  searchResults.innerHTML = results.map(({entry,context}) =>
+    row(entry, context.subject.badge + ' · ' + (context.examples.includes(entry) ? '例题' :
+      entry.id.startsWith('study-review/') ? '题型' : entry.id.startsWith('paper/') ? '历年真题' : '笔记'), context.subject.id)
+  ).join('') || '<p class="muted">没有匹配内容。可以换个关键词。</p>';
 }
 
 function openSearch() {
@@ -477,15 +619,29 @@ function openSearch() {
   search.focus();
 }
 
-document.querySelector('#chapter-nav').innerHTML = groups.map(chapter => `<details class="side-chapter" name="review-directory" data-chapter="${chapter.id}">
+function renderSidebars() {
+  document.querySelector('#topic-sidebar .directory-home').href = hrefFor('topics');
+  document.querySelector('#chapter-nav').innerHTML = groups.map(chapter => `<details class="side-chapter" name="review-directory" data-chapter="${chapter.id}">
   <summary>${safe(chapter.title)}</summary>
-  <div class="side-chapter-body">${chapter.sections.map(sectionLink).join('')}</div>
+  <div class="side-chapter-body">${chapter.sections.length ? chapter.sections.map(sectionLink).join('') : `<a href="#${chapter.id}">阅读专题</a>`}
+    ${chapter.extras.length ? `<details class="side-extras"><summary>练习与速查</summary>${chapter.extras.map(sectionLink).join('')}</details>` : ''}
+  </div>
 </details>`).join('') + (otherTopics.points.length ? `<details class="side-chapter" name="review-directory" data-chapter="${otherTopics.id}">
   <summary>其它考点</summary>
   <div class="side-chapter-body"><a href="#${otherTopics.id}">查看全部</a>${pointLinks(otherTopics.points)}</div>
 </details>` : '');
-document.querySelector('#index-nav').innerHTML = '<a href="#papers">历年真题</a><a href="#study-review">题型复习</a><a href="#custom-examples">自编题</a>' +
-  indexes.map(id => byId.get(id)).filter(Boolean).map(entry => `<a href="#${entry.id}">${safe(entry.title)}</a>`).join('');
+  document.querySelector('#index-nav').innerHTML = (examPapers.count ? '<a href="#papers">历年真题</a>' : '') +
+    '<a href="#study-review">考点题型复习</a><a href="#custom-examples">自编题</a>' +
+    indexes.filter(id => id !== 'example-topics').map(id => byId.get(id)).filter(Boolean).map(entry => `<a href="#${entry.id}">${safe(entry.title)}</a>`).join('');
+  scopeLinks(sidebar);
+}
+
+subjectSelect.innerHTML = [...contexts.values()].map(({ subject }) => `<option value="${safe(subject.id)}">${safe(subject.name)}</option>`).join('');
+subjectSelect.addEventListener('change', () => {
+  const tab = document.querySelector('[data-tab][aria-current]')?.dataset.tab;
+  location.hash = hrefFor(!tab || tab === 'home' ? 'topics' : tab, subjectSelect.value);
+});
+searchScope.addEventListener('change', updateSearch);
 document.querySelector('#skip-main').addEventListener('click', event => {
   event.preventDefault(); main.focus();
 });
@@ -505,19 +661,38 @@ document.addEventListener('keydown', event => {
   }
 });
 main.addEventListener('input', event => {
-  if (event.target.id === 'example-query') renderExampleResults();
+  if (event.target.id === 'example-query') { active.examplePage = 0; renderExampleResults(); }
 });
 main.addEventListener('change', event => {
-  if (event.target.matches('#custom-level, #custom-topic, #custom-type')) filterCustomExamples();
+  if (event.target.id === 'example-chapter') {
+    active.exampleChapter = event.target.value;
+    active.examplePage = 0;
+    renderExampleResults();
+  }
+  if (event.target.matches('#custom-level, #custom-topic, #custom-type, #custom-chapter')) filterCustomExamples();
   if (event.target.id === 'small-source') main.querySelector('#small-level').disabled = event.target.value === 'archive';
 });
 main.addEventListener('click', event => {
   const target = event.target.closest('button');
   if (!target) return;
-  const { filter, toggle, option, quiz: action } = target.dataset;
-  if (filter) { exampleFilter = filter; renderExampleResults(); }
+  const { filter, toggle, option, examplePage, quiz: action } = target.dataset;
+  if (target.hasAttribute('data-archive-zoom')) {
+    const dialog = document.querySelector('#archive-image-dialog');
+    const image = target.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    dialog.querySelector('h2').textContent = image.alt;
+    dialog.querySelector('.archive-image-viewport').replaceChildren(image);
+    dialog.showModal();
+  }
+  if (filter) { active.exampleFilter = filter; active.examplePage = 0; renderExampleResults(); }
+  if (examplePage) {
+    active.examplePage += Number(examplePage);
+    renderExampleResults();
+    const first = document.querySelector('#example-results .row');
+    first?.focus();
+  }
   if (toggle) {
-    const id = currentRoute();
+    const id = readRoute().route;
     const present = state[toggle].includes(id);
     state[toggle] = present ? state[toggle].filter(key => key !== id) : [...state[toggle], id];
     target.setAttribute('aria-pressed', String(!present));
@@ -532,7 +707,7 @@ main.addEventListener('click', event => {
   if (action) {
     if (action === "start") {
       const selected = [main.querySelector('#small-source').value, Number(main.querySelector('#small-level').value),
-        main.querySelector('#small-topic').value, main.querySelector('#small-priority').value];
+        main.querySelector('#small-topic').value, main.querySelector('#small-priority').value, main.querySelector('#small-chapter')?.value ?? ''];
       if (!reviewQuiz.start(...selected)) {
         main.querySelector('#quiz-selection-message').textContent = '这个组合暂时没有可抽取的单选题，可以放宽筛选范围。';
         return;
@@ -545,10 +720,17 @@ main.addEventListener('click', event => {
     main.focus();
   }
 });
-window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });
+window.addEventListener('hashchange', () => {
+  if (dialog.open) dialog.close();
+  route();
+  main.focus({ preventScroll: true });
+});
 window.addEventListener('resize', drawHero);
 syncThemeIcon();
-examPapers.bind(main);
-examPractice.bind(main);
-studyReview.bind(main);
+for (const context of contexts.values()) {
+  const isActive = () => active === context;
+  context.flow.bind(main, isActive);
+  context.exams.bind(main, isActive);
+  context.papers.bind(main, isActive);
+}
 route();

@@ -1,18 +1,10 @@
-# 大学考试复习 · University Exam Review
+# MinnerLee的数学复习簿
 
-这是数学分析与高等数学的复习笔记。笔记按做题方法归类，收录 46 道带推导的代表例题。
+数学分析与线性代数的复习网站。按考点读笔记、对照分步例题、做小测，或按原卷顺序自测。切换科目时，各自保留收藏、进度和成绩。
 
-- [在线使用数分复习簿](https://minnerlee.github.io/university-exam-review/)
-- [打开历年真题](https://minnerlee.github.io/university-exam-review/#papers)
-- [下载离线复习网页](https://github.com/MinnerLee/university-exam-review/releases/latest)
-- [打开完整笔记](calculus-exam-review-notes.md)
-- [按学习顺序查目录](calculus-exam-review-notes.md#study-navigation)
-- [按题型选一道例题](calculus-exam-review-notes.md#example-topics)
-
-## 复习范围
-
-1. **极限与连续**：等价无穷小、幂式极限、数列、洛必达法则和间断点。
-2. **导数与微分**：分段点可导性、复合与隐函数、参数曲线、高阶导数和曲率。
-3. **定理与应用**：中值定理、泰勒公式、单调性、极值、凹凸性和渐近线。
-
-复习时可以先看例题的题目和“从哪里下手”，动手算完后再对照推导。
+- [在线复习](https://minnerlee.github.io/university-exam-review/)
+- [下载已发布的离线版](https://github.com/MinnerLee/university-exam-review/releases/latest)
+- [数学分析笔记](notes/calculus-exam-review-notes.md) · [线性代数笔记](notes/linear-algebra-review.md)
+- [线代 100 道自编题配额与样题](docs/linalg/custom-quiz-report.md)
+- [线性代数历年真题](exams/linalg/README.md) · [分步解析](exams/linalg/solutions.md)
+- [构建、目录与新科目接入](web/README.md)

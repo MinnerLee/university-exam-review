@@ -1,0 +1,732 @@
+{
+  "methods": {
+    "basis": {
+      "topic": "part-32",
+      "title": "主元列、秩与极大无关组",
+      "steps": "把向量排成列，按原顺序行消元。用主元列号回到原矩阵取向量，再利用相同的行变换后的列求其余向量的表示系数。",
+      "pitfall": "阶梯形用于定位列号，答案写原向量。"
+    },
+    "uniform": {
+      "topic": "part-12",
+      "title": "等对角与等非对角行列式",
+      "steps": "写成 $(a-b)I+b\\mathbf1\\mathbf1^T$。全 1 方向上的特征值为 $a+(n-1)b$，各分量和为 0 的子空间上为 $a-b$，按重数相乘。",
+      "pitfall": "全过程无须除以 $a-b$。"
+    },
+    "product": {
+      "topic": "part-29",
+      "title": "乘积的秩与零乘积",
+      "steps": "先标矩阵尺寸。用 $r(AB)\\le\\min(r(A),r(B))$。若 $AB=0$，则 $\\operatorname{im}B\\subseteq\\ker A$；乘可逆矩阵保持秩。",
+      "pitfall": "矩阵乘积为零允许两个因子均非零。"
+    },
+    "adjblock": {
+      "topic": "part-26",
+      "title": "分块伴随与分块求逆",
+      "steps": "先按块乘法定位未知块。块对角的伴随矩阵每块都要乘另一块的行列式；上三角块阵求逆，可从对角块逆向右上块回代。",
+      "pitfall": "遇到奇异块时用代数余子式，不能直接套含逆矩阵的公式。"
+    },
+    "exchange": {
+      "topic": "part-34",
+      "title": "线性表示的可替换条件",
+      "steps": "写出表示式，去掉某个向量后便不能表示，说明该向量的系数不为零。移项除以此系数，得到用新向量替换旧向量的表示。",
+      "pitfall": "先写清哪个系数不为零，再除法。"
+    },
+    "kernel": {
+      "topic": "part-44",
+      "title": "齐次方程与基础解系",
+      "steps": "找秩 $r$，自由变量共 $n-r$ 个。令自由变量依次取标准单位坐标，回代得到基础解系；若已给向量，则核对它们在零空间中且独立。",
+      "pitfall": "有非零解不等于已知基础解系的个数。"
+    },
+    "action": {
+      "topic": "part-51",
+      "title": "特征向量的线性组合",
+      "steps": "把 $Ap_i=\\lambda_i p_i$ 逐项代入。要判组合能否成为特征向量，先确认组合非零，再用向量组无关逐项比较系数。",
+      "pitfall": "不同特征空间的向量相加需要重新判断。"
+    },
+    "diagonal": {
+      "topic": "part-53",
+      "title": "相似对角化与重根",
+      "steps": "求 $\\det(\\lambda I-A)$，分别解 $(A-\\lambda I)x=0$。将每列特征向量与对角元配对；求幂时用 $A^k=P\\Lambda^kP^{-1}$。",
+      "pitfall": "重根必须另算几何重数，验算用 $AP=P\\Lambda$。"
+    },
+    "inertia": {
+      "topic": "part-62",
+      "title": "惯性与二次型的秩",
+      "steps": "写出对称矩阵，配方或对角化后数正、负、零平方项。正负个数给惯性，非零个数给秩；参数临界值单独代入。",
+      "pitfall": "惯性相同判合同，正交相似需要全部特征值及重数一致。"
+    },
+    "surface": {
+      "topic": "quadric-classification",
+      "title": "二次曲面的分类与旋转",
+      "steps": "交叉项先正交消去，右端归一后按平方项的正负和缺项分类。旋转曲面把离旋转轴的距离平方换成两项坐标平方和。",
+      "pitfall": "缺项也可能给出两个平面或空集；检查右端的符号。"
+    },
+    "detroot": {
+      "topic": "part-12",
+      "title": "行列式方程与造零",
+      "steps": "保留参数，做倍加消去共项，找出方便展开的行列，最后分解多项式求根。",
+      "pitfall": "不要提前除以可能为零的参数式。"
+    },
+    "mateq": {
+      "topic": "part-28",
+      "title": "矩阵方程的乘法顺序",
+      "steps": "移项后从正确的一侧提取公共因子，证明其可逆，然后从该侧乘逆。两侧都有因子时按原位置逐个消去。",
+      "pitfall": "算完用原式代回；因子不能交换。"
+    },
+    "rankone": {
+      "topic": "part-15",
+      "title": "单位矩阵加秩一矩阵",
+      "steps": "识别 $aI+uv^T$，利用 $(uv^T)^2=(v^Tu)uv^T$。列多线性给出 $\\det(aI+uv^T)=a^{n-1}(a+v^Tu)$。",
+      "pitfall": "外积 $uv^T$ 是矩阵，内积 $v^Tu$ 是标量。"
+    },
+    "normal": {
+      "topic": "systems-common",
+      "title": "法方程与异常参数",
+      "steps": "先用增广秩确定原方程的异常参数，再用该值构造 $A^TA$ 与 $A^Tb$，消元求法方程通解，最后代回。",
+      "pitfall": "齐次的 $A^TAx=0$ 与 $Ax=0$ 同解，非齐次时需分别讨论。"
+    },
+    "projection": {
+      "topic": "space-curves",
+      "title": "空间曲线和立体的投影",
+      "steps": "曲线投影通常联立消去垂直于投影面的坐标。立体投影要比较该方向的上下界，写出存在这一坐标的条件。",
+      "pitfall": "检查根号、符号和参数的可取范围，避免平方引入伪点。"
+    },
+    "rebuild": {
+      "topic": "part-54",
+      "title": "由谱分解反求二次型矩阵",
+      "steps": "按 $A=\\sum_i\\lambda_i q_iq_i^T$ 重建。若一个谱方向不同，用 $A=aI+(b-a)qq^T$；加单位阵后特征值统一加 1。",
+      "pitfall": "必须确认题目给的是正交变换。"
+    },
+    "adjunit": {
+      "topic": "part-24",
+      "title": "伴随矩阵等式与可逆性",
+      "steps": "从 $AA^*=(\\det A)I$ 出发代入题设。若推得 $AA^T=0$，用行向量长度排除非零实矩阵；若推得 $A^2=0$，继续结合伴随矩阵的秩分类。",
+      "pitfall": "仅有 $A^2=0$ 无法推出 $A=0$。"
+    },
+    "inclusion": {
+      "topic": "part-34",
+      "title": "向量组表示及等价性",
+      "steps": "把目标向量写进增广列，用 $r(B)=r(B,A)$ 判 $A$ 各列能否由 $B$ 表示。两组等价时双向核验，或比较拼接秩与两组各自的秩。",
+      "pitfall": "两组相同秩并不足以保证等价。"
+    },
+    "line": {
+      "topic": "geometry-lines",
+      "title": "空间直线的点向式",
+      "steps": "找直线上一点和非零方向。与平面垂直时直接取其法向量；平行于两个相交平面时取法向量叉积；已知交点在另一条直线时先参数化交点。",
+      "pitfall": "方向某个分量为零时用参数式。"
+    },
+    "change": {
+      "topic": "linear-map-matrix",
+      "title": "基、坐标与线性映射",
+      "steps": "将基向量和对应像分别按列排成 $P,Q$，得到 $A=QP^{-1}$。在同一空间换基，由 $[x]_{\\rm old}=P[x]_{\\rm new}$ 得 $[T]_{\\rm new}=P^{-1}AP$。",
+      "pitfall": "标准坐标和新基坐标要标清。"
+    },
+    "kernelcase": {
+      "topic": "part-44",
+      "title": "从已知核向量讨论含参零空间",
+      "steps": "读出矩阵乘积给出的核向量，按参数区分它们是否独立。向量成比例时继续用题给非零行或额外秩信息限制维数。",
+      "pitfall": "两个已知核向量相关，不能直接断言核只有一维。"
+    },
+    "gramspec": {
+      "topic": "part-51",
+      "title": "Gram 矩阵与非零谱",
+      "steps": "用 $A^TA$ 与 $AA^T$ 的非零特征值一致且非负。用低阶矩阵的行列式补齐谱，再给高阶矩阵补零，最后应用题设的平移。",
+      "pitfall": "只有 $\\lambda\\ne0$ 时，$A^TAx=\\lambda x$ 才保证 $Ax$ 非零。"
+    },
+    "sym": {
+      "topic": "part-54",
+      "title": "实对称矩阵正交对角化",
+      "steps": "求谱和各特征空间。重根空间内做施密特，归一后按列排成 $Q$，写出 $Q^TAQ$ 或 $x=Qy$ 下的标准形。",
+      "pitfall": "重根空间内随手取出的基未必正交。"
+    },
+    "detops": {
+      "topic": "part-12",
+      "title": "结构行列式化简",
+      "steps": "先找重复系数、稀疏行列和分块结构，用倍加造零，记录交换和提取的因子，再用三角积或余子式求值。",
+      "pitfall": "三类变换对行列式的影响不同。"
+    },
+    "orthcompare": {
+      "topic": "part-54",
+      "title": "比较两个二次型的正交标准形",
+      "steps": "写出实对称矩阵，先比较迹或行列式；若这些相同，再比较完整的特征值及重数。谱一致即可分别正交对角化到同一个对角阵。",
+      "pitfall": "合同并不保证正交等价。"
+    },
+    "powers": {
+      "topic": "part-22",
+      "title": "矩阵高次幂与降阶",
+      "steps": "查找周期、低阶零幂、秩一关系或消去多项式，把高次幂降为较低次的组合，并对 $k=0,1$ 验算。",
+      "pitfall": "矩阵幂不能逐元素计算。"
+    },
+    "sys": {
+      "topic": "part-42",
+      "title": "非齐次方程组的参数和通解",
+      "steps": "对增广阵作行变换，先追踪使主元为零的参数，检查右端是否造成矛盾。相容时设自由变量，写特解和对应齐次基础解系。",
+      "pitfall": "有解与唯一解是两道条件。"
+    },
+    "adjdet": {
+      "topic": "part-24",
+      "title": "伴随矩阵的行列式与迭代",
+      "steps": "可逆时 $A^*=(\\det A)A^{-1}$。取行列式得 $\\det(A^*)=(\\det A)^{n-1}$；迭代时再应用一次。",
+      "pitfall": "常数提离行列式要取矩阵阶数次幂。"
+    },
+    "rref": {
+      "topic": "part-29",
+      "title": "行最简形与等价标准形",
+      "steps": "从左往右找主元，行倍加消除主元列其他分量。只求等价标准形时，求秩以后按原尺寸写左上角的单位块。",
+      "pitfall": "行最简形用行变换，等价允许行列变换。"
+    },
+    "dependence": {
+      "topic": "part-34",
+      "title": "含参向量相关性",
+      "steps": "已知原向量组无关时，将新向量的系数排成列。求系数矩阵的秩或列依赖关系；方形矩阵可用行列式为零判相关。",
+      "pitfall": "恰好为某秩时还要核对较低阶子式。"
+    },
+    "adjrank": {
+      "topic": "part-24",
+      "title": "伴随矩阵的秩和零空间",
+      "steps": "秩不超过 $n-2$ 时所有 $n-1$ 阶子式为零。秩为 $n-1$ 时至少一个代数余子式不为零，且伴随阵各列落在一维零空间。",
+      "pitfall": "两列不相等不代表两列无关。"
+    },
+    "elementary": {
+      "topic": "part-28",
+      "title": "初等矩阵与左行右列",
+      "steps": "在单位矩阵上做相同操作得到初等矩阵。行写 $B=PA$，列写 $B=AP$；遇到逆矩阵时整个乘积倒序取逆。",
+      "pitfall": "耦合的行、列变换先分别写成等式。"
+    },
+    "orthsign": {
+      "topic": "part-52",
+      "title": "正交矩阵行列式与特征值",
+      "steps": "由 $A^TA=I$ 得 $\\det A=\\pm1$。当 $\\det A=-1$，用 $\\det(I+A)=\\det(A)\\det(I+A^T)$ 推出 $\\det(I+A)=0$。",
+      "pitfall": "实正交阵仍可能有共轭复特征值。"
+    },
+    "spec": {
+      "topic": "part-52",
+      "title": "谱变换、迹和行列式",
+      "steps": "先求或读出 $A$ 的特征值，逐个应用题给的矩阵多项式、逆或伴随关系。迹求和，行列式求积，按重数计。",
+      "pitfall": "不同的输入特征值可能映到同一个输出特征值。"
+    },
+    "polyinv": {
+      "topic": "part-23",
+      "title": "用矩阵多项式凑逆",
+      "steps": "整理成 $(A-cI)Q(A)=dI$，当 $d\\ne0$ 时逆为 $Q(A)/d$。若先用因式约分，先说明被约掉的矩阵可逆。",
+      "pitfall": "常数项乘单位阵；余数为零需另作判断。"
+    },
+    "positive": {
+      "topic": "quadratic-definiteness",
+      "title": "正定判别及保正定",
+      "steps": "实对称矩阵可检查顺序主子式或特征值。证明 $C^TAC$ 正定时，对任意 $x\\ne0$ 用满列秩保证 $Cx\\ne0$。",
+      "pitfall": "主对角元全正或行列式为正均不充分。"
+    },
+    "common": {
+      "topic": "systems-common",
+      "title": "公共解与由通解反推",
+      "steps": "把一套方程的通解代入另一套条件求参数；齐次公共解也可直接叠放系数矩阵。",
+      "pitfall": "非齐次的解本身未必在核中，两解之差才一定在。"
+    },
+    "detlinear": {
+      "topic": "determinant-properties",
+      "title": "行列式的单行或单列线性",
+      "steps": "先处理相同的行列，只保留一个变化的行或列，再按线性拆开含重复列的项。",
+      "pitfall": "一般不满足 $\\det(A+B)=\\det A+\\det B$。"
+    },
+    "cycle": {
+      "topic": "part-34",
+      "title": "循环向量组的相关性",
+      "steps": "把新向量的线性组合设为零，对每个旧向量收集系数。按环依次推出参数关系，最终闭环检查是否有非零解。",
+      "pitfall": "有减号时要重写递推关系。"
+    },
+    "gram": {
+      "topic": "part-29",
+      "title": "Gram 矩阵与满秩分解",
+      "steps": "用 $x^TB^TBx=\\",
+      "pitfall": "Bx\\"
+    },
+    "detcoef": {
+      "topic": "part-14",
+      "title": "行列式多项式取系数",
+      "steps": "筛出目标次数涉及的行列组合，不同项不能占用同一行或列，最后按排列符号求和。",
+      "pitfall": "常数项可直接代零，求高阶导还要乘阶乘。"
+    },
+    "vander": {
+      "topic": "part-12",
+      "title": "范德蒙德行列式",
+      "steps": "整理成按幂次排列的矩阵。记录行列重排的符号，用各底数之差的乘积读取所求因式或全部根。",
+      "pitfall": "底数次序改变时，差因子的方向也改变。"
+    },
+    "rayleigh": {
+      "topic": "quadratic-definiteness",
+      "title": "单位球上的二次型最值",
+      "steps": "正交化后写成 $\\sum_i\\lambda_i y_i^2$，用 $\\sum_i y_i^2=1$ 得最小最大特征值作为上下界。等号取相应的单位特征向量。",
+      "pitfall": "先确认单位长度约束。"
+    },
+    "orth": {
+      "topic": "orthonormal-basis",
+      "title": "施密特与补全正交基",
+      "steps": "逐个减去在已算出方向上的投影；要求正交矩阵时逐列单位化。补全给定方向也可先解内积为零的方程。",
+      "pitfall": "投影分母是该方向的范数平方。"
+    },
+    "recurrence": {
+      "topic": "part-15",
+      "title": "稀疏行列式递推",
+      "steps": "沿稀疏行列展开，用 $D_0=1$ 和 $D_1$ 起步；三对角结构通常给 $D_n=dD_{n-1}-bcD_{n-2}$。",
+      "pitfall": "边角若还有非零项，应追加展开并验低阶值。"
+    },
+    "plane": {
+      "topic": "geometry-planes",
+      "title": "平面方程与共面",
+      "steps": "用平面内两条不平行向量叉乘，再代入已知点。两直线平行时用直线方向和两线上点差各作一个方向。",
+      "pitfall": "代回核对题目给的点及所有方向。"
+    },
+    "adjentry": {
+      "topic": "part-24",
+      "title": "代数余子式与伴随矩阵位置",
+      "steps": "删第 $i$ 行和第 $j$ 列取余子式，乘 $(-1)^{i+j}$ 得代数余子式。伴随阵的 $(i,j)$ 元取的是原阵的 $(j,i)$ 代数余子式。",
+      "pitfall": "求单个元素也要先把下标互换。"
+    },
+    "detfactor": {
+      "topic": "part-25",
+      "title": "矩阵式因式分解后取行列式",
+      "steps": "先整理矩阵因子的共同部分，再分别取行列式。涉及两个逆加法时，尝试改写成共享同一个乘积的两个等式。",
+      "pitfall": "标量因子可以交换，矩阵因子一般不可以。"
+    },
+    "form": {
+      "topic": "part-61",
+      "title": "由表达式写二次型矩阵",
+      "steps": "平方项系数填对角。混合项系数均分到两个对称位置；若题面给非对称的 $M$，取 $(M+M^T)/2$。",
+      "pitfall": "写完展开一次核对交叉项。"
+    },
+    "angle": {
+      "topic": "geometry-products",
+      "title": "向量夹角、投影与面积",
+      "steps": "线面夹角用 $\\sin\\theta=",
+      "pitfall": "v^Tn"
+    },
+    "cofactor": {
+      "topic": "part-13",
+      "title": "展开与异行余子式乘积和",
+      "steps": "按代数余子式展开。将给出的系数组合作为替换行，若替换后产生重复行，行列式为零。",
+      "pitfall": "题目给的是余子式时要先补上 $(-1)^{i+j}$。"
+    },
+    "space": {
+      "topic": "linear-space-properties",
+      "title": "线性空间与封闭性",
+      "steps": "查零元素、加法和数乘封闭。常见子空间用齐次约束验证，低于指定次数的多项式允许最高项抵消。",
+      "pitfall": "固定次数的多项式一般不构成空间。"
+    },
+    "inv": {
+      "topic": "part-23",
+      "title": "数值逆矩阵和分块逆",
+      "steps": "横拼 $(A\\mid I)$ 进行同步行消元。左边化为 $I$，右边才是逆；分块矩阵可以先展开块乘法等式。",
+      "pitfall": "终点核对 $AA^{-1}=I$。"
+    },
+    "multiply": {
+      "topic": "part-21",
+      "title": "转置乘积与矩阵多项式",
+      "steps": "先标尺寸，用左行右列计算矩阵乘积。转置乘积时整体反序；矩阵多项式先算幂再合并各项。",
+      "pitfall": "$A^TB$ 与 $B^TA$ 互为转置，一般不相等。"
+    },
+    "cramer": {
+      "topic": "part-41",
+      "title": "克拉默法则与范德蒙德系数阵",
+      "steps": "先证明系数阵的行列式不为零，再把所求分量对应的一列换成右端列，取两个行列式之比。右端恰好也是按幂次排列时，两个行列式都可用范德蒙德公式。",
+      "pitfall": "替换列的位置决定分子；参数两两不等是分母不为零的依据。"
+    },
+    "coordinates": {
+      "topic": "abstract-change-basis",
+      "title": "向量坐标与基的过渡矩阵",
+      "steps": "设旧基矩阵为 $U$，新基矩阵为 $V$。先解 $UP=V$，每列分别求坐标；于是两个坐标列满足 $[x]_{\\mathrm{old}}=P[x]_{\\mathrm{new}}$。只求单个向量坐标时直接解 $Uc=x$。",
+      "pitfall": "把两个坐标基的方向写在下标，防止和过渡矩阵的逆混用。"
+    }
+  },
+  "volumes": {
+    "98": [
+      "basis",
+      "uniform",
+      "product",
+      "adjblock",
+      "exchange",
+      "kernel",
+      "action",
+      "diagonal",
+      "inertia",
+      "surface",
+      "detroot",
+      "mateq",
+      "rankone",
+      "normal",
+      "projection",
+      "rebuild"
+    ],
+    "99": [
+      "action",
+      "basis",
+      "kernel",
+      "inertia",
+      "diagonal",
+      "surface",
+      "adjunit",
+      "inclusion",
+      "line",
+      "product",
+      "mateq",
+      "coordinates",
+      "kernelcase",
+      "gramspec",
+      "sym",
+      "change"
+    ],
+    "100": [
+      "detops",
+      "orthcompare",
+      "powers",
+      "sys",
+      "adjdet",
+      "rref",
+      "dependence",
+      "adjrank",
+      "elementary",
+      "rankone",
+      "diagonal",
+      "basis",
+      "sys",
+      "mateq",
+      "diagonal",
+      "orthsign"
+    ],
+    "101": [
+      "detops",
+      "spec",
+      "powers",
+      "product",
+      "spec",
+      "polyinv",
+      "mateq",
+      "rankone",
+      "inertia",
+      "positive",
+      "mateq",
+      "inclusion",
+      "common",
+      "diagonal",
+      "rebuild",
+      "positive"
+    ],
+    "102": [
+      "powers",
+      "adjdet",
+      "line",
+      "detlinear",
+      "sys",
+      "polyinv",
+      "spec",
+      "positive",
+      "spec",
+      "rref",
+      "basis",
+      "mateq",
+      "sym",
+      "sys",
+      "cycle",
+      "gram"
+    ],
+    "103": [
+      "detcoef",
+      "vander",
+      "powers",
+      "elementary",
+      "adjunit",
+      "line",
+      "inclusion",
+      "kernel",
+      "rayleigh",
+      "positive",
+      "change",
+      "dependence",
+      "basis",
+      "sys",
+      "orth",
+      "sym",
+      "inclusion"
+    ],
+    "104": [
+      "detops",
+      "powers",
+      "line",
+      "elementary",
+      "dependence",
+      "adjrank",
+      "spec",
+      "spec",
+      "inertia",
+      "projection",
+      "recurrence",
+      "mateq",
+      "basis",
+      "sys",
+      "orth",
+      "sym",
+      "adjdet"
+    ],
+    "105": [
+      "detroot",
+      "adjentry",
+      "detfactor",
+      "product",
+      "plane",
+      "coordinates",
+      "dependence",
+      "spec",
+      "form",
+      "surface",
+      "recurrence",
+      "mateq",
+      "basis",
+      "sys",
+      "orth",
+      "sym",
+      "adjentry"
+    ],
+    "106": [
+      "cofactor",
+      "adjdet",
+      "polyinv",
+      "elementary",
+      "angle",
+      "sys",
+      "spec",
+      "diagonal",
+      "orth",
+      "positive",
+      "recurrence",
+      "mateq",
+      "dependence",
+      "sys",
+      "diagonal",
+      "sym",
+      "sym"
+    ],
+    "107": [
+      "detlinear",
+      "mateq",
+      "product",
+      "elementary",
+      "plane",
+      "dependence",
+      "kernel",
+      "orth",
+      "spec",
+      "inertia",
+      "cofactor",
+      "mateq",
+      "basis",
+      "sys",
+      "orth",
+      "sym",
+      "spec"
+    ],
+    "108": [
+      "cofactor",
+      "vander",
+      "polyinv",
+      "line",
+      "elementary",
+      "inclusion",
+      "kernel",
+      "orth",
+      "diagonal",
+      "positive",
+      "cofactor",
+      "mateq",
+      "inclusion",
+      "sys",
+      "orth",
+      "sym",
+      "mateq"
+    ],
+    "109": [
+      "detcoef",
+      "cramer",
+      "mateq",
+      "rref",
+      "angle",
+      "dependence",
+      "inclusion",
+      "basis",
+      "spec",
+      "projection",
+      "rankone",
+      "mateq",
+      "inclusion",
+      "sys",
+      "orth",
+      "sym",
+      "orthsign"
+    ],
+    "110": [
+      "detcoef",
+      "adjblock",
+      "elementary",
+      "rref",
+      "plane",
+      "kernel",
+      "spec",
+      "positive",
+      "projection",
+      "space",
+      "mateq",
+      "dependence",
+      "basis",
+      "sys",
+      "diagonal",
+      "sym",
+      "gram"
+    ],
+    "111": [
+      "detcoef",
+      "mateq",
+      "elementary",
+      "line",
+      "kernel",
+      "action",
+      "spec",
+      "positive",
+      "surface",
+      "space",
+      "mateq",
+      "dependence",
+      "basis",
+      "sys",
+      "diagonal",
+      "sym",
+      "product"
+    ],
+    "112": [
+      "detlinear",
+      "cofactor",
+      "polyinv",
+      "kernel",
+      "detcoef",
+      "adjblock",
+      "spec",
+      "action",
+      "spec",
+      "inclusion",
+      "adjentry",
+      "detops",
+      "basis",
+      "sys",
+      "sym",
+      "action",
+      "basis",
+      "sys",
+      "sym"
+    ],
+    "113": [
+      "detlinear",
+      "rref",
+      "dependence",
+      "vander",
+      "polyinv",
+      "inv",
+      "sys",
+      "spec",
+      "form",
+      "vander",
+      "detops",
+      "mateq",
+      "basis",
+      "common",
+      "sym",
+      "adjunit"
+    ],
+    "114": [
+      "detlinear",
+      "powers",
+      "spec",
+      "dependence",
+      "action",
+      "inv",
+      "vander",
+      "polyinv",
+      "angle",
+      "spec",
+      "recurrence",
+      "mateq",
+      "basis",
+      "sys",
+      "inertia",
+      "product"
+    ],
+    "115": [
+      "cofactor",
+      "spec",
+      "adjdet",
+      "spec",
+      "cycle",
+      "product",
+      "spec",
+      "sys",
+      "spec",
+      "kernel",
+      "detops",
+      "mateq",
+      "basis",
+      "sys",
+      "inertia",
+      "dependence"
+    ],
+    "116": [
+      "detlinear",
+      "mateq",
+      "vander",
+      "powers",
+      "diagonal",
+      "cofactor",
+      "sys",
+      "adjrank",
+      "kernel",
+      "spec",
+      "detops",
+      "mateq",
+      "basis",
+      "sys",
+      "sym",
+      "spec"
+    ],
+    "117": [
+      "multiply",
+      "product",
+      "adjdet",
+      "detlinear",
+      "dependence",
+      "polyinv",
+      "spec",
+      "spec",
+      "sys",
+      "form",
+      "detfactor",
+      "mateq",
+      "basis",
+      "sys",
+      "diagonal",
+      "diagonal"
+    ],
+    "118": [
+      "multiply",
+      "product",
+      "adjdet",
+      "detlinear",
+      "dependence",
+      "polyinv",
+      "spec",
+      "spec",
+      "sys",
+      "form",
+      "detfactor",
+      "mateq",
+      "basis",
+      "sys",
+      "diagonal",
+      "sym"
+    ]
+  }
+}

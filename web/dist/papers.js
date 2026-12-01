@@ -1,9 +1,16 @@
-const examPapers = (() => {
-  const suites = new Set(globalThis.paperSuites);
-  const papers = [...suites, ...globalThis.papersIndex];
+function createExamPapers(subject) {
+  const suites = new Set(subject.paperSuites);
+  const inlinePapers = subject.archiveExamPapers.filter(paper => paper.volume);
+  const papers = [...suites, ...inlinePapers, ...subject.papersIndex];
+  const inlineQuestions = inlinePapers.flatMap(paper => paper.questions.map(question => {
+    const method = subject.archiveMethods[question.method];
+    const title = `卷 ${paper.volume} · ${question.label} · ${method.title}`;
+    return { id: 'paper/' + paper.id + '/' + question.id, topic: question.topic, kind: question.kind,
+      title, text: title + ' ' + paper.title };
+  }));
   const official = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0';
   const original = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/download/v1.5.0/bump-1.5.0.pdf';
-  const courses = ['数学分析', '工科数学分析', '高等数学'];
+  const courses = [...new Set(papers.map(paper => paper.course))];
   const filters = { course: '', year: '', kind: '', query: '' };
   let pdf = '';
   let pdfName = '';
@@ -23,7 +30,7 @@ const examPapers = (() => {
       (!filters.course || paper.course === filters.course) &&
       (!filters.year || String(paper.year) === filters.year) &&
       (!filters.kind || paper.term + paper.exam === filters.kind) &&
-      (!query || normalize(`${paper.title} ${paper.course}`).includes(query) || /^(?:卷)?\d+$/.test(query) && paper.id === query.replace(/^卷/, ''))
+      (!query || normalize(`${paper.title} ${paper.course}`).includes(query) || /^(?:卷)?\d+$/.test(query) && (paper.volume ?? paper.id) === query.replace(/^卷/, ''))
     ));
   }
 
@@ -33,18 +40,20 @@ const examPapers = (() => {
     if (!target) return;
     target.innerHTML = `<p class="muted">${results.length} 套试卷</p>` + (results.map(paper => row({
       id: 'paper/' + paper.id, title: paper.title,
-    }, suites.has(paper) ? `${paper.questions.length} 题 · 可直接做题` : `卷 ${paper.id} · ${paper.questions.length} 题`)).join('') || '<p>没有符合条件的试卷。</p>');
+    }, suites.has(paper) ? `${paper.questions.length} 题 · 可直接做题` : `卷 ${paper.volume ?? paper.id} · ${paper.questions.length} 题`)).join('') || '<p>没有符合条件的试卷。</p>');
   }
 
   function list() {
     const years = [...new Set(papers.map(p => p.year))].sort((a, b) => b - a);
     const last = state.lastPaper;
-    return heading('历年真题', `${papers.length} 套 · 2020–2021 学年起 · 按原卷题号练习`, '<p class="breadcrumb"><a href="#examples">例题库</a></p>') +
+    return heading('历年真题', `${papers.length} 套 · 按原卷题号练习`, '<p class="breadcrumb"><a href="#examples">例题库</a></p>') +
       `<section class="article paper-controls">
+        ${inlinePapers.length ? '<p>可直接查看完整原题截图、解题提示和参考答案。</p>' : ''}
         <div class="actions">${last ? button(last, '继续上次真题', 'primary') : ''}
+          ${subject.archive ? `
           <a class="button" href="${official}" target="_blank" rel="noopener">官方原 PDF</a>
           <button class="button paper-file-trigger" type="button" data-paper-open>打开本地 PDF</button>
-          <span class="muted" data-paper-file-label>${safe(pdfName || '适配《大邮数学集》v1.5.0')}</span>
+          <span class="muted" data-paper-file-label>${safe(pdfName || '适配《大邮数学集》v1.5.0')}</span>` : ''}
         </div>
         <div class="paper-filters">
           <label>课程<select data-paper-filter="course">${options([['','全部课程'], ...courses.map(name => [name,name])], filters.course)}</select></label>
@@ -98,6 +107,10 @@ const examPapers = (() => {
     const back = '<p class="breadcrumb"><a href="#papers">历年真题</a></p>';
     const root = 'paper/' + paper.id;
     if (!questionId) {
+      if (paper.volume) return heading(paper.title, `卷 ${paper.volume} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
+        `<div class="actions">${button('quiz-exam/' + paper.id, '按整卷做题', 'primary')} <a class="button" href="${original}#page=${paper.first}">官方原卷 PDF</a></div>
+        ${paper.volume === '112' ? '<p class="muted">原集将两份残卷合编，附加题为其中题号重叠的部分。</p>' : ''}
+        <section class="section row-list">${paper.questions.map(question => row(inlineQuestions.find(item => item.id === root + '/' + question.id), '第 ' + question.page + ' 页')).join('')}</section>`;
       return heading(paper.title, `卷 ${paper.id} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
         `<div class="actions">${sourceLink(paper.first, '打开整套试卷', 'primary')}${pdf ? sourceLink(paper.answer, '打开答案页') : '<button class="button" type="button" data-paper-open>选取已下载的 PDF</button>'}</div>
          <section class="section row-list">${paper.questions.map(question => {
@@ -110,17 +123,26 @@ const examPapers = (() => {
     const index = paper.questions.findIndex(item => item.id === questionId);
     if (index < 0) return view(root);
     const question = paper.questions[index];
+    const method = subject.archiveMethods[question.method];
+    const solution = subject.archiveSolutions[paper.volume + '/' + question.key];
     state.lastPaper = route;
     persist();
     const progress = `<span class="row-meta">${index + 1} / ${paper.questions.length}</span>`;
-    return heading(question.label, `卷 ${paper.id} · ${paper.title}`, `<p class="breadcrumb"><a href="#papers">历年真题</a> / <a href="#${root}">本卷目录</a></p>`) +
+    return heading(method ? question.label + ' · ' + method.title : question.label, `卷 ${paper.volume ?? paper.id} · ${paper.title}`, `<p class="breadcrumb"><a href="#papers">历年真题</a> / <a href="#${root}">本卷目录</a></p>`) +
       `<article class="article">
+        ${method ? `<p class="muted">${safe(question.source)}</p>
+        ${paperImage(question.promptImage, question.label + '原题')}
+        <details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>
+        <details><summary>查看参考答案${solution ? '与分步解析' : ''}</summary>
+          ${solution ?? ''}${paperImage(question.answerImage, question.label + '参考答案')}
+        </details>
+        <p>${button(question.topic, '回看对应考点')}</p>` : `
         <p>题目在原 PDF 第 ${question.page} 页，按原卷题号查找。跨页题请继续往下读。</p>
         <div class="actions">${sourceLink(question.page, '打开题目页', 'primary')}
           <a class="button" href="${original}" target="_blank" rel="noopener">下载官方 PDF</a>
         </div>
         <p class="muted paper-source" data-paper-file-label>${safe(pdfName || '题源：fa_555 等编，大邮数学集 v1.5.0')}</p>
-        <details><summary>做完后查看原卷答案</summary><p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '打开答案页')}</details>
+        <details><summary>做完后查看原卷答案</summary><p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '打开答案页')}</details>`}
       </article>
       <div class="actions article-actions paper-actions">
         <div class="actions">${['saved','done'].map(key => {
@@ -134,7 +156,7 @@ const examPapers = (() => {
       </div>`;
   }
 
-  function bind(main) {
+  function bind(main, isActive) {
     const input = document.querySelector('#paper-file');
     const dialog = document.querySelector('#paper-reader');
     const status = document.querySelector('#paper-reader-status');
@@ -187,18 +209,21 @@ const examPapers = (() => {
     }
 
     dialog.addEventListener('click', event => {
+      if (!isActive()) return;
       const button = event.target.closest('[data-page-step]');
       if (button) showPage(pageNumber + Number(button.dataset.pageStep));
     });
     zoom.addEventListener('click', () => {
+      if (!isActive()) return;
       enlarged = !enlarged;
       zoom.textContent = enlarged ? '适应宽度' : '放大';
       zoom.setAttribute('aria-pressed', String(enlarged));
       showPage(pageNumber);
     });
-    document.querySelector('#paper-reader-close').addEventListener('click', () => dialog.close());
+    document.querySelector('#paper-reader-close').addEventListener('click', () => { if (isActive()) dialog.close(); });
     dialog.addEventListener('close', () => { renderVersion++; drawTask?.cancel(); });
     input.addEventListener('change', () => {
+      if (!isActive()) return;
       const file = input.files[0];
       if (!file) return;
       if (pdf) URL.revokeObjectURL(pdf);
@@ -213,6 +238,7 @@ const examPapers = (() => {
       pendingPage = 0;
     });
     main.addEventListener('click', event => {
+      if (!isActive()) return;
       const page = Number(event.target.closest('[data-paper-page]')?.dataset.paperPage);
       if (page && pdf) showPage(page);
       else if (page || event.target.closest('[data-paper-open]')) {
@@ -221,6 +247,7 @@ const examPapers = (() => {
       }
     });
     function filter(event) {
+      if (!isActive()) return;
       const key = event.target.dataset.paperFilter;
       if (!Object.hasOwn(filters, key)) return;
       filters[key] = event.target.value;
@@ -232,6 +259,8 @@ const examPapers = (() => {
 
   function marked(ids, query) {
     return ids.filter(id => id.startsWith('paper/')).flatMap(id => {
+      const inline = inlineQuestions.find(question => question.id === id);
+      if (inline) return matchingQuestion(inline, query) ? [inline] : [];
       const [, paperId, questionId] = id.split('/');
       const paper = papers.find(item => item.id === paperId);
       const question = paper?.questions.find(item => item.id === questionId);
@@ -241,9 +270,19 @@ const examPapers = (() => {
     });
   }
 
+  function matchingQuestion(question, query) {
+    const words = query.trim().split(/\s+/);
+    const text = normalize(question.text + ' ' + question.id);
+    return words.every(word => text.includes(normalize(word)));
+  }
+
+  function findQuestions(query = '', topics = null) {
+    return inlineQuestions.filter(question => (!topics || topics.has(question.topic)) && matchingQuestion(question, query));
+  }
+
   return {
     count: papers.length, questionCount: papers.reduce((count, paper) => count + paper.questions.length, 0),
-    view, renderList, bind, marked, sourceLink, original,
+    view, renderList, bind, marked, sourceLink, original, findQuestions,
     get fileName() { return pdfName; },
   };
-})();
+}
