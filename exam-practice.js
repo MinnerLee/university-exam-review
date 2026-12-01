@@ -160,8 +160,11 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     const composed = [...paperById.values()].filter(paper => paper.id.startsWith('composed-')).reverse();
     const mistakes = subject.textbookOrder ? [...performance().missed].filter(key => /^LA-\d{3}$/.test(key))
       .map(key => currentBank.find(item => item.id === key)).filter(Boolean) : [];
+    const customPractice = subject.textbookOrder && currentBank.length
+      ? button('quiz-exam/compose-custom', '自编题随机练')
+      : '';
     const composePanel = composer.available ? `<section class="article section exam-build-panel"><h2>组卷练习</h2>
-      <div class="actions">${button('quiz-exam/compose-random', '随机抽题', 'primary')}${button('quiz-exam/compose-manual', '自己组卷')}</div>
+      <div class="actions">${button('quiz-exam/compose-random', '随机抽题', 'primary')}${button('quiz-exam/compose-manual', '自己组卷')}${customPractice}</div>
       ${composed.length ? `<details><summary>我的组卷（${composed.length} 套）</summary><div class="example-sources">${composed.map(card).join('')}</div></details>` : ''}</section>` : '';
     return composePanel + (canMock ? '<section class="exam-paper-group"><h2>自编模拟卷</h2><p>' + mockInfo + '。</p>' +
       '<a class="button primary" href="#quiz-exam/' + mockId + '">' +
