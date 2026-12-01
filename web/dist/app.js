@@ -363,6 +363,9 @@ function quizView(id) {
   const date = value => new Date(value).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
   const score = record => Math.round(record.correct / record.total * 100);
   const start = label => `<button type="button" class="button primary" data-quiz="start">${label}</button>`;
+  const customStart = active.subject.textbookOrder && reviewQuiz.hasCustom
+    ? '<button type="button" class="button" data-quiz="start-custom">自编题随机练</button>'
+    : '';
   const sources = [];
   if (reviewQuiz.hasArchive && (reviewQuiz.hasCustom || reviewQuiz.hasPractice)) sources.push(['mixed', '混合练习']);
   if (reviewQuiz.hasArchive) sources.push(['archive', '仅历年真题']);
@@ -428,14 +431,14 @@ function quizView(id) {
         <div>你的答案：${custom?.options[item.chosen]?.html ?? safe(item.chosen)}<br>正确答案：${custom?.options[item.correct]?.html ?? safe(item.correct)}</div><p>${safe(item.feedback)}</p>${reviewLink(item)}</details>`;
       }).join('')}` : '<p>本轮全部答对。</p>'}
         ${id === 'quiz-small' ? settings : ''}
-        <div class="actions article-actions">${id === 'quiz-small' ? start('再抽 10 题') : button('quiz-small', '返回随堂小测', 'primary')}${historyLink}</div>
+        <div class="actions article-actions">${id === 'quiz-small' ? start('再抽 10 题') + customStart : button('quiz-small', '返回随堂小测', 'primary')}${historyLink}</div>
       </section>`;
   }
 
   if (!reviewQuiz.count) return heading('随堂小测') + '<p>本科目暂未收录小测题。</p>' + button('topics', '查看考点笔记');
   if (!round) {
     return heading('随堂小测', `题库有 ${reviewQuiz.count} 道单选题，每轮最多抽 ${reviewQuiz.size} 道。成绩按正确率换算为百分制。`) +
-      `<section class="article">${onlineNote}<p>${reviewQuiz.hasArchive ? '混合练习会抽取真题、自编题和原有考点练习。' : '可按难度和考点抽取单选题。'}分数与错题按科目保存。</p>${settings}<div class="actions">${start('开始抽题')}${historyLink}</div></section>`;
+      `<section class="article">${onlineNote}<p>${reviewQuiz.hasArchive ? '混合练习会抽取真题、自编题和原有考点练习。' : '可按难度和考点抽取单选题。'}分数与错题按科目保存。</p>${settings}<div class="actions">${start('开始抽题')}${customStart}${historyLink}</div></section>`;
   }
 
   const entry = round.items[round.index];
@@ -545,7 +548,6 @@ function route(resetScroll = true) {
   if (id === 'quiz') main.innerHTML = heading('随堂测验') + `<div class="example-sources">
     <a class="card" href="#quiz-small"><h2>随堂小测</h2><p>${reviewQuiz.hasArchive ? '每轮最多 10 题，可选真题、自编题或混合练习。' : '按考点和难度抽题，交卷后复盘。'}</p></a>
     <a class="card" href="#quiz-exam"><h2>考试自测</h2><p>${examPractice.available ? '按套卷作答，交卷后核对填空、计算与证明。' : '查看本科目的整卷收录情况。'}</p></a>
-    ${active.subject.textbookOrder ? '<a class="card" href="#quiz-exam/compose-custom"><h2>自编题随机练</h2><p>选择、填空、计算与证明均可按范围抽取。</p></a>' : ''}
   </div>`;
   else if (examRoute) main.innerHTML = examPractice.available ? examPractice.view(examRoute[1]) : emptyPaperPage('考试自测');
   else if (isQuiz) main.innerHTML = quizView(id);
@@ -705,8 +707,14 @@ main.addEventListener('click', event => {
     main.querySelector('[data-quiz="next"], [data-quiz="submit"]')?.focus();
   }
   if (action) {
-    if (action === "start") {
-      const selected = [main.querySelector('#small-source').value, Number(main.querySelector('#small-level').value),
+    if (action === 'start' || action === 'start-custom') {
+      const source = main.querySelector('#small-source');
+      const level = main.querySelector('#small-level');
+      if (action === 'start-custom') {
+        source.value = 'custom';
+        level.disabled = false;
+      }
+      const selected = [source.value, Number(level.value),
         main.querySelector('#small-topic').value, main.querySelector('#small-priority').value, main.querySelector('#small-chapter')?.value ?? ''];
       if (!reviewQuiz.start(...selected)) {
         main.querySelector('#quiz-selection-message').textContent = '这个组合暂时没有可抽取的单选题，可以放宽筛选范围。';
