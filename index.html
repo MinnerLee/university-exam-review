@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102847">
-  <meta name="description" content="按考点查数学分析笔记，分步读例题并做自测。">
-  <title>数分复习簿</title>
+  <meta name="description" content="按科目查数学笔记，分步读例题并做自测。">
+  <title>MinnerLee的数学复习簿</title>
   <script>
     (function () {
       try {
@@ -17,19 +17,32 @@
     })();
   </script>
   <link rel="stylesheet" href="math/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=2025-exams">
-  <script defer src="notes.js?v=2025-exams"></script>
-  <script defer src="quiz-bank.js?v=2"></script>
-  <script defer src="papers-index.js?v=129"></script>
-  <script defer src="paper-suites.js?v=midterm-suites-2026"></script>
-  <script defer src="papers.js?v=midterm-suites-2026"></script>
+  <link rel="stylesheet" href="style.css?v=subjects">
+  <!-- subject-data:start -->
+  <script defer src="quiz-bank.js"></script>
+  <script defer src="papers-index.js"></script>
   <script defer src="exam-archive.js"></script>
   <script defer src="custom-quiz-bank.js"></script>
-  <script defer src="quiz.js?v=2025-exams"></script>
   <script defer src="review-types.js"></script>
-  <script defer src="study-review.js"></script>
-  <script defer src="exam-practice.js?v=2025-exams"></script>
-  <script defer src="app.js?v=2025-exams"></script>
+  <script defer src="paper-suites.js"></script>
+  <script defer src="notes-calculus.js"></script>
+  <script defer src="exam-archive-linalg.js"></script>
+  <script defer src="custom-quiz-linalg.js"></script>
+  <script defer src="notes-linalg-1.js"></script>
+  <script defer src="notes-linalg-2.js"></script>
+  <script defer src="notes-linalg-3.js"></script>
+  <script defer src="notes-linalg-4.js"></script>
+  <script defer src="notes-linalg-5.js"></script>
+  <script defer src="notes-linalg.js"></script>
+  <script defer src="subjects.js"></script>
+  <!-- subject-data:end -->
+  <script defer src="subject-storage.js"></script>
+  <script defer src="papers.js?v=subjects"></script>
+  <script defer src="quiz.js?v=subjects"></script>
+  <script defer src="study-review.js?v=subjects"></script>
+  <script defer src="exam-composer.js"></script>
+  <script defer src="exam-practice.js?v=subjects"></script>
+  <script defer src="app.js?v=subjects"></script>
 </head>
 <body>
   <a class="skip" href="#main" id="skip-main">跳到正文</a>
@@ -38,8 +51,8 @@
       <a class="brand" href="#home">
         <span class="brand-icon" aria-hidden="true">∫</span>
         <span class="brand-text">
-          <span class="brand-name">数分复习簿</span>
-          <span class="brand-sub">University Exam Review</span>
+          <span class="brand-name">MinnerLee的数学复习簿</span>
+          <span class="brand-sub">University Math Review · 数分 / 线代</span>
         </span>
       </a>
       <nav aria-label="主导航" class="tabs">
@@ -49,6 +62,7 @@
         <a href="#quiz" data-tab="quiz">随堂测验</a>
       </nav>
       <div class="top-tools">
+        <label class="subject-picker"><select id="subject-select" aria-label="切换科目"></select></label>
         <button class="search-open" type="button" aria-label="搜索笔记">
           <span aria-hidden="true" class="search-icon"></span>
           <span class="search-label">搜索笔记</span>
@@ -74,12 +88,19 @@
     <div class="main-wrap">
       <main id="main" tabindex="-1"></main>
       <footer class="colophon" aria-label="页脚信息">
-        <span>数分复习簿 <span class="colophon-sep">|</span> University Exam Review</span>
+        <span>MinnerLee的数学复习簿 <span class="colophon-sep">|</span> University Math Review</span>
         <span class="colophon-hint">按 <kbd>/</kbd> 快速搜索 <span class="colophon-sq" aria-hidden="true"></span></span>
       </footer>
     </div>
   </div>
   <input id="paper-file" type="file" accept=".pdf,application/pdf" hidden>
+  <dialog id="archive-image-dialog" aria-labelledby="archive-image-title">
+    <div class="dialog-title">
+      <h2 id="archive-image-title">原题截图</h2>
+      <form method="dialog"><button type="submit" class="button">关闭放大</button></form>
+    </div>
+    <div class="archive-image-viewport" tabindex="0" aria-label="放大图，可横向滚动"></div>
+  </dialog>
   <dialog id="paper-reader" aria-labelledby="paper-reader-title">
     <div class="dialog-title">
       <h2 id="paper-reader-title">原卷 PDF</h2>
@@ -100,7 +121,8 @@
       <h2 id="search-title"><span class="title-bar" aria-hidden="true"></span>搜索笔记</h2>
       <button class="button quiet" type="button" id="search-close">关闭</button>
     </div>
-    <input id="search-query" type="search" aria-label="考点、题号或关键词" placeholder="试试「间断点」「泰勒」「2.2.91」" autocomplete="off">
+    <label class="search-scope">检索范围 <select id="search-scope"><option value="current">当前科目</option><option value="all">全部科目</option></select></label>
+    <input id="search-query" type="search" aria-label="考点、题号或关键词" placeholder="试试「泰勒」「矩阵」「行列式」" autocomplete="off">
     <div id="search-results" class="search-results" aria-live="polite"></div>
   </dialog>
   <noscript>请启用 JavaScript 以使用目录、搜索和自测。</noscript>
