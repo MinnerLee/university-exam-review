@@ -1091,7 +1091,7 @@
     "conceptId": "part-42",
     "level": 2,
     "kind": "choice",
-    "title": "两处参数区分无解与任意自由度",
+    "title": "检查两处主元，判定唯一解",
     "prompt": "给定 $x+y=1$、$x+ty=t$、$x+2y+tz=2$。什么实数 $t$ 使方程组有唯一解？",
     "answer": "$\\left(-\\infty, 0\\right) \\cup \\left(0, 1\\right) \\cup \\left(1, \\infty\\right)$",
     "solution": "1. 第二式减第一式得 $(t-1)y=t-1$。\n\n2. 若 $t\\ne1$，它给 $y=1$、$x=0$；第三式再变成 $tz=0$，只有 $t\\ne0$ 时确定 $z=0$。\n\n3. $t=1$ 时第二式成为零行，还有一个自由变量；$t=0$ 时第三式与所得 $(0,1)$ 相容，$z$ 自由。唯一解区间去掉 0 和 1。",
