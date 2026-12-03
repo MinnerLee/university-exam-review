@@ -1,5 +1,8 @@
 function createReviewQuiz(subject, chapterByTopic) {
   const size = 10;
+  const indexedRoutes = new Map(subject.papersIndex.flatMap(paper => paper.questions.map(question => [
+    'archive-' + paper.id + '/' + question.label, 'paper/' + paper.id + '/' + question.id,
+  ])));
   const archiveChoices = subject.archiveExamPapers.flatMap(paper =>
     paper.questions.filter(question => question.accepted).map(question => ({
       id: paper.id + ':' + question.id,
@@ -9,7 +12,7 @@ function createReviewQuiz(subject, chapterByTopic) {
       promptImage: question.promptImage,
       answerImage: question.answerImage,
       examLink: 'quiz-exam/' + paper.id,
-      ...(paper.volume ? { reviewRoute: 'paper/' + paper.id + '/' + question.id } : {}),
+      reviewRoute: paper.volume ? 'paper/' + paper.id + '/' + question.id : indexedRoutes.get(paper.id + '/' + question.label),
       options: question.options,
       answer: question.options.indexOf(question.accepted),
       feedback: '按原卷答案判分。',
@@ -63,26 +66,31 @@ function createReviewQuiz(subject, chapterByTopic) {
     return result;
   }
 
-  function start(source = 'mixed', level = 0, topic = '', priority = 'fresh', chapter = '') {
+  function candidates(source = 'mixed', level = 0, topic = '', priority = 'fresh', chapter = '') {
     const previous = new Set(round?.items.map(item => item.questionId));
     const recent = new Set(history().slice(0, 5).flatMap(record => record.questionIds ?? []));
     for (const id of previous) recent.add(id);
     const missed = new Set(history().flatMap(record => record.missed.map(item => item.questionId ?? item.reviewRoute)));
     const done = new Set(history().flatMap(record => record.questionIds ?? []));
-    if (subject.textbookOrder) {
-      const exams = subjectStorage.read(subject.id, 'exam-practice')?.results ?? [];
-      for (const result of exams) {
-        for (const id of result.questionIds ?? []) done.add(id);
-        for (const id of result.missedQuestionIds ?? []) missed.add(id);
-      }
+    const exams = subjectStorage.read(subject.id, 'exam-practice')?.results ?? [];
+    for (const result of exams) {
+      for (const id of result.questionIds ?? []) done.add(id);
+      for (const id of result.missedQuestionIds ?? []) missed.add(id);
     }
     for (const id of missed) done.add(id);
     const rank = item => (priority === 'missed' && missed.has(item.id) ? -2 : 0) + Number(recent.has(item.id));
-    const pick = (pool, count) => shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, count);
     const matchesTopic = item => (!topic || item.topic === topic) && (!chapter || chapterByTopic.get(item.topic)?.id === chapter) &&
       (priority !== 'unseen' || !done.has(item.id));
     const custom = currentChoices.filter(item => matchesTopic(item) && (!level || item.level === level));
     const archive = archiveChoices.filter(matchesTopic);
+    const practicePool = subject.reviewQuestionBank.filter(matchesTopic);
+    const count = source === 'archive' ? archive.length : source === 'custom' ? custom.length : archive.length + custom.length + practicePool.length;
+    return { archive, custom, practicePool, matchesTopic, rank, count };
+  }
+
+  function start(source = 'mixed', level = 0, topic = '', priority = 'fresh', chapter = '') {
+    const { archive, custom, practicePool, matchesTopic, rank } = candidates(source, level, topic, priority, chapter);
+    const pick = (pool, count) => shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, count);
     const selected = source === 'archive' ? pick(archive, size) :
       source === 'custom' ? pick(custom, size) :
       [...pick(archive, 3), ...pick(custom, 3)];
@@ -92,7 +100,7 @@ function createReviewQuiz(subject, chapterByTopic) {
       .map(group => pick(group, 1)[0]);
     const mixed = [...selected, ...practice];
     const fallback = source === 'mixed' ? pick(
-      [...archive, ...custom, ...subject.reviewQuestionBank.filter(matchesTopic)].filter(item => !mixed.includes(item)),
+      [...archive, ...custom, ...practicePool].filter(item => !mixed.includes(item)),
       size - mixed.length,
     ) : [];
     if (!mixed.length) return false;
@@ -165,7 +173,8 @@ function createReviewQuiz(subject, chapterByTopic) {
 
   return {
     size, count: bank.length, start, answer, move, submit,
-    customCount(level) { return currentChoices.filter(item => !level || item.level === level).length; },
+    availableCount(...filters) { return candidates(...filters).count; },
+    customCount(level) { return subject.customFacets?.choiceLevels?.[level] ?? currentChoices.filter(item => !level || item.level === level).length; },
     topics: [...new Set(bank.map(item => item.topic))],
     hasArchive: archiveChoices.length > 0,
     hasPractice: subject.reviewQuestionBank.length > 0,

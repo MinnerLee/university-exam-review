@@ -94,41 +94,102 @@ function parseNotes(subject) {
         const boundary = /^\*\*【(?:审题与切入点|切入点|详细解答|逐步解答|零跳步详细解答|复盘与变式|复盘|解题复盘与变式提醒)】\*\*/m.exec(block[1]);
         if (!boundary) continue;
         const title = (heading?.[2] ?? id) + ' · 例题 ' + number;
-        const practiceTitle = /^#### (原创变式.+)$/m.exec(body.slice(0,block.index).split(/\n(?=#### )/).at(-1))?.[1];
-        worked.push({id:'example-' + origin + '-' + number, topic:id, title:practiceTitle ?? title, level:3, example:true,
-          ...(practiceTitle ? { practiceExample:true } : {}),
+        const namedTitle = /^#### (原创变式.+|刷题 \d+\.\d+\.\d+ .+)$/m.exec(body.slice(0,block.index).split(/\n(?=#### )/).at(-1))?.[1];
+        worked.push({id:'example-' + origin + '-' + number, topic:id, title:namedTitle ?? title, level:3, example:true,
+          ...(namedTitle?.startsWith('原创变式') ? { practiceExample:true } : {}),
           text:block[1], html:html(block[1].slice(0,boundary.index)), solution:html(block[1].slice(boundary.index))});
       }
     }
   }
   const ids = new Set(entries.map(entry => entry.id));
-  const missing = [...notes.matchAll(/\]\(#([\w-]+)\)/g)].map(match => match[1]).filter(id => !ids.has(id));
-  if (missing.length || ids.size !== entries.length) throw new Error(subject.id + ' invalid anchors: ' + missing.join(', '));
+  const routes = new Set([...ids, ...worked.map(entry => entry.id)]);
+  const missing = [...notes.matchAll(/\]\(#([\w-]+)\)/g)].map(match => match[1]).filter(id => !routes.has(id));
+  if (missing.length || routes.size !== entries.length + worked.length) throw new Error(subject.id + ' invalid anchors: ' + missing.join(', '));
   if (worked.length) entries.push({id:'worked-examples',title:'代表例题',level:2,text:'',html:''}, ...worked);
   return { entries, ids, worked };
 }
 
-function loadCustom(custom) {
-  if (!custom) return [];
-  if (custom.source) return JSON.parse(read(custom.source));
+function addTextbookExamples(textbook, entries, ids) {
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const index = byId.get(textbook.exampleIndex);
+  if (!index) throw new Error('Missing textbook example index: ' + textbook.exampleIndex);
+  const mapped = new Set();
+  for (const [, topic, examples] of index.text.matchAll(/^\| \[[^\]\n]+\]\(#([\w-]+)\) \| (.+) \|$/gm)) {
+    if (!ids.has(topic)) throw new Error('Unknown textbook topic: ' + topic);
+    for (const [, id] of examples.matchAll(/\]\(#(example-\d+)\)/g)) {
+      const entry = byId.get(id);
+      if (!entry || mapped.has(id)) throw new Error('Invalid textbook example reference: ' + id);
+      entry.topic = topic;
+      mapped.add(id);
+    }
+  }
+  if (entries.some(entry => /^example-\d+$/.test(entry.id) && !mapped.has(entry.id))) {
+    throw new Error('Unmapped textbook example');
+  }
+
+  const exercise = /^##### (\d+(?:\.\d+)+) (.+)\n\n([\s\S]+?)\n\n\*\*答案\*\*[ \t　]+([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+?)(?=^##### |(?![\s\S]))/gm;
+  for (const topic of textbook.exerciseTopics) {
+    const chapterText = byId.get(topic)?.text ?? '';
+    const headings = [...chapterText.matchAll(/^##### \d+(?:\.\d+)+ /gm)];
+    const questions = [...chapterText.matchAll(exercise)];
+    if (!headings.length || questions.length !== headings.length) {
+      throw new Error('Missing question, answer or explanation in ' + topic);
+    }
+    for (const [, number, title, prompt, answer, solution] of questions) {
+      const id = 'exam-example-' + number.replaceAll('.', '-');
+      if (ids.has(id)) throw new Error('Duplicate textbook question ' + number);
+      const source = /^题源为([^。\n]+)。[ \t]*/.exec(prompt);
+      const question = source ? prompt.slice(source[0].length).trim() : prompt.trim();
+      if (!question || !answer.trim() || !solution.trim()) throw new Error('Empty textbook question ' + number);
+      ids.add(id);
+      entries.push({
+        id, title: number + ' ' + title, topic, level: 3, example: true,
+        source: source?.[1], text: question + '\n' + solution,
+        html: html(question), answer: html(answer), solution: html(solution),
+        solutionLabel: '展开答案与解析',
+      });
+    }
+  }
+}
+
+function runRustJson(source, args = [], input) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(),'math-review-rust-'));
-  const bin = path.join(temp, process.platform === 'win32' ? 'linalg-quiz.exe' : 'linalg-quiz');
+  const bin = path.join(temp, process.platform === 'win32' ? 'generator.exe' : 'generator');
   try {
-    execFileSync('rustc', ['--edition=2021',path.resolve(root,custom.rust),'-o',bin],{stdio:'inherit'});
-    return JSON.parse(execFileSync(bin,{encoding:'utf8'}));
+    execFileSync('rustc', ['--edition=2021',path.resolve(root,source),'-o',bin],{stdio:'inherit'});
+    return JSON.parse(execFileSync(bin, args, {input, encoding:'utf8', maxBuffer:32 * 1024 * 1024}));
   } finally {
     fs.rmSync(temp,{force:true,recursive:true});
   }
 }
 
+function loadCustom(custom) {
+  if (!custom) return [];
+  return custom.source ? JSON.parse(read(custom.source)) : runRustJson(custom.rust);
+}
+
 const registry = [];
 const files = new Set();
+const facetRows = [];
 for (const subject of subjects) {
-  const { entries, ids, worked } = parseNotes(subject);
+  const { entries, ids } = parseNotes(subject);
+  if (subject.textbook) addTextbookExamples(subject.textbook, entries, ids);
+  if (subject.practice) {
+    const {rust, output} = subject.practice;
+    const global = subject.globals.reviewQuestionBank;
+    const practice = runRustJson(rust, ['--json']);
+    for (const question of practice) {
+      if (!ids.has(question.topic)) throw new Error('Unknown practice topic for ' + question.id);
+    }
+    const rows = practice.map(question => JSON.stringify(question)).join(',\n');
+    outputs.set(output, '// Generated by ' + path.basename(rust) + '.\nglobalThis.' + global + ' = [\n' + rows + '\n];\n');
+    files.add(output);
+  }
   for (const file of subject.assets ?? []) files.add(file);
   const names = Object.fromEntries(['reviewQuestionBank','papersIndex','archiveExamPapers','customQuizBank','reviewTypes','paperSuites'].map(key => [key,
     subject.globals?.[key] ? { global:subject.globals[key] } : []]));
   const bank = loadCustom(subject.custom);
+  for (const {topic, kind, level} of bank) facetRows.push([subject.id, topic, kind, level].join('\t'));
   const legacy = subject.custom?.legacyRust ? loadCustom({ rust: subject.custom.legacyRust }).map(item=>({...item, legacy:true})) : [];
   const difficulty = ['', 'L1 真题基准','L2 真题进阶','L3 拔高冲刺'];
   if (subject.custom && (bank.length !== subject.custom.count || new Set(bank.map(q=>q.id)).size !== bank.length)) {
@@ -226,12 +287,14 @@ for (const subject of subjects) {
       [code, {...method, steps:html(method.steps), pitfall:html(method.pitfall)}])) : {},
     archiveSolutions:Object.fromEntries(archiveSolutions.map(([, id, solution])=>[id, html(solution.trim())])),
     indexes:subject.indexes ?? [],intro:subject.intro ?? [],chapterSummaries:subject.chapterSummaries ?? {},
-    textbookOrder:!!subject.textbookOrder,
+    textbookOrder:!!subject.textbookOrder, textbook:subject.textbook ?? null,
     archive:!!subject.archive, mockFormat:subject.mockFormat ?? [], notes:{global:notesGlobal},...names});
   console.log(subject.name+': '+entries.length+' sections, '+entries.filter(e=>/^example-\d/.test(e.id)||e.example).length+
     ' worked examples, '+bank.length+' practice questions');
 }
 if (issues.size) throw new Error('KaTeX: ' + [...issues].join('\n'));
+const customFacets = runRustJson('web/quiz-facets.rs', [...subjectIds], facetRows.join('\n'));
+for (const subject of registry) subject.customFacets = customFacets[subject.id];
 const registration = '[' + registry.map(subject=>'{' + Object.entries(subject).map(([key,value])=>
   JSON.stringify(key)+':'+(value?.global ? '(globalThis['+JSON.stringify(value.global)+'] ?? [])' : JSON.stringify(value))
 ).join(',')+'}').join(',')+']';

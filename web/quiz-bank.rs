@@ -322,9 +322,12 @@ fn main() -> io::Result<()> {
         );
     }
 
-    let output = env::args()
-        .nth(1)
-        .unwrap_or_else(|| "dist/quiz-bank.js".into());
+    let target = env::args().nth(1);
+    if target.as_deref() == Some("--json") {
+        println!("[\n{}\n]", bank.items.join(",\n"));
+        return Ok(());
+    }
+    let output = target.unwrap_or_else(|| "dist/quiz-bank.js".into());
     let count = bank.items.len();
     fs::write(
         output,

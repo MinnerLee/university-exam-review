@@ -5,19 +5,24 @@
       "id": "calculus",
       "name": "数学分析",
       "badge": "数分",
-      "summary": "极限、导数与微分、泰勒公式和函数性态",
+      "summary": "函数、极限与连续，一元微分、一元积分、常微分方程",
       "notes": "notes/calculus-exam-review-notes.md",
       "indexes": [
+        "textbook-problem-map",
         "example-topics",
         "midterm-deck"
       ],
       "chapterSummaries": {
-        "limits-continuity": "等价无穷小、幂式极限、数列、间断点",
-        "derivatives-differentials": "左右导数、参数求导、高阶导数、相关变化率",
-        "mean-value-taylor": "罗尔定理、泰勒展开、单调性、极值与拐点"
+        "limits-continuity": "集合与函数、数列及函数极限、无穷小、连续性",
+        "derivatives-differentials": "导数、微分、中值定理、泰勒公式、函数性态和曲率",
+        "integral-calculus": "黎曼和、积分不等式、基本定理、积分方法与应用",
+        "textbook-ode": "一阶方程、高阶线性方程、线性微分方程组"
+      },
+      "practice": {
+        "rust": "web/quiz-bank.rs",
+        "output": "quiz-bank.js"
       },
       "assets": [
-        "quiz-bank.js",
         "papers-index.js",
         "exam-archive.js"
       ],
@@ -170,6 +175,41 @@
           3,
           4
         ]
+      ],
+      "textbook": {
+        "title": "《工科数学分析基础（第四版）上册》",
+        "references": [
+          [
+            "textbook-intro",
+            "教材绪论"
+          ],
+          [
+            "textbook-appendices",
+            "附录速查"
+          ],
+          [
+            "calculus-video-guide",
+            "B 站高数视频"
+          ]
+        ],
+        "exampleIndex": "textbook-problem-map",
+        "exerciseTopics": [
+          "riemann-sum-exams",
+          "riemann-sum-exams-followup",
+          "integral-inequality-exams",
+          "integral-estimate-symmetry-exams"
+        ],
+        "archiveChapters": {
+          "one-integral": "integral-calculus",
+          "ode": "textbook-ode"
+        }
+      },
+      "intro": [
+        "textbook-intro",
+        "textbook-appendices",
+        "textbook-curve-appendix",
+        "textbook-formula-appendix",
+        "calculus-video-guide"
       ]
     },
     {
@@ -180,8 +220,12 @@
       "notes": "notes/linear-algebra-review.md",
       "exampleMode": "worked-blocks",
       "archive": true,
-      "assets": ["exam-archive-linalg.js"],
-      "globals": {"archiveExamPapers": "archiveExamPapers_linalg"},
+      "assets": [
+        "exam-archive-linalg.js"
+      ],
+      "globals": {
+        "archiveExamPapers": "archiveExamPapers_linalg"
+      },
       "archiveGuide": "exams/linalg/topics.json",
       "archiveSolutions": "exams/linalg/solutions.md",
       "intro": [
@@ -197,7 +241,20 @@
         "output": "custom-quiz-linalg.js",
         "count": 100
       },
-      "mockFormat": [[1, 8], [2, 8], [3, 4]],
+      "mockFormat": [
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ],
       "notesPartBytes": 3000000,
       "textbookOrder": true,
       "chapterSummaries": {

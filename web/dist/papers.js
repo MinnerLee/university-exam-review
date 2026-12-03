@@ -8,6 +8,18 @@ function createExamPapers(subject) {
     return { id: 'paper/' + paper.id + '/' + question.id, topic: question.topic, kind: question.kind,
       title, text: title + ' ' + paper.title };
   }));
+  const noteTitles = new Map(subject.notes.map(note => [note.id, note.title]));
+  const archived = new Map(subject.archiveExamPapers.map(paper => [paper.id,paper]));
+  const archiveByLabel = new Map(subject.archiveExamPapers.flatMap(paper =>
+    paper.questions.map(question => [paper.id + '/' + question.label, question])));
+  const catalog = [...inlineQuestions, ...[...suites, ...subject.papersIndex].flatMap(paper =>
+    paper.questions.map(question => {
+      const id = 'paper/' + paper.id + '/' + question.id;
+      const title = suites.has(paper) ? paper.title + ' · 第 ' + question.id + ' 题' :
+        '卷 ' + paper.id + ' · ' + question.label + ' · ' + paper.course + '（' + paper.year + '）';
+      const topic = noteTitles.get(question.topic) ?? question.topic ?? '';
+      return { id,title,topic:question.topic,kind:question.kind,text:[title,topic,paper.title].join(' ') };
+    }))];
   const official = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0';
   const original = 'https://github.com/ArtveFlinaInBupt/bump-archive/releases/download/v1.5.0/bump-1.5.0.pdf';
   const courses = [...new Set(papers.map(paper => paper.course))];
@@ -44,6 +56,7 @@ function createExamPapers(subject) {
   }
 
   function list() {
+    const kinds = [...new Set(papers.map(p => p.term + p.exam))];
     const years = [...new Set(papers.map(p => p.year))].sort((a, b) => b - a);
     const last = state.lastPaper;
     return heading('历年真题', `${papers.length} 套 · 按原卷题号练习`, '<p class="breadcrumb"><a href="#examples">例题库</a></p>') +
@@ -58,14 +71,15 @@ function createExamPapers(subject) {
         <div class="paper-filters">
           <label>课程<select data-paper-filter="course">${options([['','全部课程'], ...courses.map(name => [name,name])], filters.course)}</select></label>
           <label>学年<select data-paper-filter="year">${options([['','全部学年'], ...years.map(year => [String(year), `${year}–${year + 1}`])], filters.year)}</select></label>
-          <label>考试<select data-paper-filter="kind">${options([['','全部考试'], ...['上期中','上期末','下期中','下期末'].map(kind => [kind,kind])], filters.kind)}</select></label>
+          <label>考试<select data-paper-filter="kind">${options([['','全部考试'], ...kinds.map(kind => [kind,kind])], filters.kind)}</select></label>
         </div>
         <input type="search" data-paper-filter="query" aria-label="搜索真题试卷" placeholder="搜索学年、课名或卷号" value="${safe(filters.query)}">
       </section><div id="paper-results" class="section row-list" aria-live="polite"></div>`;
   }
 
   function sourceLink(page, label, kind = '') {
-    if (pdf && location.protocol === 'file:') {
+    if (!pdf) return `<a class="button ${kind}" href="${original}#page=${page}" target="_blank" rel="noopener">${label}</a>`;
+    if (location.protocol === 'file:') {
       return `<a class="button ${kind}" href="${pdf}#page=${page}" target="_blank" rel="noopener">${label}</a>`;
     }
     return `<button class="button ${kind}" type="button" data-paper-page="${page}">${label}</button>`;
@@ -112,7 +126,7 @@ function createExamPapers(subject) {
         ${paper.volume === '112' ? '<p class="muted">原集将两份残卷合编，附加题为其中题号重叠的部分。</p>' : ''}
         <section class="section row-list">${paper.questions.map(question => row(inlineQuestions.find(item => item.id === root + '/' + question.id), '第 ' + question.page + ' 页')).join('')}</section>`;
       return heading(paper.title, `卷 ${paper.id} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
-        `<div class="actions">${sourceLink(paper.first, '打开整套试卷', 'primary')}${pdf ? sourceLink(paper.answer, '打开答案页') : '<button class="button" type="button" data-paper-open>选取已下载的 PDF</button>'}</div>
+        `<div class="actions">${archived.has('archive-' + paper.id) ? button('quiz-exam/archive-' + paper.id, '按整卷做题', 'primary') : ''}${sourceLink(paper.first, '查看整卷 PDF')}${sourceLink(paper.answer, '查看答案页')}</div>
          <section class="section row-list">${paper.questions.map(question => {
            const id = root + '/' + question.id;
            const status = state.done.includes(id) ? '已完成' : state.saved.includes(id) ? '待复习' : '第 ' + question.page + ' 页';
@@ -125,24 +139,23 @@ function createExamPapers(subject) {
     const question = paper.questions[index];
     const method = subject.archiveMethods[question.method];
     const solution = subject.archiveSolutions[paper.volume + '/' + question.key];
+    const archive = archiveByLabel.get('archive-' + paper.id + '/' + question.label);
+    const promptImage = question.promptImage ?? archive?.promptImage ?? question.preview;
+    const answerImage = question.answerImage ?? archive?.answerImage;
     state.lastPaper = route;
     persist();
     const progress = `<span class="row-meta">${index + 1} / ${paper.questions.length}</span>`;
     return heading(method ? question.label + ' · ' + method.title : question.label, `卷 ${paper.volume ?? paper.id} · ${paper.title}`, `<p class="breadcrumb"><a href="#papers">历年真题</a> / <a href="#${root}">本卷目录</a></p>`) +
       `<article class="article">
-        ${method ? `<p class="muted">${safe(question.source)}</p>
-        ${paperImage(question.promptImage, question.label + '原题')}
-        <details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>
-        <details><summary>查看参考答案${solution ? '与分步解析' : ''}</summary>
-          ${solution ?? ''}${paperImage(question.answerImage, question.label + '参考答案')}
+        ${promptImage ? `<p class="muted">${safe(question.source ?? archive?.source ?? '原题 · PDF 第 ' + question.page + ' 页')}</p>
+          ${paperImage(promptImage, question.label + '原题')}` :
+          `<p>本题见原卷第 ${question.page} 页。</p>${sourceLink(question.page, '查看原卷题面', 'primary')}`}
+        ${method ? `<details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>` : ''}
+        <details><summary>${answerImage ? (solution ? '查看答案与分步解析' : '查看参考答案') : '查看原卷答案页'}</summary>
+          ${solution ?? ''}${answerImage ? paperImage(answerImage, question.label + '参考答案') :
+            `<p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '查看答案页')}`}
         </details>
-        <p>${button(question.topic, '回看对应考点')}</p>` : `
-        <p>题目在原 PDF 第 ${question.page} 页，按原卷题号查找。跨页题请继续往下读。</p>
-        <div class="actions">${sourceLink(question.page, '打开题目页', 'primary')}
-          <a class="button" href="${original}" target="_blank" rel="noopener">下载官方 PDF</a>
-        </div>
-        <p class="muted paper-source" data-paper-file-label>${safe(pdfName || '题源：fa_555 等编，大邮数学集 v1.5.0')}</p>
-        <details><summary>做完后查看原卷答案</summary><p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '打开答案页')}</details>`}
+        ${noteTitles.has(question.topic) ? button(question.topic, '回看对应考点') : ''}
       </article>
       <div class="actions article-actions paper-actions">
         <div class="actions">${['saved','done'].map(key => {
@@ -283,6 +296,7 @@ function createExamPapers(subject) {
   return {
     count: papers.length, questionCount: papers.reduce((count, paper) => count + paper.questions.length, 0),
     view, renderList, bind, marked, sourceLink, original, findQuestions,
+    catalogQuestions: query => catalog.filter(item => matchingQuestion(item, query)),
     get fileName() { return pdfName; },
   };
 }

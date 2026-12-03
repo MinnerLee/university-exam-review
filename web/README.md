@@ -16,6 +16,7 @@
     ├── subjects.json             科目、笔记、题库、卷源与计分配置
     ├── build.mjs                 构建入口与 Markdown、KaTeX 预渲染
     ├── quiz-bank.rs              数分小测生成器
+    ├── quiz-facets.rs            两科自编题难度、题型、考点和单选题量统计
     ├── linalg-quiz.rs            旧线代题的 Rust 生成器
     ├── linalg-questions.txt      线代自编题题源与逐题验算表达式
     ├── validate-linalg-quiz.py   线代自编题验算与 JSON 生成
@@ -42,14 +43,7 @@ python web/validate-linalg-quiz.py
 node web/build.mjs
 ```
 
-线代验算脚本从题源生成 `web/linalg-custom-quiz-data.json`。构建加载这份 JSON 并预渲染公式，同时通过 `rustc` 编译旧线代题库，供已有草稿和旧链接引用。修改旧数分小测源码时，可单独重建旧题库。
-
-```sh
-rustc --edition=2021 web/quiz-bank.rs -o quiz-bank
-./quiz-bank web/dist/quiz-bank.js
-```
-
-Windows 编译时可指定 `-o quiz-bank.exe`，再运行 `.\quiz-bank.exe web/dist/quiz-bank.js`。
+线代验算脚本从题源生成 `web/linalg-custom-quiz-data.json`。构建时通过 Rust 自动重建数分小测、校验小测考点锚点，并生成历史线代题供旧草稿和旧链接使用。两科的 `subject.customFacets` 由同一次构建生成，提供有效自编题的总数、各难度、题型、考点和各档可抽单选题数。修改题库后运行 `node web/build.mjs` 即可同步页面数据。
 
 ## 路由和学习记录
 
@@ -72,7 +66,7 @@ Windows 编译时可指定 `-o quiz-bank.exe`，再运行 `.\quiz-bank.exe web/d
 
 线性代数笔记按《线性代数与几何（第 2 版）》的九章顺序编排。例题库可按教材章节和题源查找。收录《大邮数学集》卷 98–118 的 21 套期末卷，共 348 道原卷条目。线代小测可抽原卷单选或自编单选，整卷自测支持全部 21 套。题面与参考答案均有离线截图。
 
-「考点题型复习」把讲解卡与笔记例题放在同一个目录。数分沿用 Markdown 的题型分组，线代按教材章节分组。线代「考试自测」支持按题源、章节和各题型题量随机组卷，也可以跨原卷手选题目。自组卷继续沿用考试自测的草稿、答案核对与成绩记录。
+「考点题型复习」把讲解卡与笔记例题放在同一个目录。数分与线代均按各自教材章节组织。数分的「按教材节次找原例题」表格关联原有例题，定积分真题则从笔记的题目、答案与解析生成单题页面。线代「考试自测」支持按题源、章节和各题型题量随机组卷，也可以跨原卷手选题目。自组卷继续沿用考试自测的草稿、答案核对与成绩记录。
 
 重建线代真题时，在仓库根目录运行 `python web/build-linalg-archive.py 大邮数学集-1.5.0.pdf`，需要 `pypdf`、`pypdfium2` 与 `Pillow`。脚本从 PDF 按原题号裁图并生成 Markdown 卷册。维护题型和解题提示时编辑 `exams/linalg/topics.json`，维护逐题解析时编辑 `exams/linalg/solutions.md`。最后运行 `node web/build.mjs` 生成网站数据。
 

@@ -78,7 +78,7 @@ function createExamPractice(subject, chapterByTopic, quiz) {
       items.forEach((item, index) => {
         const label = group + '第 ' + (index + 1) + ' 题';
         const number = String(questions.length + 1);
-        if (item.volume) {
+        if (item.promptImage) {
           questions.push({ ...item, id: number, originId: item.id, group, label });
           return;
         }
@@ -143,11 +143,8 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     }).join('');
     const card = paper => {
       const draft = progress.drafts[paper.id];
-      const created = draft?.createdAt ? ' · ' + safe(new Date(draft.createdAt).toLocaleString('zh-CN')) : '';
-      return '<a class="card" href="#quiz-exam/' + paper.id + '"><h2>' + safe(paper.title) +
-        '</h2><p>' + paper.questions.length + ' 题 · ' +
-        (draft?.phase === 'review' ? '继续核对' : draft?.phase === 'done' ? '查看成绩' :
-          draft ? '继续作答' : '开始作答') + created + '</p></a>';
+      const status = draft?.phase === 'review' ? '继续核对' : draft?.phase === 'done' ? '查看成绩' : draft ? '继续作答' : '开始作答';
+      return `<a class="exam-paper-row" href="#quiz-exam/${paper.id}"><strong>${safe(paper.title)}</strong><span>${paper.questions.length} 题</span><b>${status} →</b></a>`;
     };
     const groups = new Map();
     for (const paper of papers) {
@@ -160,19 +157,17 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     const composed = [...paperById.values()].filter(paper => paper.id.startsWith('composed-')).reverse();
     const mistakes = subject.textbookOrder ? [...performance().missed].filter(key => /^LA-\d{3}$/.test(key))
       .map(key => currentBank.find(item => item.id === key)).filter(Boolean) : [];
-    const customPractice = subject.textbookOrder && currentBank.length
-      ? button('quiz-exam/compose-custom', '自编题随机练')
-      : '';
-    const composePanel = composer.available ? `<section class="article section exam-build-panel"><h2>组卷练习</h2>
-      <div class="actions">${button('quiz-exam/compose-random', '随机抽题', 'primary')}${button('quiz-exam/compose-manual', '自己组卷')}${customPractice}</div>
-      ${composed.length ? `<details><summary>我的组卷（${composed.length} 套）</summary><div class="example-sources">${composed.map(card).join('')}</div></details>` : ''}</section>` : '';
-    return composePanel + (canMock ? '<section class="exam-paper-group"><h2>自编模拟卷</h2><p>' + mockInfo + '。</p>' +
-      '<a class="button primary" href="#quiz-exam/' + mockId + '">' +
-      (progress.drafts[mockId]?.phase === 'done' ? '查看模拟卷成绩' : progress.drafts[mockId] ? '继续自编模拟卷' : '生成自编模拟卷') +
-      '</a></section>' : '') + [...groups].map(([title, set]) => '<section class="exam-paper-group"><h2>' + title +
-      '</h2><div class="example-sources">' + set.map(card).join('') + '</div></section>').join('') +
-      '<section class="article section"><h2>考试记录</h2>' +
-      (history ? '<ul>' + history + '</ul>' : '<p>完成核对后保存本次成绩。</p>') + '</section>' +
+    const buildOptions = [
+      ...(composer.available ? [['compose-random','随机抽题','设置范围和各题型数量'], ['compose-manual','自己组卷','逐题预览和勾选']] : []),
+      ...(canMock ? [[mockId, progress.drafts[mockId]?.phase === 'done' ? '查看模拟卷成绩' : progress.drafts[mockId] ? '继续模拟卷' : '自编模拟卷', mockInfo]] : [])
+    ];
+    return (buildOptions.length ? `<section class="quiz-exam-build"><h2>组卷练习</h2><div class="exam-build-choices">${buildOptions.map(([route,title,description]) =>
+      `<a href="#quiz-exam/${route}"><strong>${safe(title)} <span aria-hidden="true">→</span></strong><small>${safe(description)}</small></a>`).join('')}</div>
+      ${composed.length ? `<details class="exam-year"><summary>我的组卷 <small>${composed.length} 套</small></summary>${composed.map(card).join('')}</details>` : ''}</section>` : '') +
+      (groups.size ? `<section class="exam-catalogue"><h2>历年整卷</h2>${[...groups].map(([title,set],i) =>
+        `<details class="exam-year" ${i === 0 ? 'open' : ''}><summary>${safe(title)} <small>${set.length} 套</small></summary>${set.map(card).join('')}</details>`).join('')}</section>` : '') +
+      '<details class="exam-year exam-history"><summary>考试记录 <small>' + progress.results.length + ' 次</small></summary>' +
+      (history ? '<ul>' + history + '</ul>' : '<p>完成核对后保存本次成绩。</p>') + '</details>' +
       (mistakes.length ? '<section class="article section"><h2>线代自编错题</h2><div class="row-list">' +
         mistakes.map(item => row({...item, title:item.id + ' · ' + item.title},item.difficulty)).join('') + '</div></section>' : '');
   }
@@ -236,15 +231,18 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     const draft = progress.drafts[paperId] ?? { phase: 'answer', answers: {}, scores: {} };
     const questions = questionList(paper);
     const total = questions.reduce((sum, q) => sum + q.points, 0);
+    const answered = questions.filter(q => draft.answers[q.id]?.trim()).length;
     const score = draft.phase === 'done' ? '<p><strong>' + draft.score + ' / ' + total + ' 分</strong></p>' : '';
     const scoringNote = paper.unofficialScoring ?
       '<p class="muted">原卷分值未收录，自测按每题 1 分计。</p>' : '';
     const rules = draft.phase === 'review' ?
       '<p>选择题自动判分。其余题按参考解答自评，可以给步骤分。</p>' : '';
     return header + '<div class="exam-practice" data-exam-paper="' + paperId + '">' + message + scoringNote + score + rules +
+      `<div class="exam-track"><strong>${draft.phase === 'answer' ? '答题进度' : draft.phase === 'review' ? '核对答案' : '本次成绩'}</strong><span data-exam-counter>已答 ${answered} / ${questions.length} 题</span>
+      <progress class="quiz-progress" value="${answered}" max="${questions.length}" aria-label="整卷已答题数"></progress></div>` +
       '<nav class="paper-suite-nav" aria-label="本卷题号">' +
       questions.map(q => '<button type="button" class="button" data-exam-jump="' + q.id +
-        '" aria-label="' + safe(q.label) + '">' + (paperId === mockId ? questions.indexOf(q) + 1 : q.id) + '</button>').join('') + '</nav>' +
+        '" data-answered="' + Boolean(draft.answers[q.id]?.trim()) + '" aria-label="' + safe(q.label) + (draft.answers[q.id]?.trim() ? ' 已作答' : ' 未作答') + '">' + (paperId === mockId ? questions.indexOf(q) + 1 : q.id) + '</button>').join('') + '</nav>' +
       paper.groups.map(([group, , pts]) => '<section class="section paper-suite"><h2>' + safe(group) +
         '（' + pts + ' 分）</h2>' + questions.filter(q => q.group === group).map(q => question(q, draft, paper)).join('') +
         '</section>').join('') + '<div class="actions quiz-actions">' +
@@ -276,6 +274,18 @@ function createExamPractice(subject, chapterByTopic, quiz) {
         if (!control.value || !control.validity.valid) delete draft.scores[examScore];
         else draft.scores[examScore] = control.valueAsNumber;
       }
+      draft.updatedAt = Date.now();
+      if (examAnswer || examChoice) {
+        const answered = Object.values(draft.answers).filter(value => value.trim()).length;
+        const meter = region.querySelector('progress');
+        meter.value = answered;
+        region.querySelector('[data-exam-counter]').textContent = `已答 ${answered} / ${meter.max} 题`;
+        const jump = region.querySelector('[data-exam-jump="' + (examAnswer || examChoice) + '"]');
+        const filled = Boolean(draft.answers[examAnswer || examChoice]?.trim());
+        jump.dataset.answered = String(filled);
+        jump.setAttribute('aria-label', jump.getAttribute('aria-label').replace(/ (已作答|未作答)$/, '') + (filled ? ' 已作答' : ' 未作答'));
+        region.querySelector('.exam-submit-check')?.remove();
+      }
       save();
     });
     main.addEventListener('click', event => {
@@ -291,7 +301,21 @@ function createExamPractice(subject, chapterByTopic, quiz) {
       const draft = draftFor(paper.id);
       const questions = questionList(paper);
       notice = '';
-      if (control.dataset.examAction === 'submit' && draft.phase === 'answer') {
+      if (control.dataset.examAction === 'finish-missing') {
+        region.querySelector('.exam-submit-check')?.remove();
+        const missing = questions.find(q => !draft.answers[q.id]?.trim());
+        region.querySelector('[data-exam-answer="' + missing?.id + '"], [data-exam-choice="' + missing?.id + '"]')?.focus();
+        return;
+      }
+      if (['submit', 'confirm-submit'].includes(control.dataset.examAction) && draft.phase === 'answer') {
+        const missing = questions.filter(q => !draft.answers[q.id]?.trim()).length;
+        if (missing && control.dataset.examAction === 'submit') {
+          region.querySelector('.exam-submit-check')?.remove();
+          const bar = control.closest('.quiz-actions');
+          bar.insertAdjacentHTML('beforebegin', `<section class="exam-submit-check"><p role="status">还有 ${missing} 题未作答，交卷后这些题将计 0 分。</p><div class="actions">${action('返回未答题','finish-missing','primary')}${action('仍然交卷','confirm-submit')}</div></section>`);
+          region.querySelector('[data-exam-action="finish-missing"]').focus();
+          return;
+        }
         draft.phase = 'review';
         questions.filter(q => !q.accepted && !draft.answers[q.id]?.trim()).forEach(q => { draft.scores[q.id] = 0; });
       }
@@ -325,10 +349,18 @@ function createExamPractice(subject, chapterByTopic, quiz) {
           replacement.questionIds = draft.questionIds;
         }
       }
+      if (progress.drafts[paper.id]) progress.drafts[paper.id].updatedAt = Date.now();
       save();
       route();
       main.focus({ preventScroll: true });
     });
   }
-  return { view, bind, refreshComposer: form => composer.update(form), available: papers.length > 0 || canMock };
+  return { view, bind, paperCount: papers.length,
+    get latestDraft() {
+      const entry = Object.entries(progress.drafts).filter(([id,draft]) => paperById.has(id) && draft.phase !== 'done')
+        .sort(([,a],[,b]) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0))[0];
+      if (!entry) return null;
+      return {id:entry[0], title:paperById.get(entry[0]).title, phase:entry[1].phase};
+    },
+    refreshComposer: form => composer.update(form), available: papers.length > 0 || canMock || composer.available };
 }

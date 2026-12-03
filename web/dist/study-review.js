@@ -11,14 +11,20 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   const types = [...curated, ...notesExamples.map(entry => {
     const topic = entry.topic ?? [...entry.solution.matchAll(/href="#([\w-]+)"/g)].map(match => match[1])
       .find(id => byId.has(id) && !id.startsWith('example-'));
-    const group = groupByExample.get(entry.id) ?? chapterByTopic.get(topic)?.title ?? '课程导读';
+    const chapter = chapterByTopic.get(topic)?.title;
+    const group = subject.textbook ? chapter ?? '专题例题' : groupByExample.get(entry.id) ?? chapter ?? '课程导读';
     if (topic && !groupByTopic.has(topic)) groupByTopic.set(topic, group);
-    return { ...entry, topic, group, prompt: entry.html, source: entry.practiceExample ? '原创变式' : '笔记例题' };
+    return { ...entry, topic, group, prompt: entry.html,
+      source: entry.source ?? (entry.practiceExample ? '原创变式' : '笔记例题') };
   })];
-  for (const title of groupByExample.values()) sections.set(title, []);
+  const groupOrder = subject.textbook
+    ? [...new Set(chapterByTopic.values())].map(chapter => chapter.title)
+    : groupByExample.values();
+  for (const title of groupOrder) sections.set(title, []);
   for (const item of types) {
-    const title = item.group ?? groupByExample.get(item.relatedExample) ?? groupByTopic.get(item.topic) ??
-      chapterByTopic.get(item.topic)?.title ?? '专题例题';
+    const topicTitle = chapterByTopic.get(item.topic)?.title;
+    const title = item.group ?? (subject.textbook ? topicTitle : groupByExample.get(item.relatedExample)) ??
+      groupByTopic.get(item.topic) ?? topicTitle ?? '专题例题';
     if (!sections.has(title)) sections.set(title, []);
     sections.get(title).push(item);
   }
@@ -26,6 +32,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   const questions = new Map(subject.papersIndex.flatMap(paper =>
     paper.questions.map(question => [paper.id + '/' + question.id, { paper, question }])));
   let mode = 'explain';
+  let selectedGroup = sections.keys().next().value;
   let indexScroll = 0;
   let indexOpen = !matchMedia('(max-width: 940px)').matches;
 
@@ -56,6 +63,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
     const topicLink = item.topic ? `<a class="flow-note-link" href="#${item.topic}">回看相关考点</a>` : '';
     const cue = note ? note.cue : safe(item.cue);
     const title = topicLabel(item.title);
+    const answer = item.answer ? `<div class="flow-answer"><strong>答案</strong>${item.answer}</div>` : '';
     return `<section class="flow-card" id="flow-${item.id}" aria-labelledby="flow-title-${item.id}">
       <header class="flow-card-header">
         <div><p class="flow-source">${safe(source)}</p><h2 id="flow-title-${item.id}">${safe(title)}</h2></div>
@@ -69,11 +77,13 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
         </figure>` : ''}
         <div class="flow-text">
           <div class="flow-prompt">${item.prompt}</div>
-          <div class="flow-explanation">
+          <button class="button flow-reveal" aria-expanded="false" aria-controls="explain-${item.id}" type="button" data-flow-reveal>查看答案与解析</button>
+          <div class="flow-explanation" id="explain-${item.id}">
             ${cue ? `<p class="flow-cue">${cue}</p>` : ''}
-            <h3>解题步骤</h3>
+            ${note ? answer : ''}
+            <h3>${note && answer ? '解析' : '解题步骤'}</h3>
             ${note ? `<div class="flow-note-steps">${note.solution}</div>` : `<ol class="flow-steps">${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>`}
-            ${item.answer ? `<div class="flow-answer"><strong>答案</strong>${item.answer}</div>` : ''}
+            ${note ? '' : answer}
             ${item.pitfall ? `<div class="flow-pitfall"><strong>易错点</strong>${item.pitfall}</div>` : ''}
             ${topicLink}
           </div>
@@ -85,6 +95,12 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   function view(active) {
     if (!types.length) return heading('考点题型复习') + '<p>这里暂时没有题型讲解。</p>';
     const checked = mastered();
+    if (active) {
+      for (const [title, groupItems] of sections) {
+        if (groupItems.some(item => item.id === active)) { selectedGroup = title; break; }
+      }
+    }
+    const items = sections.get(selectedGroup);
     const count = types.filter(item => checked.has(item.id)).length;
     return `<div class="flow-review" data-flow-mode="${mode}">
       <header class="flow-cover">
@@ -92,18 +108,21 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
         <div class="flow-progress"><span data-flow-count aria-live="polite">已掌握 ${count} / ${types.length}</span><progress data-flow-progress max="${types.length}" value="${count}" aria-label="题型掌握进度"></progress></div>
       </header>
       <div class="flow-toolbar">
+        <label class="flow-group-picker">考点分组<select data-flow-group>${[...sections].map(([title, groupItems]) => `<option value="${safe(groupItems[0].id)}"${title === selectedGroup ? ' selected' : ''}>${safe(title)}（${groupItems.length} 题）</option>`).join('')}</select></label>
         <div class="flow-modes" role="group" aria-label="复习模式">${Object.entries(modes).map(([key, title]) =>
           `<button type="button" class="button" aria-pressed="${mode === key}" data-flow-mode-button="${key}">${title}</button>`).join('')}</div>
-        <button class="button" type="button" data-flow-print>打印讲义</button>
+        <button class="button flow-print" type="button" data-flow-print>打印讲义</button>
       </div>
       <div class="flow-layout">
         <nav class="flow-index" aria-label="题型目录">
-          <details ${indexOpen ? 'open' : ''}><summary>题型目录</summary>
-          <div class="flow-index-scroll" tabindex="0" role="region" aria-label="滚动查看全部题型">
-            ${[...sections].map(([title, items]) => `<h3>${safe(title)}</h3><ul>${items.map(item => `<li><a href="#study-review/${item.id}" ${active === item.id ? 'aria-current="location"' : ''}>${safe(topicLabel(item.title))}</a><span data-flow-marker="${item.id}" ${checked.has(item.id) ? '' : 'hidden'}>已掌握</span></li>`).join('')}</ul>`).join('')}
+          <details ${indexOpen ? 'open' : ''}><summary>本组题目 <span>${items.length} 题</span></summary>
+          <div class="flow-index-scroll" tabindex="0" role="region" aria-label="滚动查看本组题目">
+            <ol>${items.map(item => `<li><a href="#study-review/${item.id}" ${(active ?? items[0].id) === item.id ? 'aria-current="location"' : ''}>${safe(topicLabel(item.title))}</a><span data-flow-marker="${item.id}" ${checked.has(item.id) ? '' : 'hidden'}>已掌握</span></li>`).join('')}</ol>
           </div></details>
         </nav>
-        <div class="flow-cards">${[...sections].map(([title, items]) => `<div class="flow-group"><h2>${safe(title)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}</div>`).join('')}</div>
+        <div class="flow-cards"><div class="flow-group"><h2>${safe(selectedGroup)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}</div>
+          ${[...sections.keys()].indexOf(selectedGroup) + 1 < sections.size ? `<a class="button flow-next" href="#study-review/${[...sections.values()][[...sections.keys()].indexOf(selectedGroup) + 1][0].id}">进入下一组考点 →</a>` : ''}
+        </div>
       </div>
       <dialog class="flow-image-dialog" aria-labelledby="flow-image-title">
         <div class="flow-dialog-head"><h2 id="flow-image-title">原题截图</h2><button type="button" class="button" data-flow-close autofocus>返回讲义</button></div>
@@ -126,6 +145,20 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   }
 
   function bind(main, isActive) {
+    window.addEventListener('beforeprint', () => {
+      const sheet = main.querySelector('.flow-review');
+      if (!isActive() || !sheet || sheet.querySelector('.flow-print-all')) return;
+      const print = document.createElement('div');
+      print.className = 'flow-print-all';
+      const checked = mastered();
+      print.innerHTML = [...sections].map(([title,items]) => `<h2>${safe(title)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}`).join('');
+      for (const node of print.querySelectorAll('[id]')) node.removeAttribute('id');
+      for (const image of print.querySelectorAll('img')) image.loading = 'eager';
+      sheet.append(print);
+    });
+    window.addEventListener('afterprint', () => {
+      if (isActive()) main.querySelector('.flow-print-all')?.remove();
+    });
     main.addEventListener('scroll', event => {
       if (isActive() && event.target.matches?.('.flow-index-scroll')) indexScroll = event.target.scrollTop;
     }, true);
@@ -134,6 +167,17 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
     }, true);
     main.addEventListener('click', event => {
       if (!isActive()) return;
+      const reveal = event.target.closest('[data-flow-reveal]');
+      if (reveal) {
+        const opened = reveal.getAttribute('aria-expanded') === 'true';
+        reveal.setAttribute('aria-expanded', String(!opened));
+        reveal.textContent = opened ? '查看答案与解析' : '收起答案与解析';
+        return;
+      }
+      if (event.target.closest('.flow-index a') && matchMedia('(max-width: 940px)').matches) {
+        indexOpen = false;
+        main.querySelector('.flow-index details').open = false;
+      }
       const currentLink = event.target.closest('.flow-index a[aria-current]');
       if (currentLink?.hash === location.hash) {
         event.preventDefault();
@@ -160,6 +204,11 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
     });
     main.addEventListener('change', event => {
       if (!isActive()) return;
+      if (event.target.hasAttribute('data-flow-group')) {
+        indexScroll = 0;
+        location.hash = hrefFor('study-review/' + event.target.value);
+        return;
+      }
       const id = event.target.dataset.flowMastery;
       if (!id) return;
       const checked = mastered();

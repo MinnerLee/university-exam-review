@@ -1,12 +1,18 @@
 function createExamComposer(subject, chapterByTopic, performance) {
   const kinds = { choice: '选择题', fill: '填空题', written: '解答题', proof: '证明题' };
-  const archived = subject.archiveExamPapers.filter(paper => paper.volume);
+  const archived = subject.archiveExamPapers;
   const pool = [
-    ...archived.flatMap(paper => paper.questions.map(question => ({
-      ...question, id: paper.id + ':' + question.id, volume: paper.volume,
-      originalRoute: 'paper/' + paper.id + '/' + question.id,
-      title: '卷 ' + paper.volume + ' · ' + question.label + ' · ' + (subject.archiveMethods[question.method]?.title ?? ''),
-    }))),
+    ...archived.flatMap(paper => {
+      const index = subject.papersIndex.find(item => 'archive-' + item.id === paper.id);
+      return paper.questions.map(question => {
+        const original = index?.questions.find(item => item.label === question.label);
+        return {
+          ...question, id: paper.id + ':' + question.id, volume: paper.volume,
+          originalRoute: original ? 'paper/' + index.id + '/' + original.id : 'paper/' + paper.id + '/' + question.id,
+          title: ['卷 ' + (paper.volume ?? index?.id ?? paper.id), question.label, subject.archiveMethods[question.method]?.title].filter(Boolean).join(' · '),
+        };
+      });
+    }),
     ...subject.customQuizBank.map(question => ({ ...question, origin: '自编题', points: 5 })),
   ];
   const byId = new Map(pool.map(item => [item.id, item]));
@@ -55,17 +61,17 @@ function createExamComposer(subject, chapterByTopic, performance) {
     return heading(title, manual ? '勾选试卷里的题目，选好后开始答题。' : '选择题源和章节，再设置各种题型的数量。',
       '<p class="breadcrumb"><a href="#quiz">随堂测验</a> / <a href="#quiz-exam">考试自测</a></p>') +
       `<form id="exam-compose" class="article" data-manual="${manual}" data-custom="${custom}">
-        <div class="quiz-settings compose-filters">
+        <h2>选题范围</h2><div class="quiz-settings compose-filters">
           <label>题源<select data-compose-filter="source">${options([['','全部题源'],['archive','历年真题'],['custom','自编题']], filters.source)}</select></label>
           <label>教材章节<select data-compose-filter="chapter">${options([['','全部章节'],...chapters.map(chapter => [chapter.id, chapter.title])], filters.chapter)}</select></label>
           <label>考点<select data-compose-filter="topic">${options(topics(filters.chapter), filters.topic)}</select></label>
           <label>自编题难度<select data-compose-filter="level"${filters.source==='archive'?' disabled':''}>${options([['','全部难度'],['1','L1'],['2','L2'],['3','L3']], filters.level)}</select></label>
           <label>做题记录<select data-compose-filter="priority">${options([['','全部题目'],['unseen','仅抽未做题'],['missed','错题优先']], filters.priority)}</select></label>
           ${manual ? `<label>题型<select data-compose-filter="kind">${options([['','全部题型'],...choices()], filters.kind)}</select></label>
-          <label>搜索题目<input type="search" data-compose-filter="query" value="${safe(filters.query)}" placeholder="例如「卷 99」或「正定」"></label>` : ''}
+          <label>搜索题目<input type="search" data-compose-filter="query" value="${safe(filters.query)}" placeholder="题名、卷号或关键词"></label>` : ''}
         </div>
         ${manual ? '' :
-          `<div class="actions quiz-settings">${choices().map(([kind, label]) => `<label>${label}
+          `<h2>各题型数量</h2><div class="quiz-settings compose-counts">${choices().map(([kind, label]) => `<label>${label}
             <input type="number" data-compose-count="${kind}" min="0" max="50" step="1" value="${(custom ? {choice:4,fill:2,written:2,proof:2} : {choice:8,fill:6,written:6})[kind] ?? 0}">
             <small data-compose-available="${kind}"></small></label>`).join('')}</div>`}
         <div class="actions compose-actions"><button type="submit" class="button primary">${manual ? '开始组卷作答' : '抽题并开始作答'}</button>
@@ -81,9 +87,20 @@ function createExamComposer(subject, chapterByTopic, performance) {
     const items = matching(filters);
     const { missed } = performance();
     if (!manual) {
+      let total = 0;
+      let shortage = '';
       for (const label of form.querySelectorAll('[data-compose-available]')) {
-        label.textContent = `可抽 ${items.filter(item => item.kind === label.dataset.composeAvailable).length} 道`;
+        const kind = label.dataset.composeAvailable;
+        const count = items.filter(item => item.kind === kind).length;
+        const input = form.querySelector(`[data-compose-count="${kind}"]`);
+        const requested = Number(input.value);
+        total += requested;
+        label.textContent = `可选 ${count} 题`;
+        if (!shortage && requested > count) shortage = `${kinds[kind]}可选 ${count} 题，请减少题数或放宽筛选。`;
+        if (!input.validity.valid) shortage = '每种题型请输入 0–50 之间的整数。';
       }
+      form.querySelector('#compose-status').textContent = shortage || (total < 1 || total > 50 ? '每套可选 1–50 题。' : `本卷共 ${total} 题`);
+      form.querySelector('[type="submit"]').disabled = Boolean(shortage) || total < 1 || total > 50;
       return;
     }
     if (filters.priority === 'missed') items.sort((left, right) => Number(missed.has(right.id))-Number(missed.has(left.id)));
@@ -91,11 +108,17 @@ function createExamComposer(subject, chapterByTopic, performance) {
       <div class="compose-result">
         <label><input type="checkbox" data-compose-pick="${safe(item.id)}"${selected.has(item.id) ? ' checked' : ''}>
         <span>${safe(item.title)}<small>${kinds[item.kind] ?? '解答题'} · ${safe(item.difficulty ?? item.origin ?? '历年真题')} · ${item.points} 分</small></span></label>
-        <a href="${hrefFor(item.originalRoute ?? item.id)}" target="_blank" rel="noopener">查看题目</a>
+        <details class="compose-preview"><summary>预览题面</summary>${item.promptImage ? paperImage(item.promptImage, item.title) : item.prompt + (item.kind === 'choice' ? '<ul>' + item.options.map(option => '<li>' + option.html + '</li>').join('') + '</ul>' : '')}</details>
       </div>`).join('') :
       '<p>没有找到符合筛选条件的题目。</p>';
     form.querySelector('[data-compose-more]').hidden = limit >= items.length;
-    form.querySelector('#compose-status').textContent = `已选 ${selected.size} 道 · 当前筛选 ${items.length} 道`;
+    updateSelection(form, items.length);
+  }
+
+  function updateSelection(form, count) {
+    form.querySelector('[type="submit"]').disabled = !selected.size || selected.size > 50;
+    form.querySelector('[data-compose-clear]').disabled = !selected.size;
+    form.querySelector('#compose-status').textContent = selected.size > 50 ? '每套最多 50 道题，请减少已选题目。' : `已选 ${selected.size} 道 · 匹配 ${count} 道`;
   }
 
   function random(pool, count) {
@@ -114,6 +137,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
       const form = input.closest('#exam-compose');
       if (!form) return;
       const { composeFilter, composePick } = input.dataset;
+      if (input.hasAttribute('data-compose-count')) update(form);
       if (composeFilter) {
         const filters = filtersFor(form);
         filters[composeFilter] = input.value;
@@ -128,7 +152,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
       if (composePick) {
         if (input.checked) selected.add(composePick);
         else selected.delete(composePick);
-        form.querySelector('#compose-status').textContent = `已选 ${selected.size} 道 · 当前筛选 ${matching(manualFilters).length} 道`;
+        updateSelection(form, matching(manualFilters).length);
       }
     });
     main.addEventListener('click', event => {
@@ -177,5 +201,5 @@ function createExamComposer(subject, chapterByTopic, performance) {
     limit = batch;
     return view(manual, custom);
   }
-  return { available: archived.length > 0, open, update, bind, select: ids => ids.map(id => byId.get(id)) };
+  return { available: pool.some(item => !item.legacy), open, update, bind, select: ids => ids.map(id => byId.get(id)) };
 }
