@@ -197,7 +197,11 @@
           "riemann-sum-exams",
           "riemann-sum-exams-followup",
           "integral-inequality-exams",
-          "integral-estimate-symmetry-exams"
+          "integral-estimate-symmetry-exams",
+          "integral-mean-value-exams",
+          "fundamental-integral-exams",
+          "variable-integral-derivative-exams",
+          "variable-integral-limit-exams"
         ],
         "archiveChapters": {
           "one-integral": "integral-calculus",

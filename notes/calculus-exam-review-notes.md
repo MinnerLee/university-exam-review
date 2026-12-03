@@ -21,7 +21,7 @@
 
 - **查公式**　[基本极限与无穷小](#basic-limits) · [基本求导](#differentiation) · [常用麦克劳林展开](#common-maclaurin) · [曲率公式](#curvature)
 - **找做法**　[分段点可导性](#derivative-definition) · [参数曲线求导](#curves) · [中值定理构造](#mean-value-proofs) · [函数描图](#function-graph)
-- **一元积分专题**　[定积分与可积性](#riemann-integral) · [微积分基本定理](#fundamental-integral-theorem) · [变限积分与分段点](#variable-integral-applications) · [和式化积分](#riemann-sum-limits) · [积分和极限真题](#riemann-sum-exams) · [积分不等式真题](#integral-inequality-exams) · [积分估计与对称真题](#integral-estimate-symmetry-exams) · [不定积分](#antiderivative-calculations)
+- **一元积分专题**　[定积分与可积性](#riemann-integral) · [微积分基本定理](#fundamental-integral-theorem) · [变限积分与分段点](#variable-integral-applications) · [和式化积分](#riemann-sum-limits) · [积分和极限真题](#riemann-sum-exams) · [积分不等式真题](#integral-inequality-exams) · [积分估计与对称真题](#integral-estimate-symmetry-exams) · [积分中值定理例题](#integral-mean-value-exams) · [微积分基本公式例题](#fundamental-integral-exams) · [变限积分求导例题](#variable-integral-derivative-exams) · [变限积分极限例题](#variable-integral-limit-exams) · [不定积分](#antiderivative-calculations)
 - **按题练习**　[46 道代表例题](#example-topics) · [期中串讲页码索引](#midterm-deck)
 
 <a name="textbook-intro"></a>
@@ -1509,11 +1509,53 @@ $\lvert x\rvert/(1+x^2)$ 是偶函数，在 $[0,1]$ 上 $\lvert x\rvert=x$。于
 
 由前题，$\ln(x+\sqrt{1+x^2})$ 是奇函数。乘上偶函数 $x^2$ 后仍是奇函数，所以第一项积分为零。剩下的 $y=\sqrt{1-x^2}$ 满足 $x^2+y^2=1$ 且 $y\ge0$，正好是单位圆的上半圆。积分等于半圆面积 $\pi\cdot 1^2/2=\pi/2$。
 
+<a name="integral-mean-value-exams"></a>
+
+#### 积分中值定理与罗尔定理｜3.1.21–3.1.22
+
+先把定积分除以区间长度，得到函数在这段区间上的平均高度。连续函数一定能取到这个高度。题目要求证明 $f'(\xi)=0$ 时，再找区间外的一个同高点。两个点必须不同，最后才可以用罗尔定理。
+
+两题所用的平均区间分别是 $[0,1]$ 与 $[2a/3,a]$。写完两点同高，还要写清它们为何分隔开，以及新闭区间仍满足连续、内部可导。参见[积分性质和中值定理](#integral-properties)。
+
+##### 3.1.21 把积分平均值变成两个同高点
+
+题源为《大邮分类集》题号 3.1.21 · 卷 28 · 八 · 原书 72 页。设函数 $f(x)$ 在 $[0,3]$ 上可导，且满足 $f(2)+f(3)=2\int_0^1 f(x)\,\mathrm{d}x$，证明：至少存在一点 $\xi \in (0,3)$，使得 $f'(\xi)=0$。
+
+**答案**　结论成立。
+
+**解析**
+
+**方法**　积分中值定理 + 介值定理 + 罗尔定理。
+
+1. $f(x)$ 在 $[0,3]$ 可导必连续。对 $f(x)$ 在 $[0,1]$ 上用积分中值定理，存在 $c \in [0,1]$ 使 $\int_0^1 f(x)\,\mathrm{d}x = f(c)$，故 $f(c) = \dfrac{f(2)+f(3)}{2}$。
+2. $\dfrac{f(2)+f(3)}{2}$ 介于 $f(2)$ 与 $f(3)$ 之间，由介值定理，存在 $d \in [2,3]$ 使 $f(d) = \dfrac{f(2)+f(3)}{2}$。
+3. 于是 $f(c)=f(d)$ 且 $0 \le c < d \le 3$，在 $[c,d]$ 上用罗尔定理，存在 $\xi \in (c,d) \subset (0,3)$ 使 $f'(\xi)=0$。
+
+这里 $[0,1]$ 与 $[2,3]$ 没有交点，所以即使两个取值发生在各自的端点，也能保证 $c<d$。
+
+##### 3.1.22 用积分平均值找到与左端同高的点
+
+题源为《大邮分类集》题号 3.1.22 · 卷 30 · 八 · 原书 78 页。设 $f(x)$ 在 $[0,a]$ 上连续，在 $(0,a)$ 内可导，且 $3\int_{\frac{2a}{3}}^a f(x)\,\mathrm{d}x = a f(0)$（$a>0$），求证：$\exists \xi \in (0,a)$，使 $f'(\xi)=0$。
+
+**答案**　结论成立。
+
+**解析**
+
+**方法**　积分中值定理 + 罗尔定理。
+
+1. 对 $f(x)$ 在 $\left[\frac{2a}{3},a\right]$ 上用积分中值定理，存在 $c \in \left[\frac{2a}{3},a\right]$ 使 $\int_{\frac{2a}{3}}^a f(x)\,\mathrm{d}x = \frac{a}{3}f(c)$。
+2. 代入已知条件得 $a f(c) = a f(0)$，因 $a>0$，故 $f(c)=f(0)$ 且 $0 < c \le a$。
+3. 在 $[0,c]$ 上用罗尔定理，存在 $\xi \in (0,c) \subset (0,a)$ 使 $f'(\xi)=0$。
+
+原条件除以 $a$ 后，左边正好是这段长为 $a/3$ 的区间上的平均值。$c\ge2a/3>0$ 保证罗尔定理有一个非空的开区间。
+
 <a name="fundamental-integral-theorem"></a>
 
 ### 3.2 微积分基本公式与基本定理
 
 教材印刷页 180–186。定积分求值用原函数的端点差，对累积量求导用变限积分公式，求不定积分要注明 $+C$。
+
+[3.2.1–3.2.6 原函数与基本公式](#fundamental-integral-exams) · [3.2.7–3.2.16 变限积分求导](#variable-integral-derivative-exams) · [3.2.17–3.2.33 变限积分极限](#variable-integral-limit-exams)
 
 **B 站配套**　[P38 原函数与不定积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=38) · [P47 变上限积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=47) · [P48 牛顿–莱布尼茨公式](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=48)
 
@@ -1694,6 +1736,512 @@ $$
 - **用平方和凑分子**（第 54 页）。$\frac1{\sin^2x\cos^2x}=\frac{\sin^2x+\cos^2x}{\sin^2x\cos^2x}=\sec^2x+\csc^2x$，积分为 $\tan x-\cot x+C$。
 
 > **交卷前检查。** 算定积分时看区间能否跨过原函数断点、是否忘记下端点。积分带根号时看是否先取绝对值。算不定积分时最后求一次导数，并补上 $+C$。
+
+<a name="fundamental-integral-exams"></a>
+
+#### 原函数与微积分基本公式｜3.2.1–3.2.6
+
+看到 $f'(g(x))$，先写 $u=g(x)$ 的取值范围，再把已知关系还原成关于 $f'(u)$ 的等式。积分得到一族原函数后，用初值确定常数。
+
+计算含未知函数的定积分时，把分部积分写成 $\int_a^b u\,\mathrm dv=[uv]_a^b-\int_a^b v\,\mathrm du$。优先让变限积分接受求导，让高阶导数降阶，或让幂次降一阶。检查两个端点的乘积，再决定边界项能否删去。参见[微积分基本定理](#fundamental-integral-theorem)与[两种基本积分法](#textbook-integral-methods)。
+
+##### 3.2.1 由复合形式的导数求原函数
+
+题源为《大邮数学集》v1.5.0 卷 26 · 一、3。设可导函数 $f$ 满足 $f'(\cos^2 x) = \sin^2 x$，且 $f(0)=0$。求 $f$ 在 $[0,1]$ 上的表达式。
+
+**答案**　$f(x) = x - \dfrac{1}{2}x^2,\ x \in [0,1]$。
+
+**解析**
+
+**方法**　换元消三角函数 + 积分定常数。
+
+令 $t = \cos^2 x \in [0,1]$，则 $f'(t) = 1-t$。两边积分得 $f(t) = t - \frac{1}{2}t^2 + C$，由 $f(0)=0$ 得 $C=0$。
+
+$\cos^2 x$ 遍历 $[0,1]$，所以 $f'(t)=1-t$ 在整个目标区间成立。对答案求导再令 $t=\cos^2 x$，可还原 $\sin^2 x$。
+
+##### 3.2.2 分部积分消去累积函数
+
+题源为《大邮分类集》题号 3.2.2 · 卷 21 · 四、2 · 原书 53 页。设 $f(x) = \int_2^{x^2} \frac{t}{\sqrt{1+t^3}}\,\mathrm{d}t$，求 $\int_0^{\sqrt{2}} x f(x)\,\mathrm{d}x$。
+
+**答案**　$-\dfrac{2}{3}$。
+
+**解析**
+
+**方法**　凑微分 + 分部积分消变限积分。
+
+$$\int_0^{\sqrt{2}} x f(x)\,\mathrm{d}x = \frac{1}{2}\Big[x^2 f(x)\Big]_0^{\sqrt{2}} - \frac{1}{2}\int_0^{\sqrt{2}} x^2 f'(x)\,\mathrm{d}x$$
+因 $f(\sqrt{2})=0$，边界项为 $0$。又 $f'(x) = \frac{x^2}{\sqrt{1+x^6}}\cdot 2x = \frac{2x^3}{\sqrt{1+x^6}}$，代入得：
+$$-\int_0^{\sqrt{2}} \frac{x^5}{\sqrt{1+x^6}}\,\mathrm{d}x = -\frac{1}{6}\Big[2\sqrt{1+x^6}\Big]_0^{\sqrt{2}} = -\frac{1}{3}(3-1) = -\frac{2}{3}$$
+
+做分部积分时取 $u=f(x)$、$\mathrm dv=x\,\mathrm dx$，所以 $v=x^2/2$。上端因为上下限重合而为零，下端因为 $x^2=0$ 而为零。最后一步取 $s=1+x^6$，从而 $\mathrm ds=6x^5\,\mathrm dx$，两个新端点为 $1$ 和 $9$。
+
+##### 3.2.3 内层一次函数的原函数
+
+题源为《大邮分类集》题号 3.2.3 · 卷 26 · 一、7 · 原书 65 页。设 $f(x)$ 的一个原函数是 $F(x)$，$a,b$ 是非零常数，则不定积分 $\int f(ax+b)\,\mathrm{d}x = \underline{\quad} + C$。
+
+**答案**　$\dfrac{1}{a}F(ax+b)$。
+
+**解析**
+
+**方法**　凑微分。
+
+$\int f(ax+b)\,\mathrm{d}x = \frac{1}{a}\int f(ax+b)\,\mathrm{d}(ax+b) = \frac{1}{a}F(ax+b)+C$。
+
+用求导验算。链式法则产生的因子 $a$ 与外面的 $1/a$ 抵消。要求 $a\ne0$ 且 $ax+b$ 落在 $F$ 的定义区间内。
+
+##### 3.2.4 从原函数回推被积函数
+
+题源为《大邮分类集》题号 3.2.4 · 卷 28 · 一、7 · 原书 71 页。若 $\mathrm{e}^{-x}$ 是 $f(x)$ 的原函数，则 $\int x^2 f(\ln x)\,\mathrm{d}x = \underline{\quad}$。
+
+**答案**　$-\dfrac{1}{2}x^2 + C$。
+
+**解析**
+
+**方法**　原函数求导得被积函数 + 直接积分。
+
+$f(x) = (\mathrm{e}^{-x})' = -\mathrm{e}^{-x}$，则 $f(\ln x) = -\frac{1}{x}$。原式 $= \int x^2\left(-\frac{1}{x}\right)\mathrm{d}x = -\int x\,\mathrm{d}x = -\frac{1}{2}x^2+C$。
+
+原式含 $\ln x$，所以结果取在 $x>0$ 上。
+
+##### 3.2.5 两次分部积分留下边界项
+
+题源为《大邮分类集》题号 3.2.5 · 卷 28 · 五 · 原书 71 页。设函数 $f(x)$ 在 $[0,\pi]$ 上存在二阶连续导数，且 $\int_0^\pi f(x)\sin x\,\mathrm{d}x + \int_0^\pi f''(x)\sin x\,\mathrm{d}x = 0$；$f(\pi)=2$。求 $f(0)$。
+
+**答案**　$-2$。
+
+**解析**
+
+**方法**　连续两次分部积分降阶抵消。
+
+$$\begin{aligned}
+\int_0^\pi f''(x)\sin x\,\mathrm{d}x &= \Big[f'(x)\sin x\Big]_0^\pi - \int_0^\pi f'(x)\cos x\,\mathrm{d}x \\
+&= -\Big[f(x)\cos x\Big]_0^\pi - \int_0^\pi f(x)\sin x\,\mathrm{d}x \\
+&= f(\pi) + f(0) - \int_0^\pi f(x)\sin x\,\mathrm{d}x
+\end{aligned}$$
+代回原式得 $f(\pi)+f(0)=0 \implies f(0)=-2$。
+
+##### 3.2.6 用分部积分建立降次递推
+
+题源为《大邮分类集》题号 3.2.6 · 卷 39 · 一、8 · 原书 100 页。设 $I_n = \int_0^1 (1-x)^n \mathrm{e}^{-x}\,\mathrm{d}x\ (n \ge 1)$，求 $I_n$ 与 $I_{n-1}$ 的递推关系。
+
+**答案**　$I_n = 1 - nI_{n-1}$。
+
+**解析**
+
+**方法**　分部积分降次。
+
+$$I_n = -\int_0^1 (1-x)^n\,\mathrm{d}(\mathrm{e}^{-x}) = -\Big[(1-x)^n\mathrm{e}^{-x}\Big]_0^1 + \int_0^1 \mathrm{e}^{-x}\big(-n(1-x)^{n-1}\big)\,\mathrm{d}x = 1 - nI_{n-1}$$
+
+$n\ge1$ 时，上端 $(1-1)^n$ 为零，下端取 $1$。若要从头递推，初值是 $I_0=\int_0^1e^{-x}\,\mathrm dx=1-e^{-1}$。
+
+<a name="variable-integral-derivative-exams"></a>
+
+#### 变限积分求导与连续性｜3.2.7–3.2.16
+
+先检查积分区间上的被积函数。上下限落在被积函数连续的区间内时，上限项等于「代入上限乘上限导数」，下限项等于「代入下限乘下限导数」后作减法。上限与下限在一点相等，只能确定该点的积分值为零。求该点的导数仍需比较两端变化。
+
+遇到隐函数，先从原关系确定目标点，再求一阶、二阶导数。遇到参数方程，在 $x'(t)\ne0$ 的区间内先作 $y'(t)/x'(t)$，再对参数求导并除以 $x'(t)$。遇到分段点，按「连续性 → 导数定义 → 导函数极限」检查。参见[变限积分求导公式](#variable-integral-derivative)与[反常积分](#textbook-improper)。
+
+##### 3.2.7 变上限隐函数的二阶导数
+
+题源为《大邮分类集》题号 3.2.7 · 卷 21 · 三、1 · 原书 52 页。设函数 $y=y(x)$ 由方程 $\int_{-1}^y \mathrm{e}^{-t^2}\,\mathrm{d}t - \ln x = 0$ 确定，求 $y''|_{x=1}$。
+
+**答案**　$-2\mathrm{e}^2 - \mathrm{e}$。
+
+**解析**
+
+**方法**　隐函数求导三步曲（定 $y$ $\to$ 求 $y'$ $\to$ 求 $y''$）。
+
+1. $x=1$ 时，$\int_{-1}^y \mathrm{e}^{-t^2}\,\mathrm{d}t = 0 \implies y(1)=-1$。
+2. 两边求导：$\mathrm{e}^{-y^2}y' - \frac{1}{x} = 0 \implies xy' = \mathrm{e}^{y^2}$，代入得 $y'(1)=\mathrm{e}$。
+3. 再求导：$y' + xy'' = \mathrm{e}^{y^2}\cdot 2yy'$，代入得 $\mathrm{e} + y''(1) = -2\mathrm{e}^2 \implies y''(1) = -2\mathrm{e}^2-\mathrm{e}$。
+
+因为 $e^{-t^2}>0$，积分以 $y$ 为上限时随 $y$ 严格递增，故初值唯一。含 $y$ 的指数再求导时必须乘 $2yy'$。
+
+##### 3.2.8 从积分级数读出九十九阶导数
+
+题源为《大邮分类集》题号 3.2.8 · 卷 67 · 一、4 · 原书 184 页。设函数 $f(x) = \int_0^x \frac{\sin t}{t}\,\mathrm{d}t$，求 $f^{(99)}(0)$。
+
+**答案**　$-\dfrac{1}{99}$。
+
+**解析**
+
+**方法**　麦克劳林展开 + 逐项积分 + 对比系数。
+
+$\frac{\sin t}{t} = \sum_{k=0}^\infty \frac{(-1)^k t^{2k}}{(2k+1)!}$，积分得 $f(x) = \sum_{k=0}^\infty \frac{(-1)^k x^{2k+1}}{(2k+1)(2k+1)!}$。令 $2k+1=99$ 得 $k=49$，$x^{99}$ 系数为 $-\frac{1}{99\cdot 99!} = \frac{f^{(99)}(0)}{99!}$。
+
+先把 $\sin t/t$ 在 $t=0$ 连续补为 $1$。正弦的幂级数在任意有限闭区间上可逐项积分。求九十九阶导数时，用该项系数乘 $99!$ 即可。
+
+##### 3.2.9 变限积分与参数二阶导数
+
+题源为《大邮分类集》题号 3.2.9 · 卷 23 · 一、5 · 原书 57 页。设函数 $y=f(x)$ 由参数方程 $\begin{cases}x=2+\ln t \\ y=\int_1^t \frac{\sin u}{u}\,\mathrm{d}u\end{cases}$ 确定，则 $\left.\frac{\mathrm{d}^2y}{\mathrm{d}x^2}\right|_{x=2} = \underline{\quad}$。
+
+**答案**　$\cos 1$。
+
+**解析**
+
+**方法**　参数方程二阶导公式。
+
+$x=2 \implies t=1$。$\frac{\mathrm{d}x}{\mathrm{d}t}=\frac{1}{t},\ \frac{\mathrm{d}y}{\mathrm{d}t}=\frac{\sin t}{t} \implies \frac{\mathrm{d}y}{\mathrm{d}x}=\sin t$。二阶导 $\frac{\mathrm{d}^2y}{\mathrm{d}x^2} = \frac{(\sin t)'}{1/t} = t\cos t$，代入 $t=1$ 得 $\cos 1$。
+
+二阶导数是用 $x$ 作自变量求导。先对 $\sin t$ 求 $t$ 导数，再除以 $\mathrm dx/\mathrm dt$ 才能转换回来。
+
+##### 3.2.10 上下限同时变化的定点导数
+
+题源为《大邮分类集》题号 3.2.10 · 卷 26 · 一、4 · 原书 65 页。已知 $g(x)$ 是连续函数，且 $g(0)=2$，$G(x) = \int_{\sin x}^{x^2} g(t)\,\mathrm{d}t$，则 $G'(0) = \underline{\quad}$。
+
+**答案**　$-2$。
+
+**解析**
+
+**方法**　变限积分求导口诀。
+
+$G'(x) = 2x g(x^2) - \cos x\cdot g(\sin x)$，代入 $x=0$ 得 $0 - 1\cdot g(0) = -2$。
+
+$G(0)=0$ 来自上下限相等。导数仍需看上下限此刻的速度，此题上限速度为 $0$，下限速度为 $1$。
+
+##### 3.2.11 分段积分在零点的导数及连续性
+
+题源为《大邮分类集》题号 3.2.11 · 卷 27 · 二 · 原书 68 页。设 $f(x)$ 在 $(-\infty,+\infty)$ 连续，在 $x=0$ 处可导，且 $f(0)=0$，令 $F(x) = \begin{cases}\frac{1}{x^2}\int_0^x t f(t)\,\mathrm{d}t, & x\neq 0 \\ A, & x=0\end{cases}$。(1) 求 $A$ 使 $F(x)$ 连续；(2) 求 $F'(x)$ 并讨论其连续性。
+
+**答案**　(1) $A=0$；(2) $F'(x)=\begin{cases}\dfrac{x^2 f(x)-2\int_0^x t f(t)\,\mathrm{d}t}{x^3}, & x\neq 0 \\[10pt] \dfrac{1}{3}f'(0), & x=0\end{cases}$，在 $(-\infty,+\infty)$ 处处连续。
+
+**解析**
+
+**方法**　分段点用极限/导数定义，非分段点用求导公式（注意只能洛必达一次）。
+
+1. $A = \lim_{x\to 0}\frac{\int_0^x t f(t)\,\mathrm{d}t}{x^2} = \lim_{x\to 0}\frac{x f(x)}{2x} = \frac{f(0)}{2} = 0$。
+2. $x\neq 0$ 时，$F'(x) = \frac{x^2 f(x) - 2\int_0^x t f(t)\,\mathrm{d}t}{x^3}$；$x=0$ 时，$F'(0) = \lim_{x\to 0}\frac{\int_0^x t f(t)\,\mathrm{d}t}{x^3} = \lim_{x\to 0}\frac{x f(x)}{3x^2} = \frac{1}{3}f'(0)$。
+3. 连续性：$\lim_{x\to 0}F'(x) = \lim_{x\to 0}\left(\frac{f(x)}{x} - 2\frac{\int_0^x t f(t)\,\mathrm{d}t}{x^3}\right) = f'(0) - \frac{2}{3}f'(0) = \frac{1}{3}f'(0) = F'(0)$，故处处连续。
+
+也可设 $c=f'(0)$，由定义得 $f(t)=ct+o(|t|)$，因此 $\int_0^x tf(t)\,\mathrm dt=cx^3/3+o(|x|^3)$。用同一个展开即可求 $F'(0)$ 并核对两侧极限。
+
+##### 3.2.12 先查积分存在性，再判断能否求导
+
+题源为《大邮数学集》v1.5.0 卷 31 · 一、6。设 $F(x) = \int_{\sin x}^1 \frac{t}{1-t^2}\,\mathrm{d}t$，则 $F'(x) = \underline{\quad}$。（要化简）
+
+**答案**　按题面，反常积分发散，$F'(x)$ 无法按原式定义。按出题意图把固定上限换成 $c\in(-1,1)$ 时，在 $|\sin x|<1$ 的区间上得到 $-\tan x$。
+
+**解析**
+
+**方法**　先检查反常积分是否收敛，再用变下限求导。
+
+设 $s=\sin x$，先取 $-1<s<1$。把上限截断到 $s<r<1$，计算得
+
+$$
+\int_s^r\frac{t}{1-t^2}\,\mathrm dt
+=\frac12\ln(1-s^2)-\frac12\ln(1-r^2)
+\xrightarrow{r\to1^-}+\infty.
+$$
+
+当 $\sin x=-1$ 时还要处理左端的奇点，也无法得到通常意义下的反常积分。当 $\sin x=1$ 时，两个端点重合，也无法给该点提供一个邻域上的有限函数来求导。《大邮分类集》的题面说明同样指出原式发散。
+
+若上限改为 $c\in(-1,1)$，并且 $|\sin x|<1$，积分区间落在连续区间内。按变下限求导，
+$G'(x)=-\sin x\cos x/(1-\sin^2x)=-\tan x$。
+
+##### 3.2.13 两个变上限积分的隐函数求导
+
+题源为《大邮分类集》题号 3.2.13 · 卷 17 · 一、18 · 原书 44 页。已知 $\int_0^y \mathrm{e}^{t^2}\,\mathrm{d}t + \int_0^{\sin x} \cos^2 t\,\mathrm{d}t = 0$，求 $\frac{\mathrm{d}y}{\mathrm{d}x}$。
+
+**答案**　$-\mathrm{e}^{-y^2}\cos x\cos^2(\sin x)$。
+
+**解析**
+
+**方法**　隐函数 + 变限积分求导。
+
+两边对 $x$ 求导得 $\mathrm{e}^{y^2}y' + \cos^2(\sin x)\cdot \cos x = 0$，移项即得。
+
+$\cos^2(\sin x)$ 中，先算 $\sin x$ 作为积分的上限，再代入 $t$。$\cos x$ 是上限的导数。
+
+##### 3.2.14 乘积求导与上限求导互相抵消
+
+题源为《大邮分类集》题号 3.2.14 · 卷 20 · 一、3 · 原书 50 页。函数 $y=y(x)$ 由参数方程 $\begin{cases}x=\sin(t^2) \\ y=t\sin(t^2) - \int_1^{t^2} \frac{1}{2\sqrt{u}}\sin u\,\mathrm{d}u\end{cases}$ 确定，则 $\left.\frac{\mathrm{d}^2y}{\mathrm{d}x^2}\right|_{t=\sqrt{\pi}} = \underline{\quad}$。
+
+**答案**　$-\dfrac{1}{2\sqrt{\pi}}$。
+
+**解析**
+
+**方法**　参数方程二阶导 + 变限积分求导抵消。
+
+$\frac{\mathrm{d}x}{\mathrm{d}t} = 2t\cos t^2$；$t>0$ 时 $\frac{\mathrm{d}y}{\mathrm{d}t} = (\sin t^2 + 2t^2\cos t^2) - \frac{1}{2t}\sin t^2\cdot 2t = 2t^2\cos t^2$。故 $\frac{\mathrm{d}y}{\mathrm{d}x} = t$，$\frac{\mathrm{d}^2y}{\mathrm{d}x^2} = \frac{1}{2t\cos t^2}$，代入 $t=\sqrt{\pi}$ 得 $-\frac{1}{2\sqrt{\pi}}$。
+
+在 $t=\sqrt{\pi}$ 附近有 $t>0$，因此 $\sqrt{t^2}=t$。此点 $x'(t)=-2\sqrt{\pi}\ne0$，可使用参数二阶导数公式。
+
+##### 3.2.15 用隐函数斜率写切线
+
+题源为《大邮分类集》题号 3.2.15 · 卷 28 · 二 · 原书 71 页。设函数 $y=y(x)$ 由方程 $\int_{\pi/2}^y t\mathrm{e}^{\sin t}\,\mathrm{d}t + y\cos x = 0$ 确定，且 $y\left(\frac{\pi}{2}\right)=\frac{\pi}{2}$，求曲线在点 $\left(\frac{\pi}{2},\frac{\pi}{2}\right)$ 处的切线方程。
+
+**答案**　$y - \dfrac{\pi}{2} = \dfrac{1}{\mathrm{e}}\left(x - \dfrac{\pi}{2}\right)$。
+
+**解析**
+
+**方法**　隐函数求导求斜率 + 点斜式。
+
+两边求导：$y\mathrm{e}^{\sin y}y' + y'\cos x - y\sin x = 0$。代入 $\left(\frac{\pi}{2},\frac{\pi}{2}\right)$ 得 $\frac{\pi}{2}\mathrm{e}y' - \frac{\pi}{2} = 0 \implies y' = \frac{1}{\mathrm{e}}$。
+
+求斜率时对 $y\cos x$ 使用乘积法则。得到斜率后把横、纵坐标同时代入点斜式。
+
+##### 3.2.16 余弦型参数方程的二阶导数
+
+题源为《大邮分类集》题号 3.2.16 · 卷 32 · 三 · 原书 83 页。设 $y=y(x)$ 由参数方程 $\begin{cases}x=\cos(t^2) \\ y=t\cos(t^2) - \int_1^{t^2} \frac{\cos u}{2\sqrt{u}}\,\mathrm{d}u\end{cases}\ (t>0)$ 确定，求 $\frac{\mathrm{d}y}{\mathrm{d}x},\ \frac{\mathrm{d}^2y}{\mathrm{d}x^2}$ 及 $\left.\frac{\mathrm{d}^2y}{\mathrm{d}x^2}\right|_{t=\sqrt{\pi/2}}$。
+
+**答案**　$\dfrac{\mathrm{d}y}{\mathrm{d}x}=t$；$\dfrac{\mathrm{d}^2y}{\mathrm{d}x^2}=-\dfrac{1}{2t\sin t^2}$；代值结果为 $-\dfrac{1}{\sqrt{2\pi}}$。
+
+**解析**
+
+**方法**　对乘积与变上限积分分别求导，再用参数方程二阶导数公式。
+
+$\frac{\mathrm{d}x}{\mathrm{d}t} = -2t\sin t^2$，$\frac{\mathrm{d}y}{\mathrm{d}t} = (\cos t^2 - 2t^2\sin t^2) - \cos t^2 = -2t^2\sin t^2$。故 $\frac{\mathrm{d}y}{\mathrm{d}x}=t$，$\frac{\mathrm{d}^2y}{\mathrm{d}x^2} = -\frac{1}{2t\sin t^2}$，代入 $t=\sqrt{\pi/2}$ 得 $-\frac{1}{\sqrt{2\pi}}$。
+
+给出的参数二阶导数适用于 $t>0$ 且 $\sin(t^2)\ne0$ 的分支。代入 $t=\sqrt{\pi/2}$ 时满足这个条件。
+
+<a name="variable-integral-limit-exams"></a>
+
+#### 变限积分的极限与函数关系｜3.2.17–3.2.33
+
+1. **先分清变量。** $x$ 是外部变量，$t$ 是在积分区间内变化的积分变量。遇到 $f(x-t)$、$f(t+x)$ 或 $f(xt)$，先换元，把外部变量移到上下限。同一个换元也要带上微分因子。$x<0$ 时保留有向积分，避免多添一个负号。
+2. **先判定极限形态。** 两个积分都趋于零，或分子分母都趋于无穷，才在满足求导条件时用洛必达。每用一次都重新检查。当题目只给 $f$ 在一点可导时，若已经得到 $\lim_{x\to0}[f(x)-f(0)]/x$，直接按导数定义收尾。
+3. **估计积分后的阶数。** 若 $h(t)=c t^m+o(|t|^m)$、$m$ 为非负整数，则 $\int_0^u h(t)\,\mathrm dt=c u^{m+1}/(m+1)+o(|u|^{m+1})$。理由是当 $|t|$ 足够小时，余项绝对值至多为 $\varepsilon |t|^m$，所以积分误差至多为 $\varepsilon |u|^{m+1}/(m+1)$。若只取右极限，$m>-1$ 的实数幂也可用同样估计。先积分主项，再代入实际的上限，比较次数与系数。
+4. **把积分等式改写成熟悉的结构。** 证明根唯一时，构造两边之差，用零点定理证存在，再用严格单调性证唯一。求未知函数时，先换元及代入初值，再求导成微分方程，最后回到原积分关系检查。
+
+基础方法见[变限积分的求导、极限与单调性](#variable-integral-applications)和[洛必达法则的适用条件](#lhopital-conditions)。
+
+##### 3.2.17 上限平方时的积分阶数
+
+题源为《大邮分类集》题号 3.2.17 · 卷 29 · 一、6 · 原书 74 页。设函数 $F(x) = \int_0^{x^2} \ln(1+t)\,\mathrm{d}t$ 是 $x^n$ 的同阶无穷小量，则 $n = \underline{\quad}$。
+
+**答案**　$4$。
+
+**解析**
+
+**方法**　取被积函数主项，积分后比较幂次。
+
+$x\to 0$ 时，$F(x) \sim \int_0^{x^2} t\,\mathrm{d}t = \frac{1}{2}x^4$。
+
+也可直接求 $\lim_{x\to0}F(x)/x^4$。洛必达给出 $\lim_{x\to0}\ln(1+x^2)/(2x^2)=1/2$。
+
+##### 3.2.18 比较两种无穷小的阶数
+
+题源为《大邮分类集》题号 3.2.18 · 卷 33 · 一、4 · 原书 86 页。设 $f(x)=\int_0^{\sin x}\sin(t^2)\,\mathrm{d}t$，$g(x)=x^2+x^3$，判断 $x\to0$ 时 $f(x)$ 相对于 $g(x)$ 的无穷小阶数。
+
+**答案**　高阶无穷小。
+
+**解析**
+
+**方法**　积分等价替换比较阶数。
+
+由 $\sin(t^2)\sim t^2$，先得 $f(x)\sim(\sin x)^3/3$，再代 $\sin x\sim x$，得到 $f(x)\sim x^3/3$。又 $g(x)\sim x^2$，所以 $f(x)/g(x)\to0$。
+
+##### 3.2.19 含参数伸缩的积分在零点求导
+
+题源为《大邮分类集》题号 3.2.19 · 卷 22 · 五 · 原书 55 页。设 $f(x)$ 连续且 $\lim_{x\to 0}\frac{f(x)}{x}=2$，若 $\varphi(x)=\int_0^1 f(xt)\,\mathrm{d}t$，计算 $\varphi'(0)$。
+
+**答案**　$1$。
+
+**解析**
+
+**方法**　伸缩换元 + 导数定义 + 洛必达。
+
+由极限知 $f(0)=0 \implies \varphi(0)=0$。$x\neq 0$ 时令 $u=xt$ 得 $\varphi(x)=\frac{1}{x}\int_0^x f(u)\,\mathrm{d}u$。则 $\varphi'(0) = \lim_{x\to 0}\frac{\int_0^x f(u)\,\mathrm{d}u}{x^2} = \lim_{x\to 0}\frac{f(x)}{2x} = 1$。
+
+这里的换元对 $x<0$ 也成立。$u$ 从 $0$ 走到负的 $x$，积分方向和因子 $1/x$ 都保留下来。
+
+##### 3.2.20 用端点符号与单调性判断唯一根
+
+题源为《大邮分类集》题号 3.2.20 · 卷 24 · 八 · 原书 61 页。设 $f(x)$ 在 $(-\infty,+\infty)$ 连续且 $f(x)>2$，证明：方程 $\int_0^x f(t)\,\mathrm{d}t - \int_x^{\pi/2}\frac{1}{f(t)}\,\mathrm{d}t = 2\sin x$ 在 $(0,\frac{\pi}{2})$ 内有唯一实根。
+
+**答案**　结论成立。
+
+**解析**
+
+**方法**　构造 $F(x)$ + 零点定理 + 单调性。
+
+令 $F(x) = \int_0^x f(t)\,\mathrm{d}t - \int_x^{\pi/2}\frac{1}{f(t)}\,\mathrm{d}t - 2\sin x$。
+1. $F(0) = -\int_0^{\pi/2}\frac{1}{f(t)}\,\mathrm{d}t < 0$；$F(\frac{\pi}{2}) = \int_0^{\pi/2} f(t)\,\mathrm{d}t - 2 > \pi - 2 > 0$，由零点定理至少有一根。
+2. $F'(x) = f(x) + \frac{1}{f(x)} - 2\cos x > 2 + 0 - 2 = 0$，严格递增，故实根唯一。
+
+##### 3.2.21 伸缩换元将积分方程化为微分方程
+
+题源为《大邮分类集》题号 3.2.21 · 卷 25 · 一、5 · 原书 63 页。已知连续函数 $f(x)$ 满足 $f(x) = \int_0^{3x} f\left(\frac{t}{3}\right)\,\mathrm{d}t + \mathrm{e}^{2x}$，求 $f(x)$。
+
+**答案**　$f(x) = 3\mathrm{e}^{3x} - 2\mathrm{e}^{2x}$。
+
+**解析**
+
+**方法**　伸缩换元 + 求导转一阶线性微分方程。
+
+令 $u=\frac{t}{3}$ 得 $f(x) = 3\int_0^x f(u)\,\mathrm{d}u + \mathrm{e}^{2x}$，且 $f(0)=1$。求导得 $f'(x)-3f(x)=2\mathrm{e}^{2x}$，乘 $\mathrm{e}^{-3x}$ 得 $(f(x)\mathrm{e}^{-3x})' = 2\mathrm{e}^{-x}$，积分得 $f(x) = C\mathrm{e}^{3x}-2\mathrm{e}^{2x}$，代入 $f(0)=1$ 得 $C=3$。
+
+回代检查时，所求函数满足 $f(0)=1$ 与 $f'(x)-3f(x)=2e^{2x}$。从 $0$ 到 $x$ 积分并代初值，得到 $f(x)=3\int_0^x f(u)\,\mathrm du+e^{2x}$，正好是换元后的原式。
+
+##### 3.2.22 用平移换元识别对称差商
+
+题源为《大邮分类集》题号 3.2.22 · 卷 26 · 七 · 原书 66 页。设函数 $f(x)$ 在 $(-\infty,+\infty)$ 内有连续导数，证明：$\lim_{x\to 0^+}\frac{1}{4x^2}\int_{-x}^x (f(t+x)-f(t-x))\,\mathrm{d}t = f'(0)$。
+
+**答案**　结论成立。
+
+**解析**
+
+**方法**　平移换元后构造对称差商。
+
+拆开并令 $u=t+x,\ v=t-x$，积分化为 $\int_0^{2x}f(u)\,\mathrm{d}u - \int_{-2x}^0 f(v)\,\mathrm{d}v$。两次洛必达：
+$$\lim_{x\to 0^+}\frac{2f(2x)-2f(-2x)}{8x} = \lim_{x\to 0^+}\frac{2f'(2x)+2f'(-2x)}{4} = f'(0)$$
+
+第一次求导后，也可把分式写为 $[f(2x)-f(-2x)]/(4x)$。在分子中加减 $f(0)$，左右两侧的差商各趋于 $f'(0)$，各占总式的一半。
+
+##### 3.2.23 积分平均值的导数在零点是否连续
+
+题源为《大邮分类集》题号 3.2.23 · 卷 28 · 七 · 原书 72 页。设 $f(x)$ 连续，$\varphi(x)=\int_0^1 f(xt)\,\mathrm{d}t$，且 $\lim_{x\to 0}\frac{f(x)}{x}=A$。求 $\varphi'(x)$ 并讨论 $\varphi'(x)$ 在 $x=0$ 处的连续性。
+
+**答案**　$\varphi'(x)=\begin{cases}\dfrac{xf(x)-\int_0^x f(u)\,\mathrm{d}u}{x^2}, & x\neq 0 \\[10pt] \dfrac{A}{2}, & x=0\end{cases}$，在 $x=0$ 处连续。
+
+**解析**
+
+**方法**　伸缩换元，分别求非零点导数和零点差商，再核对连续性。
+
+$f(0)=\varphi(0)=0$。$x\neq 0$ 时 $\varphi(x)=\frac{1}{x}\int_0^x f(u)\,\mathrm{d}u \implies \varphi'(x)=\frac{xf(x)-\int_0^x f(u)\,\mathrm{d}u}{x^2}$；$x=0$ 时 $\varphi'(0)=\frac{A}{2}$。又 $\lim_{x\to 0}\varphi'(x) = A - \frac{A}{2} = \frac{A}{2} = \varphi'(0)$，故连续。
+
+由连续性和 $f(x)/x\to A$ 得 $f(0)=0$。对 $\int_0^x f(u)\,\mathrm du/x^2$ 用一次洛必达，得到 $f(x)/(2x)\to A/2$。这个极限既给出零点的导数，也用于验证非零点导数的极限。
+
+##### 3.2.24 换元消去积分中的外部变量
+
+题源为《大邮分类集》题号 3.2.24 · 卷 38 · 一、5 · 原书 97 页。设 $f(x)$ 可导，且 $f(0)=0,\ f'(0)=1$，$F(x)=\int_0^x f(x-t)\,\mathrm{d}t$，则 $\lim_{x\to 0}\frac{F(x)}{x^2}=\underline{\quad}$。
+
+**答案**　$\dfrac{1}{2}$。
+
+**解析**
+
+**方法**　倒扣换元 + 洛必达 + 导数定义。
+
+令 $u=x-t$ 得 $F(x)=\int_0^x f(u)\,\mathrm{d}u$。原式 $= \lim_{x\to 0}\frac{f(x)}{2x} = \frac{1}{2}f'(0) = \frac{1}{2}$。
+
+$\mathrm dt=-\mathrm du$，同时上下限从 $(0,x)$ 变成 $(x,0)$。负号与调换限次抵消。
+
+##### 3.2.25 由积分阶数反求上限的幂
+
+题源为《大邮分类集》题号 3.2.25 · 卷 22 · 一、3 · 原书 55 页。若 $x\to 0$ 时，$\int_0^{x^k}\sin t\,\mathrm{d}t$ 与 $\sin(x^4)$ 是同阶无穷小，则 $k=\underline{\quad}$。
+
+**答案**　$2$。
+
+**解析**
+
+**方法**　取被积函数主项，积分后比较幂次。
+
+$\int_0^{x^k}\sin t\,\mathrm{d}t \sim \int_0^{x^k} t\,\mathrm{d}t = \frac{1}{2}x^{2k}$，与 $x^4$ 同阶得 $2k=4 \implies k=2$。
+
+此处取可作双侧极限的正整数 $k$。也可先积分得 $1-\cos(x^k)$，再用 $1-\cos u\sim u^2/2$，从而看出幂次是 $2k$。
+
+##### 3.2.26 无穷区间上的积分比值
+
+题源为《大邮分类集》题号 3.2.26 · 卷 34 · 一、4 · 原书 89 页。$\lim_{x\to +\infty}\frac{\int_0^x (\arctan t)^2\,\mathrm{d}t}{\sqrt{x^2+1}} = \underline{\quad}$。
+
+**答案**　$\dfrac{\pi^2}{4}$。
+
+**解析**
+
+**方法**　$\frac{\infty}{\infty}$ 型洛必达。
+
+原式 $= \lim_{x\to +\infty}\frac{(\arctan x)^2}{x/\sqrt{x^2+1}} = \left(\frac{\pi}{2}\right)^2\cdot 1 = \frac{\pi^2}{4}$。
+
+验证分子确实趋无穷。$t\ge1$ 时 $(\arctan t)^2\ge(\pi/4)^2$，故 $x>1$ 时分子至少为 $(x-1)(\pi/4)^2$。
+
+##### 3.2.27 两个根式积分的右极限
+
+题源为《大邮分类集》题号 3.2.27 · 卷 39 · 一、6 · 原书 100 页。$\lim_{x\to 0^+}\frac{\int_0^{\sin x}\sqrt{\tan t}\,\mathrm{d}t}{\int_0^{\tan x}\sqrt{\sin t}\,\mathrm{d}t} = \underline{\quad}$。
+
+**答案**　$1$。
+
+**解析**
+
+**方法**　$0/0$ 型用洛必达，再比较复合无穷小。
+
+原式 $= \lim_{x\to 0^+}\frac{\sqrt{\tan(\sin x)}\cos x}{\sqrt{\sin(\tan x)}\sec^2 x} = \lim_{x\to 0^+}\frac{\sqrt{x}\cdot 1}{\sqrt{x}\cdot 1} = 1$。
+
+题面把积分变量统一记为 $t$。$x\to0^+$ 使 $\sin x,\tan x>0$，两个被积函数在短区间上取实值。另一条思路是分别得到两个积分的主项 $(2/3)(\sin x)^{3/2}$ 与 $(2/3)(\tan x)^{3/2}$，再取比。
+
+##### 3.2.28 指数型积分的无穷远极限
+
+题源为《大邮分类集》题号 3.2.28 · 卷 28 · 一、4 · 原书 71 页。$\lim_{x\to +\infty}\frac{\int_0^x t^2\mathrm{e}^{t^2}\,\mathrm{d}t}{x\mathrm{e}^{x^2}} = \underline{\quad}$。
+
+**答案**　$\dfrac{1}{2}$。
+
+**解析**
+
+**方法**　$\frac{\infty}{\infty}$ 型洛必达。
+
+原式 $= \lim_{x\to +\infty}\frac{x^2\mathrm{e}^{x^2}}{(1+2x^2)\mathrm{e}^{x^2}} = \lim_{x\to +\infty}\frac{x^2}{1+2x^2} = \frac{1}{2}$。
+
+对 $t\ge1$ 有 $t^2e^{t^2}\ge1$，所以分子随 $x\to+\infty$ 趋于 $+\infty$。求分母导数要同时对 $x$ 和 $e^{x^2}$ 求导。
+
+##### 3.2.29 抵消常数项后计算积分极限
+
+题源为《大邮分类集》题号 3.2.29 · 卷 32 · 一、3 · 原书 83 页。$\lim_{x\to 0}\frac{x - \int_0^x \cos(t^2)\,\mathrm{d}t}{\ln(1+x^5)} = \underline{\quad}$。
+
+**答案**　$\dfrac{1}{10}$。
+
+**解析**
+
+**方法**　分母等价替换 + 洛必达。
+
+分母 $\sim x^5$，洛必达得 $\lim_{x\to 0}\frac{1-\cos x^2}{5x^4} = \lim_{x\to 0}\frac{\frac{1}{2}x^4}{5x^4} = \frac{1}{10}$。
+
+也可先将分子写成 $\int_0^x[1-\cos(t^2)]\,\mathrm dt$，把可积的主项 $t^4/2$ 积成 $x^5/10$。换成单个积分后可以直接看出抵消了哪一项。
+
+##### 3.2.30 比较积分平方与积分的阶数
+
+题源为《大邮分类集》题号 3.2.30 · 卷 35 · 一、4 · 原书 91 页。$\lim_{x\to 0}\frac{\left(\int_0^x \mathrm{e}^{t^2}\,\mathrm{d}t\right)^2}{\int_0^x \mathrm{e}^{2t^2}\,\mathrm{d}t} = \underline{\quad}$。
+
+**答案**　$0$。
+
+**解析**
+
+**方法**　$\frac{0}{0}$ 型洛必达（复合函数求导）。
+
+原式 $= \lim_{x\to 0}\frac{2\left(\int_0^x \mathrm{e}^{t^2}\,\mathrm{d}t\right)\mathrm{e}^{x^2}}{\mathrm{e}^{2x^2}} = \frac{2\cdot 0\cdot 1}{1} = 0$。
+
+理由也可用平均值来写。两个积分除以 $x$ 后都趋于 $1$，所以原比值等价于 $x$。保留分母积分的方向能看出比值两侧的符号。
+
+##### 3.2.31 利用相同因子求积分比值
+
+题源为《大邮分类集》题号 3.2.31 · 卷 36 · 一、7 · 原书 93 页。$\lim_{x\to 0}\frac{\int_0^x \mathrm{e}^{t^2}t^2\,\mathrm{d}t}{\int_0^x \mathrm{e}^{t^2}\sin^2 2t\,\mathrm{d}t} = \underline{\quad}$。
+
+**答案**　$\dfrac{1}{4}$。
+
+**解析**
+
+**方法**　洛必达 + 等价无穷小。
+
+原式 $= \lim_{x\to 0}\frac{\mathrm{e}^{x^2}x^2}{\mathrm{e}^{x^2}\sin^2 2x} = \lim_{x\to 0}\frac{x^2}{(2x)^2} = \frac{1}{4}$。
+
+用 $x^2/(2x)^2$ 代替原商是在求极限时取等价主项。分母的系数 $4$ 来自正弦内层 $2x$ 的平方。
+
+##### 3.2.32 因式分解比较两个变限积分
+
+题源为《大邮分类集》题号 3.2.32 · 卷 37 · 一、7 · 原书 95 页。$\lim_{x\to 1}\frac{\int_1^x \mathrm{e}^t(t^2-2t+1)\,\mathrm{d}t}{\int_1^x \mathrm{e}^t(t^3-t)\,\mathrm{d}t} = \underline{\quad}$。
+
+**答案**　$0$。
+
+**解析**
+
+**方法**　洛必达 + 因式分解约分。
+
+原式 $= \lim_{x\to 1}\frac{\mathrm{e}^x(x-1)^2}{\mathrm{e}^x x(x-1)(x+1)} = \lim_{x\to 1}\frac{x-1}{x(x+1)} = 0$。
+
+令 $u=x-1$，分子求导后至少含 $u^2$，分母只含一阶因子 $u$，所以取比后趋于零。在 $1$ 的充分小去心邻域，分母导数不为零。
+
+##### 3.2.33 短区间积分平均值的极限
+
+题源为《大邮分类集》题号 3.2.33 · 卷 27 · 一、6 · 原书 68 页。设 $F(x) = \frac{x^2}{x-2}\int_2^x f(t)\,\mathrm{d}t$，其中 $f(x)$ 连续且 $f(2)=1$，则 $\lim_{x\to 2}F(x) = \underline{\quad}$。
+
+**答案**　$4$。
+
+**解析**
+
+**方法**　非零因子先算 + 洛必达。
+
+原式 $= \left(\lim_{x\to 2}x^2\right)\cdot \lim_{x\to 2}\frac{\int_2^x f(t)\,\mathrm{d}t}{x-2} = 4\cdot f(2) = 4$。
+
+$\int_2^x f(t)\,\mathrm dt/(x-2)$ 是端点 $2$ 与 $x$ 之间的平均高度。用连续性也可得到它趋于 $f(2)$，外部因子 $x^2$ 则单独趋于 $4$。
 
 <a name="textbook-integral-methods"></a>
 
