@@ -18,7 +18,9 @@
     })();
   </script>
   <link rel="stylesheet" href="math/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=subjects">
+  <link rel="stylesheet" href="style.css?v=review">
+  <link rel="stylesheet" href="examples-ui.css">
+  <link rel="stylesheet" href="quiz-ui.css">
   <!-- subject-data:start -->
   <script defer src="quiz-bank.js"></script>
   <script defer src="papers-index.js"></script>
@@ -53,7 +55,7 @@
         <span class="brand-icon" aria-hidden="true">∫</span>
         <span class="brand-text">
           <span class="brand-name">MinnerLee的数学复习簿</span>
-          <span class="brand-sub">University Math Review · 数分 / 线代</span>
+          <span class="brand-sub" lang="en">University Math Review</span>
         </span>
       </a>
       <nav aria-label="主导航" class="tabs">
@@ -64,9 +66,9 @@
       </nav>
       <div class="top-tools">
         <label class="subject-picker"><select id="subject-select" aria-label="切换科目"></select></label>
-        <button class="search-open" type="button" aria-label="搜索笔记">
+        <button class="search-open" type="button" aria-label="搜索笔记与例题" aria-haspopup="dialog">
           <span aria-hidden="true" class="search-icon"></span>
-          <span class="search-label">搜索笔记</span>
+          <span class="search-label">搜索</span>
           <kbd>/</kbd>
         </button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换浅色 / 深色主题">
@@ -76,7 +78,8 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar" aria-label="侧栏导航" hidden>
+    <button id="directory-toggle" class="directory-toggle" type="button" aria-expanded="false" aria-controls="review-sidebar" hidden>复习目录</button>
+    <aside class="sidebar" id="review-sidebar" aria-label="侧栏导航" hidden>
       <div id="topic-sidebar" hidden>
         <a class="side-title directory-home" href="#topics">复习目录</a>
         <nav id="chapter-nav" aria-label="考点目录"></nav>
@@ -90,7 +93,7 @@
       <main id="main" tabindex="-1"></main>
       <footer class="colophon" aria-label="页脚信息">
         <span>MinnerLee的数学复习簿 <span class="colophon-sep">|</span> University Math Review</span>
-        <span class="colophon-hint">按 <kbd>/</kbd> 快速搜索 <span class="colophon-sq" aria-hidden="true"></span></span>
+        <a href="#home">复习首页</a>
       </footer>
     </div>
   </div>
@@ -119,12 +122,16 @@
   </dialog>
   <dialog id="search-dialog" aria-labelledby="search-title">
     <div class="dialog-title">
-      <h2 id="search-title"><span class="title-bar" aria-hidden="true"></span>搜索笔记</h2>
+      <h2 id="search-title">搜索笔记与例题</h2>
       <button class="button quiet" type="button" id="search-close">关闭</button>
     </div>
-    <label class="search-scope">检索范围 <select id="search-scope"><option value="current">当前科目</option><option value="all">全部科目</option></select></label>
-    <input id="search-query" type="search" aria-label="考点、题号或关键词" placeholder="试试「泰勒」「矩阵」「行列式」" autocomplete="off">
-    <div id="search-results" class="search-results" aria-live="polite"></div>
+    <div class="search-fields">
+      <input id="search-query" type="search" aria-label="考点、题号或关键词" placeholder="输入考点、题号或关键词" autocomplete="off">
+      <select id="search-scope" aria-label="检索范围"><option value="current">当前科目</option><option value="all">全部科目</option></select>
+    </div>
+    <p id="search-count" class="muted" role="status"></p>
+    <div id="search-results" class="search-results"></div>
+    <button id="search-more" class="button" type="button" hidden>显示更多结果</button>
   </dialog>
   <noscript>请启用 JavaScript 以使用目录、搜索和自测。</noscript>
 </body>
