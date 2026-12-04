@@ -3,7 +3,7 @@
 数学分析、线性代数与 C 语言的复习网站。三科从同一首页进入，按课程查阅笔记、练题和复盘。
 
 - [在线复习](https://minnerlee.github.io/university-exam-review/)
-- [下载数学离线版 v1.5.1](https://github.com/MinnerLee/university-exam-review/releases/tag/v1.5.1)
+- [下载三科离线版](https://github.com/MinnerLee/university-exam-review/releases/latest)
 - [数学分析笔记](notes/calculus-exam-review-notes.md) · [线性代数笔记](notes/linear-algebra-review.md)
 - [C 语言学习笔记](courses/c/notes/c-study-notes.md) · [二维数组实训](courses/c/notes/c-matrix-practice.md) · [原 C 语言站与往期版本](https://github.com/MinnerLee/c-review-notes/releases)
 - [线代 100 道自编题配额与样题](docs/linalg/custom-quiz-report.md)
