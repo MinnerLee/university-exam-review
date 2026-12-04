@@ -12,7 +12,8 @@
   <script src="assets/scripts/paper-2026.js" defer></script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../course-theme.css">
-  <link rel="stylesheet" href="course-c.css">
+  <link rel="stylesheet" href="../course-tools.css">
+  <link rel="stylesheet" href="course-c.css?v=course-toolbar">
 </head>
 <body class="course-c">
   <a class="skip" href="#main">跳至正文</a>
@@ -20,20 +21,16 @@
     <div class="top-inner exam-top-inner">
       <a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>
       <nav class="top-nav" aria-label="主导航">
-        <details class="top-catalog">
-          <summary aria-label="切换科目，当前为 C 语言">C 语言</summary>
-          <div class="catalog-menu course-menu">
-            <a href="../index.html#home">复习首页</a>
-            <a href="../index.html#calculus/topics">数学分析</a>
-            <a href="../index.html#linalg/topics">线性代数</a>
-            <a href="index.html#home" aria-current="true">C 语言</a>
-          </div>
-        </details>
         <a href="review.html">题型复习</a>
         <a href="exam.html">考试自测</a>
       </nav>
-      <div class="top-actions">
-        <button class="icon-button" id="theme-button" type="button" aria-label="切换深色模式" aria-pressed="false">◐</button>
+      <div class="top-tools">
+        <label class="subject-picker"><select id="subject-select" aria-label="切换科目">
+          <option value="calculus" data-href="../index.html#calculus/topics">数学分析</option>
+          <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
+          <option value="c" selected>C 语言</option>
+        </select></label>
+        <button class="theme-toggle" id="theme-button" type="button" aria-label="切换深色模式" aria-pressed="false">◐</button>
       </div>
     </div>
   </header>
