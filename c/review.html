@@ -38,6 +38,17 @@
           <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
           <option value="c" selected>C 语言</option>
         </select></label>
+        <script>
+          (() => {
+            const picker = document.getElementById('subject-select');
+            picker.addEventListener('change', () => {
+              const destination = picker.selectedOptions[0]?.dataset.href;
+              if (!destination) return;
+              picker.value = 'c';
+              location.assign(destination);
+            });
+          })();
+        </script>
         <button class="theme-toggle" id="theme-button" type="button" aria-label="切换深色模式" aria-pressed="false">◐</button>
       </div>
     </div>
