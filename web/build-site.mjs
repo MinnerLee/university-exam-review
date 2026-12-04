@@ -12,7 +12,7 @@ const output = path.join(web, 'site');
 const options = { cwd: root, stdio: 'inherit' };
 
 execFileSync(process.execPath, [path.join(web, 'build.mjs')], options);
-execSync('npm --prefix courses/c/scripts run build', options);
+if (!process.argv.includes('--reuse-c-assets')) execSync('npm --prefix courses/c/scripts run build', options);
 
 function replaceOnce(html, marker, replacement, filename) {
   if (html.split(marker).length !== 2) throw new Error(`Expected one ${marker} in ${filename}`);
@@ -35,14 +35,32 @@ try {
 
   const section = path.join(bundle, 'c');
   mkdirSync(section);
+  cpSync(path.join(web, 'course-c.css'), path.join(section, 'course-c.css'));
   for (const directory of ['assets', 'data']) {
     cpSync(path.join(cDocs, directory), path.join(section, directory), { recursive: true });
   }
   const marker = '<nav class="top-nav" aria-label="主导航">';
-  const returnLink = '<a href="../index.html#home" aria-label="返回三科复习首页">总览</a>';
+  const courseMenu = `<details class="top-catalog">
+          <summary aria-label="切换科目，当前为 C 语言">C 语言</summary>
+          <div class="catalog-menu course-menu">
+            <a href="../index.html#home">复习首页</a>
+            <a href="../index.html#calculus/topics">数学分析</a>
+            <a href="../index.html#linalg/topics">线性代数</a>
+            <a href="index.html#home" aria-current="true">C 语言</a>
+          </div>
+        </details>`;
+  const brand = '<a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>';
+  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="course-c.css">';
   for (const file of readdirSync(cDocs).filter(name => name.endsWith('.html'))) {
-    const html = readFileSync(path.join(cDocs, file), 'utf8');
-    writeFileSync(path.join(section, file), replaceOnce(html, marker, `${marker}\n        ${returnLink}`, file));
+    const page = readFileSync(path.join(cDocs, file), 'utf8');
+    const html = replaceOnce(page, '<html lang="zh-CN">', '<html lang="zh-CN" data-course="c">', file)
+      .replace('<body>', '<body class="course-c">')
+      .replace('</head>', `  ${sharedStyles}\n</head>`)
+      .replace(/<a class="brand"[^>]*>[\s\S]*?<\/a>/, brand)
+      .replace(/<title>(.*?)C 语言复习手册<\/title>/, '<title>$1C 语言 · MinnerLee 的课程复习簿</title>')
+      .replace('<option value="all">全站</option>', '<option value="all">全部 C 语言章节</option>')
+      .replace('href="https://github.com/MinnerLee/c-review-notes">GitHub', 'href="https://github.com/MinnerLee/university-exam-review">GitHub');
+    writeFileSync(path.join(section, file), replaceOnce(html, marker, `${marker}\n        ${courseMenu}`, file));
   }
 
   const previous = lstatSync(output, { throwIfNoEntry: false });

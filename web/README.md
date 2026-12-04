@@ -52,12 +52,12 @@ node web/build.mjs
 
 - `#home` 显示各科进度和上次学习位置。`#calculus/topics` 和 `#linalg/topics` 等链接直达对应科目。旧版无前缀链接仍进入数学分析。
 - `minner-math-review:<科目>:<键>` 隔离笔记进度、单选草稿与历史、整卷草稿与成绩。旧数分键在同一浏览器和同一站点首次访问时按键复制，已有新键优先。迁移保留旧键作为备份。线上和本地文件之间的记录仍由浏览器分开管理。
-- 深浅色主题继续采用原 `calculus-review-theme` 键，跨科目共用。
+- 三科共用深水主题的颜色与字体，并采用原 `calculus-review-theme` 键保存深浅色。C 语言题库保留自己的阅读进度、练习草稿、收藏和错题键。
 - 三科站点使用相对链接。`index.html#home` 是统一首页，`c/index.html`、`c/review.html`、`c/exam.html` 和 `c/paper-2026-midterm.html` 保留各自的讲义锚点、筛选参数和试卷跳转。C 语言使用既有 `c-review-notes.*` 存储键。在同一个线上源和浏览器配置下可读取旧记录。更换浏览器或更换离线文件路径时，浏览器可能为页面分配单独的存储区。
 
 ## 三科站点发布
 
-`node web/build-site.mjs` 重建两边的讲义和题库，将数学资源放在 `web/site/`，再把 C 语言页面和资源放入 `web/site/c/`。发布到原 GitHub Pages 站点时应上传 `web/site/` 的全部内容，包含 `.nojekyll`。原 C 语言仓保留历史发布与旧网址。
+`node web/build-site.mjs` 重建两边的讲义和题库，将数学资源放在 `web/site/`，再把 C 语言页面和资源放入 `web/site/c/`。双击 `web/site/index.html` 可打开三科首页。C 语言页面的课程菜单可返回首页或直达数学分析和线性代数。未修改 C 语言数据时，`--reuse-c-assets` 复用已提交的静态讲义、题库和 Rust WebAssembly。发布到原 GitHub Pages 站点时应上传 `web/site/` 的全部内容，包含 `.nojekyll`。原 C 语言仓保留历史发布与旧网址。
 
 ## 新科目接入
 

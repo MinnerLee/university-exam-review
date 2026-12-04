@@ -221,7 +221,8 @@ function drawRoute() {
     if (link.dataset.nav === routeGroup) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
-  document.title = chapter ? chapter.title + ' · C 语言复习手册' : 'C 语言复习手册';
+  const brand = document.documentElement.dataset.course === 'c' ? 'MinnerLee 的课程复习簿' : 'C 语言复习手册';
+  document.title = chapter ? chapter.title + ' · ' + brand : 'C 语言 · ' + brand;
   const sections = chapter?.sections ?? homeSections;
   if (active !== visibleChapter || active === 'home') drawSidebar(active, activeGroup);
   if (active !== visibleChapter) {

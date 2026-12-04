@@ -208,8 +208,8 @@ function home() {
       <a href="${safe(cReviewPath + 'exam.html')}">考试自测</a>
       <a href="${safe(cReviewPath + 'exam.html?view=mistakes')}">错题本</a>
     </nav></article>` : '';
-  return `<section class="hero"><div class="hero-copy"><h1>复习首页</h1><p>选择科目，进入笔记、例题或测验。</p></div>
-    <figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 和它的一条切线"></canvas></figure></section>
+  const graph = cReviewPath ? '' : '<figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 和它的一条切线"></canvas></figure>';
+  return `<section class="hero${cReviewPath ? ' course-hero' : ''}"><div class="hero-copy"><h1>复习首页</h1><p>选择科目，进入笔记、例题或测验。</p></div>${graph}</section>
     <section class="section subject-grid${cCard ? ' has-c-course' : ''}" aria-label="选择科目">${cards}${cCard}</section>`;
 }
 

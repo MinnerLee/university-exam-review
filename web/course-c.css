@@ -1,0 +1,54 @@
+/* Map C handbook components to the same palette as the math pages. */
+:root[data-course="c"] {
+  --surface: var(--paper);
+  --rail: var(--paper-subtle);
+  --accent: var(--primary);
+  --accent-soft: var(--panel-highlight);
+  --select-soft: var(--rose-bg);
+  --select-ink: var(--rose-text);
+  --coral: var(--selection);
+  --navy: var(--ocean-deep);
+  --navy-ink: var(--on-ocean);
+  --hero: var(--ocean);
+  --header: 66px;
+}
+
+.course-c { font: 16px/1.7 var(--font-sans); }
+.course-c .topbar { border-bottom-color: #6689a6; z-index: 10; }
+.course-c .top-inner { max-width: 1380px; }
+.course-c .brand { gap: 10px; text-decoration: none; font-weight: 700; }
+.course-c .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  background: #9fd6ea;
+  transform: skewX(-5deg);
+  box-shadow: none;
+  font: 700 1.1rem/1 var(--font-mono);
+}
+.course-c .top-nav a, .course-c .top-nav summary { font-size: .9rem; }
+.course-c .top-nav > a, .course-c .top-nav > details > summary { padding-inline: .65rem; }
+.course-c .course-menu { width: min(12rem, calc(100vw - 2rem)); }
+.course-menu a { display: block; padding: .42rem .55rem; border-radius: var(--radius-sm); }
+.course-menu a:is(:hover,[aria-current]) { background: var(--panel-highlight); }
+.course-c .hero { border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.course-c .article :is(h1,h2,h3) { color: var(--ink-strong); }
+
+@media (max-width: 720px) {
+  :root[data-course="c"] { --header: 100px; }
+  .course-c .top-inner { padding-inline: .7rem; }
+  .course-c .top-nav { gap: .15rem; }
+  .course-c .course-menu { inset-inline: .7rem auto; }
+}
+
+@media (max-width: 405px) {
+  .course-c .brand { gap: .3rem; font-size: .82rem; }
+  .course-c .top-nav a, .course-c .top-nav summary { font-size: .82rem; }
+  .course-c .top-nav > a, .course-c .top-nav > details > summary { padding-inline: .45rem; }
+  .course-c .brand-mark { display: none; }
+}
+
+@media print {
+  :root[data-course="c"] { --surface: #fff; --rail: #f6f6f6; --accent: #174f83; }
+  .course-c .article :is(h1,h2,h3) { color: #222; }
+}

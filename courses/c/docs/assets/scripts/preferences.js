@@ -15,11 +15,12 @@ function setPreference(key, value) {
 }
 
 function mountTheme() {
-  const themeKey = 'c-review-notes.theme.v1';
+  const legacyThemeKey = 'c-review-notes.theme.v1';
+  const themeKey = document.documentElement.dataset.course === 'c' ? 'calculus-review-theme' : legacyThemeKey;
   const theme = select('theme-button');
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   function drawTheme() {
-    const dark = (getPreference(themeKey) ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
+    const dark = (getPreference(themeKey) ?? getPreference(legacyThemeKey) ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     theme.setAttribute('aria-pressed', String(dark));
     theme.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
