@@ -19,6 +19,12 @@ function replaceOnce(html, marker, replacement, filename) {
   return html.replace(marker, replacement);
 }
 
+function refreshCLinks(text) {
+  // New entry URLs keep the embedded browser from reusing the old select pages.
+  return text.replace(/(?<=["'])(index|review|exam|paper-2026-midterm)\.html(\?)?/g,
+    (_, page, query) => `${page}.html?nav=links${query ? '&' : ''}`);
+}
+
 const stage = mkdtempSync(path.join(web, '.site-'));
 let keepStage = false;
 try {
@@ -30,6 +36,7 @@ try {
   const home = readFileSync(indexFile, 'utf8')
     .replaceAll('MinnerLee的数学复习簿', 'MinnerLee 的课程复习簿')
     .replaceAll('University Math Review', 'University Course Review')
+    .replace('href="c/index.html?nav=links#home" hidden', 'href="c/index.html?nav=links#home"')
     .replace('按科目查数学笔记，分步读例题并做自测。', '复习数学分析、线性代数和 C 语言，阅读讲义并做自测。');
   writeFileSync(indexFile, replaceOnce(home, '<head>', '<head>\n  <meta name="c-review-path" content="c/">', indexFile));
 
@@ -39,29 +46,24 @@ try {
   for (const directory of ['assets', 'data']) {
     cpSync(path.join(cDocs, directory), path.join(section, directory), { recursive: true });
   }
+  const linkScripts = ['app.js', 'exam.js', 'exam-session.js', 'paper-2026.js', 'review.js'];
+  for (const file of linkScripts) {
+    const script = path.join(section, 'assets', 'scripts', file);
+    writeFileSync(script, refreshCLinks(readFileSync(script, 'utf8')));
+  }
   const toolbar = '<div class="top-actions">';
-  const coursePicker = `<label class="subject-picker"><select id="subject-select" aria-label="切换科目">
-          <option value="calculus" data-href="../index.html#calculus/topics">数学分析</option>
-          <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
-          <option value="c" selected>C 语言</option>
-        </select></label>
-        <script>
-          (() => {
-            const picker = document.getElementById('subject-select');
-            picker.addEventListener('change', () => {
-              const destination = picker.selectedOptions[0]?.dataset.href;
-              if (!destination) return;
-              picker.value = 'c';
-              location.assign(destination);
-            });
-          })();
-        </script>`;
+  const picker = home.match(/<details class="subject-picker">[\s\S]*?<\/details>/)?.[0];
+  if (!picker) throw new Error('Missing shared course menu');
+  const coursePicker = picker
+    .replace('<span class="current-subject">数学分析</span>', '<span class="current-subject">C 语言</span>')
+    .replaceAll('href="#', 'href="../index.html?nav=links#')
+    .replace('data-subject="c" href="c/', 'data-subject="c" aria-current="true" href="');
   const brand = '<a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>';
-  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
+  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css?v=course-links">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
   const search = '<button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>/</kbd></button>';
   for (const file of readdirSync(cDocs).filter(name => name.endsWith('.html'))) {
     const page = readFileSync(path.join(cDocs, file), 'utf8');
-    const html = replaceOnce(page, '<html lang="zh-CN">', '<html lang="zh-CN" data-course="c">', file)
+    let html = refreshCLinks(replaceOnce(page, '<html lang="zh-CN">', '<html lang="zh-CN" data-course="c">', file))
       .replace('<body>', '<body class="course-c">')
       .replace('</head>', `  ${sharedStyles}\n</head>`)
       .replace(/<a class="brand"[^>]*>[\s\S]*?<\/a>/, brand)
@@ -70,6 +72,9 @@ try {
       .replace(/<button class="search-trigger" id="search-button"[^>]*>[\s\S]*?<\/button>/, search)
       .replace('class="icon-button" id="theme-button"', 'class="theme-toggle" id="theme-button"')
       .replace(/\s*<a class="github-link"[^>]*>GitHub<\/a>/, '');
+    for (const script of linkScripts) {
+      html = html.replace(`src="assets/scripts/${script}"`, `src="assets/scripts/${script}?v=course-links"`);
+    }
     writeFileSync(path.join(section, file), replaceOnce(html, toolbar, `<div class="top-tools">\n        ${coursePicker}`, file));
   }
 

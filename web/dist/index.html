@@ -19,7 +19,7 @@
   </script>
   <link rel="stylesheet" href="math/katex.min.css">
   <link rel="stylesheet" href="course-theme.css">
-  <link rel="stylesheet" href="course-tools.css">
+  <link rel="stylesheet" href="course-tools.css?v=course-links">
   <link rel="stylesheet" href="style.css?v=course-toolbar">
   <link rel="stylesheet" href="examples-ui.css">
   <link rel="stylesheet" href="quiz-ui.css">
@@ -47,7 +47,7 @@
   <script defer src="study-review.js?v=subjects"></script>
   <script defer src="exam-composer.js"></script>
   <script defer src="exam-practice.js?v=subjects"></script>
-  <script defer src="app.js?v=courses"></script>
+  <script defer src="app.js?v=course-links"></script>
 </head>
 <body>
   <a class="skip" href="#main" id="skip-main">跳到正文</a>
@@ -67,7 +67,14 @@
         <a href="#quiz" data-tab="quiz">随堂测验</a>
       </nav>
       <div class="top-tools">
-        <label class="subject-picker"><select id="subject-select" aria-label="切换科目"></select></label>
+        <details class="subject-picker">
+          <summary aria-label="切换科目"><span class="current-subject">数学分析</span></summary>
+          <nav class="course-options" aria-label="科目">
+            <a data-subject="calculus" href="#calculus/topics">数学分析</a>
+            <a data-subject="linalg" href="#linalg/topics">线性代数</a>
+            <a data-subject="c" href="c/index.html?nav=links#home" hidden>C 语言</a>
+          </nav>
+        </details>
         <button class="search-open" type="button" aria-label="搜索笔记与例题" aria-haspopup="dialog">
           <span aria-hidden="true" class="search-icon"></span>
           <span class="search-label">搜索</span>
