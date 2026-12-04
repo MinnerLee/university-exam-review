@@ -1,6 +1,6 @@
-# MinnerLee的数学复习簿
+# 复习网站构建与使用
 
-双击 `web/dist/index.html` 即可离线复习。笔记、公式、题库、已打包的真题题面和答案随页面提供。进度与成绩由浏览器在当前站点或本地文件环境保存。
+运行 [三科离线构建](../README.md#构建三科离线版)后，双击 `web/site/index.html`。数学笔记、KaTeX、题库、原卷题面与答案，以及 C 语言讲义和 Rust/WASM 自测随网页提供。`web/dist/index.html` 可单独打开数学站。
 
 ## 目录
 
@@ -12,9 +12,12 @@
 ├── exams/calculus/               数学分析和高数整卷 Markdown
 ├── docs/calculus/                数分自编题规划、样例和验算说明
 ├── docs/linalg/                  线代自编题配额、验算报告与样题
+├── courses/c/                   C 语言讲义、题库、静态页面与 Rust 工作区
 └── web/
     ├── subjects.json             科目、笔记、题库、卷源与计分配置
     ├── build.mjs                 构建入口与 Markdown、KaTeX 预渲染
+    ├── build-site.mjs            构建三科并组装发布目录
+    ├── site/                     生成的三科站点，C 语言入口在 c/
     ├── quiz-bank.rs              数分小测生成器
     ├── quiz-facets.rs            两科自编题难度、题型、考点和单选题量统计
     ├── linalg-quiz.rs            旧线代题的 Rust 生成器
@@ -50,6 +53,11 @@ node web/build.mjs
 - `#home` 显示各科进度和上次学习位置。`#calculus/topics` 和 `#linalg/topics` 等链接直达对应科目。旧版无前缀链接仍进入数学分析。
 - `minner-math-review:<科目>:<键>` 隔离笔记进度、单选草稿与历史、整卷草稿与成绩。旧数分键在同一浏览器和同一站点首次访问时按键复制，已有新键优先。迁移保留旧键作为备份。线上和本地文件之间的记录仍由浏览器分开管理。
 - 深浅色主题继续采用原 `calculus-review-theme` 键，跨科目共用。
+- 三科站点使用相对链接。`index.html#home` 是统一首页，`c/index.html`、`c/review.html`、`c/exam.html` 和 `c/paper-2026-midterm.html` 保留各自的讲义锚点、筛选参数和试卷跳转。C 语言使用既有 `c-review-notes.*` 存储键。在同一个线上源和浏览器配置下可读取旧记录。更换浏览器或更换离线文件路径时，浏览器可能为页面分配单独的存储区。
+
+## 三科站点发布
+
+`node web/build-site.mjs` 重建两边的讲义和题库，将数学资源放在 `web/site/`，再把 C 语言页面和资源放入 `web/site/c/`。发布到原 GitHub Pages 站点时应上传 `web/site/` 的全部内容，包含 `.nojekyll`。原 C 语言仓保留历史发布与旧网址。
 
 ## 新科目接入
 

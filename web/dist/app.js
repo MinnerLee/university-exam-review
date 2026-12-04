@@ -113,6 +113,8 @@ const searchResults = document.querySelector('#search-results');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeKey = 'calculus-review-theme';
 const subjectSelect = document.querySelector('#subject-select');
+const siteName = document.title;
+const cReviewPath = document.querySelector('meta[name="c-review-path"]')?.content;
 const searchScope = document.querySelector('#search-scope');
 
 function persist() {
@@ -198,9 +200,17 @@ function home() {
         `<a href="${hrefFor(id, subject.id)}">${label}</a>`).join('')}</nav>
     </article>`;
   }).join('');
+  const cCard = cReviewPath ? `<article class="card subject-card"><h2>C 语言</h2>
+    <p>复习语法、数组、指针和算法，按题型练习或模拟机考。</p>
+    <nav class="learning-path" aria-label="C 语言学习路径">
+      <a href="${safe(cReviewPath + 'index.html#home')}">课程讲义</a>
+      <a href="${safe(cReviewPath + 'review.html')}">题型复习</a>
+      <a href="${safe(cReviewPath + 'exam.html')}">考试自测</a>
+      <a href="${safe(cReviewPath + 'exam.html?view=mistakes')}">错题本</a>
+    </nav></article>` : '';
   return `<section class="hero"><div class="hero-copy"><h1>复习首页</h1><p>选择科目，进入笔记、例题或测验。</p></div>
     <figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 和它的一条切线"></canvas></figure></section>
-    <section class="section subject-grid" aria-label="选择科目">${cards}</section>`;
+    <section class="section subject-grid${cCard ? ' has-c-course' : ''}" aria-label="选择科目">${cards}${cCard}</section>`;
 }
 
 function drawHero() {
@@ -695,7 +705,7 @@ function route(resetScroll = true) {
     table.before(wrap); wrap.append(table);
     scrollRegions.observe(wrap);
   }
-  document.title = id === 'home' ? 'MinnerLee的数学复习簿' : (main.querySelector('h1')?.textContent ?? active.subject.name) + ' · MinnerLee的数学复习簿';
+  document.title = id === 'home' ? siteName : (main.querySelector('h1')?.textContent ?? active.subject.name) + ' · ' + siteName;
   if (resetScroll) {
     window.scrollTo(0, 0);
     if (topicRoute && sectionByRoute.has(id)) document.getElementById(topicRoute[2])?.scrollIntoView();
@@ -773,8 +783,14 @@ function renderSidebars() {
   scopeLinks(sidebar);
 }
 
-subjectSelect.innerHTML = [...contexts.values()].map(({ subject }) => `<option value="${safe(subject.id)}">${safe(subject.name)}</option>`).join('');
+subjectSelect.innerHTML = [...contexts.values()].map(({ subject }) => `<option value="${safe(subject.id)}">${safe(subject.name)}</option>`).join('') +
+  (cReviewPath ? '<option value="c">C 语言</option>' : '');
 subjectSelect.addEventListener('change', () => {
+  if (subjectSelect.value === 'c' && cReviewPath) {
+    subjectSelect.value = active.subject.id;
+    location.assign(cReviewPath + 'index.html#home');
+    return;
+  }
   const tab = document.querySelector('[data-tab][aria-current]')?.dataset.tab;
   const routeName = readRoute().route.split('/')[0];
   const shared = ['quiz-small','quiz-exam','quiz-history','custom-examples','study-review','papers'];
