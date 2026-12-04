@@ -81,14 +81,14 @@ const examChapter = {
         <tr><td>${examReferences('old')}</td><td>输出数组、按行处理矩阵、记录筛选和多关键字排序。</td></tr>
       </tbody></table>`),
     ...examReviewSections,
-    lesson('quiz', '单选与填空自测', '<p>按题型或知识块找题，支持目录勾选、随机抽题、逐题核对和模拟交卷。</p><a class="button primary" href="exam.html">进入考试自测</a>'),
+    lesson('quiz', '单选与填空自测', '<p>按题型或知识块找题，支持目录勾选、随机抽题、逐题核对和模拟交卷。</p><a class="button primary" href="exam.html?nav=links">进入考试自测</a>'),
     lesson('short-answers', '简答题与得分点', `
       <p>先写出定义、推导或声明，再展开逐项核对。</p>
       ${courseShortAnswers.map(([topic, question, points, diagram]) => {
         const [, label, destination] = examTopics.find(([id]) => id === topic);
         return `<details><summary>${htmlEscape(question)}</summary>
           ${diagram ? tree(diagram) : ''}<ol>${points.map((point) => '<li>' + htmlEscape(point) + '</li>').join('')}</ol>
-          <p class="exam-reference">自编题 · <a href="index.html${destination}">复习${label}</a></p></details>`;
+          <p class="exam-reference">自编题 · <a href="index.html?nav=links${destination}">复习${label}</a></p></details>`;
       }).join('')}
       ${extraShortAnswers.map(([source, question, points, diagram]) => `<details><summary>${htmlEscape(question)}</summary>
         ${diagram ? tree(diagram) : ''}<ol>${points.map((point) => '<li>' + htmlEscape(point) + '</li>').join('')}</ol>

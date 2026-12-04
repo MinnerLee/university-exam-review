@@ -11,16 +11,16 @@
   <script src="assets/scripts/preferences.js" defer></script>
   <script src="data/exam-practice.js" defer></script>
   <script src="data/exam-content.js" defer></script>
-  <script src="assets/scripts/exam.js" defer></script>
+  <script src="assets/scripts/exam.js?v=course-links" defer></script>
   <script src="data/review-topics.js" defer></script>
-  <script src="assets/scripts/review.js" defer></script>
+  <script src="assets/scripts/review.js?v=course-links" defer></script>
   <script src="assets/generated/library.js" defer></script>
   <script src="assets/generated/exam-core-wasm.js" defer></script>
   <script src="assets/scripts/exam-core.js" defer></script>
-  <script src="assets/scripts/app.js" defer></script>
+  <script src="assets/scripts/app.js?v=course-links" defer></script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../course-theme.css">
-  <link rel="stylesheet" href="../course-tools.css">
+  <link rel="stylesheet" href="../course-tools.css?v=course-links">
   <link rel="stylesheet" href="course-c.css?v=course-toolbar">
 </head>
 <body class="course-c">
@@ -34,26 +34,18 @@
           <summary id="top-catalog-label">知识目录</summary>
           <div class="catalog-menu" id="catalog-menu"></div>
         </details>
-        <a href="review.html">题型复习</a>
-        <a href="exam.html" data-nav="exam">考试自测</a>
+        <a href="review.html?nav=links">题型复习</a>
+        <a href="exam.html?nav=links" data-nav="exam">考试自测</a>
       </nav>
       <div class="top-tools">
-        <label class="subject-picker"><select id="subject-select" aria-label="切换科目">
-          <option value="calculus" data-href="../index.html#calculus/topics">数学分析</option>
-          <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
-          <option value="c" selected>C 语言</option>
-        </select></label>
-        <script>
-          (() => {
-            const picker = document.getElementById('subject-select');
-            picker.addEventListener('change', () => {
-              const destination = picker.selectedOptions[0]?.dataset.href;
-              if (!destination) return;
-              picker.value = 'c';
-              location.assign(destination);
-            });
-          })();
-        </script>
+        <details class="subject-picker">
+          <summary aria-label="切换科目"><span class="current-subject">C 语言</span></summary>
+          <nav class="course-options" aria-label="科目">
+            <a data-subject="calculus" href="../index.html?nav=links#calculus/topics">数学分析</a>
+            <a data-subject="linalg" href="../index.html?nav=links#linalg/topics">线性代数</a>
+            <a data-subject="c" aria-current="true" href="index.html?nav=links#home">C 语言</a>
+          </nav>
+        </details>
         <button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>/</kbd></button>
         <button class="theme-toggle" id="theme-button" type="button" aria-label="切换深色模式" aria-pressed="false">◐</button>
       </div>

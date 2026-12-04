@@ -15,12 +15,12 @@
   <script src="assets/generated/exam-core-wasm.js" defer></script>
   <script src="assets/scripts/exam-core.js" defer></script>
   <script src="assets/generated/library.js" defer></script>
-  <script src="assets/scripts/exam.js" defer></script>
-  <script src="assets/scripts/exam-session.js" defer></script>
+  <script src="assets/scripts/exam.js?v=course-links" defer></script>
+  <script src="assets/scripts/exam-session.js?v=course-links" defer></script>
   <script src="assets/scripts/exam-page.js" defer></script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../course-theme.css">
-  <link rel="stylesheet" href="../course-tools.css">
+  <link rel="stylesheet" href="../course-tools.css?v=course-links">
   <link rel="stylesheet" href="course-c.css?v=course-toolbar">
 </head>
 <body class="course-c">
@@ -29,27 +29,19 @@
     <div class="top-inner exam-top-inner">
       <a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>
       <nav class="top-nav" aria-label="主导航">
-        <a href="index.html#home/course-guide">知识目录</a>
-        <a href="review.html">题型复习</a>
-        <a href="exam.html" aria-current="page">考试自测</a>
+        <a href="index.html?nav=links#home/course-guide">知识目录</a>
+        <a href="review.html?nav=links">题型复习</a>
+        <a href="exam.html?nav=links" aria-current="page">考试自测</a>
       </nav>
       <div class="top-tools">
-        <label class="subject-picker"><select id="subject-select" aria-label="切换科目">
-          <option value="calculus" data-href="../index.html#calculus/topics">数学分析</option>
-          <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
-          <option value="c" selected>C 语言</option>
-        </select></label>
-        <script>
-          (() => {
-            const picker = document.getElementById('subject-select');
-            picker.addEventListener('change', () => {
-              const destination = picker.selectedOptions[0]?.dataset.href;
-              if (!destination) return;
-              picker.value = 'c';
-              location.assign(destination);
-            });
-          })();
-        </script>
+        <details class="subject-picker">
+          <summary aria-label="切换科目"><span class="current-subject">C 语言</span></summary>
+          <nav class="course-options" aria-label="科目">
+            <a data-subject="calculus" href="../index.html?nav=links#calculus/topics">数学分析</a>
+            <a data-subject="linalg" href="../index.html?nav=links#linalg/topics">线性代数</a>
+            <a data-subject="c" aria-current="true" href="index.html?nav=links#home">C 语言</a>
+          </nav>
+        </details>
         <button class="theme-toggle" id="theme-button" type="button" aria-label="切换深色模式" aria-pressed="false">◐</button>
       </div>
     </div>
@@ -58,7 +50,7 @@
     <article class="article">
       <h1>考试自测</h1>
       <p class="lede" id="exam-intro"></p>
-      <p class="exam-practice-links"><a href="index.html#home/exam-knowledge">历年考点地图</a> <a href="index.html#exam/review">考点与回忆卷</a> <a href="index.html#exam/short-answers">简答与得分点</a> <a href="index.html#exam/coding">机试练习</a> <a href="paper-2026-midterm.html">26–27 上学期期中</a></p>
+      <p class="exam-practice-links"><a href="index.html?nav=links#home/exam-knowledge">历年考点地图</a> <a href="index.html?nav=links#exam/review">考点与回忆卷</a> <a href="index.html?nav=links#exam/short-answers">简答与得分点</a> <a href="index.html?nav=links#exam/coding">机试练习</a> <a href="paper-2026-midterm.html?nav=links">26–27 上学期期中</a></p>
       <div id="exam-quiz"></div>
     </article>
   </main>

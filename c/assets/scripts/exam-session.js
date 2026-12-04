@@ -63,7 +63,7 @@ function mountQuiz() {
     </div>
     <details class="exam-filter-panel" id="exam-filters">
       <summary>筛选题库与手动组卷</summary>
-      <p id="exam-pattern-link" ${scope ? '' : 'hidden'}><a href="review.html#${encodeURIComponent(params.get('pattern') ?? '')}">返回关联题型</a></p>
+      <p id="exam-pattern-link" ${scope ? '' : 'hidden'}><a href="review.html?nav=links#${encodeURIComponent(params.get('pattern') ?? '')}">返回关联题型</a></p>
       <div class="exam-toolbar">
         <label>知识块 <select id="exam-topic"><option value="">全部</option>${options(examTopics)}</select></label>
         <label>题型 <select id="exam-type"><option value="">全部</option>${options(Object.entries(examQuestionTypes))}</select></label>
@@ -253,7 +253,7 @@ function mountQuiz() {
     const destination = examNoteLinks[q.noteAnchor ?? (q.paperQuestion ? '2026-exam-index' : examKnowledgeAnchors[q.topic])];
     const reference = q.exercise ? codingExerciseMarkup(q.exercise) : `<p class="exam-solution-text">${htmlEscape(q.reason ?? '')}</p>
       ${q.diagram ? tree(q.diagram) : ''}${q.referenceCode ? codeBlock(q.referenceCode) : ''}`;
-    const origin = q.paperQuestion ? `<a href="paper-2026-midterm.html#q-${q.location}">查看卷中原题</a>` :
+    const origin = q.paperQuestion ? `<a href="paper-2026-midterm.html?nav=links#q-${q.location}">查看卷中原题</a>` :
       q.paper ? (q.paper.url ? `<a href="${htmlEscape(q.paper.url)}">${htmlEscape(q.paper.title)}</a>` : htmlEscape(q.paper.title)) :
       q.source ? examReferences(q.source) : '';
     select('exam-station').hidden = false;
@@ -268,7 +268,7 @@ function mountQuiz() {
         ${q.paperQuestion ? examPaperPrompt(q.paperQuestion) : ''}
         ${q.exercise?.signature ? codeBlock(q.exercise.signature) : ''}
         ${origin ? '<p class="exam-reference">' + (q.provenance ? htmlEscape(q.provenance) + ' · ' : '') + origin + '</p>' : ''}
-        <a href="index.html${destination}">查看关联考点</a>
+        <a href="index.html?nav=links${destination}">查看关联考点</a>
         ${showAnswer ? `<details class="exam-explanation" open>
           <summary>详细解析${graded === undefined ? '' : graded ? ' · 正确' : ' · 错误'}</summary>
           ${objective(q) ? `<p>参考答案 ${htmlEscape(q.type === 'blank' ? q.choices[0] : q.choices[q.correct])}</p>` : ''}

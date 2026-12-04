@@ -33,7 +33,7 @@ document.getElementById('paper-title').textContent = autumn2026Paper.title;
 document.getElementById('paper-subtitle').textContent = autumn2026Paper.subtitle;
 document.getElementById('paper-nav').innerHTML = autumn2026Paper.sections.map(({ title, questions }, index) =>
   '<a href="#section-' + index + '">' + title + '（' + questions.length + '）</a>').join('') +
-  '<a href="exam.html?source=mid26">自测这套卷</a>' +
+  '<a href="exam.html?nav=links&source=mid26">自测这套卷</a>' +
   '<button type="button" class="button" id="paper-toggle" aria-pressed="false">展开全部答案</button>';
 document.getElementById('paper-questions').innerHTML = autumn2026Paper.sections.map(({ title, questions }, index) =>
   '<section id="section-' + index + '"><h2>' + title + '</h2>' +

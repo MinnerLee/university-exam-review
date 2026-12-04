@@ -14,7 +14,7 @@ const byId = new Map(chapters.map((chapter) => [chapter.id, chapter]));
 const groupsByChapter = new Map(lessonGroups.flatMap((group) => group.chapters.map((id) => [id, group])));
 const catalogHash = (group) => '#home/topic-' + group.id;
 const chapterUrl = (id, section) => id === 'patterns'
-  ? 'review.html' + (section ? '#' + section : '')
+  ? 'review.html?nav=links' + (section ? '#' + section : '')
   : '#' + id + (section ? '/' + section : '');
 
 select('catalog-menu').innerHTML = `
@@ -106,9 +106,9 @@ function drawHome() {
         <p>读讲义、按题型找方法，再用自测检验。覆盖输入输出、指针、递归和历年考点。</p>
         <div class="hero-actions">
           <a class="button primary" href="#home/course-guide">浏览知识目录</a>
-          <a class="button" href="review.html">按题型复习</a>
-          <a class="button" href="exam.html">做考试自测</a>
-          <a class="button" href="paper-2026-midterm.html">26–27 上学期期中</a>
+          <a class="button" href="review.html?nav=links">按题型复习</a>
+          <a class="button" href="exam.html?nav=links">做考试自测</a>
+          <a class="button" href="paper-2026-midterm.html?nav=links">26–27 上学期期中</a>
         </div>
       </div>
       <div class="hero-example" aria-label="C 语言示例">
@@ -120,8 +120,8 @@ function drawHome() {
       <ol class="study-path">
         <li><a href="#home/exam-knowledge">课程与考纲总览</a><span>查看考点覆盖和复习进度</span></li>
         <li><a href="#home/course-guide">分模块精学</a><span>按目录学习并标记已复习</span></li>
-        <li><a href="review.html">题型专项巩固</a><span>对照例题推导，练关联题</span></li>
-        <li><a href="exam.html#exam-modes">整卷模拟与复盘</a><span><a href="exam.html?view=mistakes">进入错题本</a></span></li>
+        <li><a href="review.html?nav=links">题型专项巩固</a><span>对照例题推导，练关联题</span></li>
+        <li><a href="exam.html?nav=links#exam-modes">整卷模拟与复盘</a><span><a href="exam.html?nav=links&view=mistakes">进入错题本</a></span></li>
       </ol>
     </section>
     <section class="home-section" id="course-guide">
@@ -168,7 +168,7 @@ function drawChapter(chapter) {
     <h1>${chapter.title}</h1><p class="lede">${chapter.summary}</p>
     <details class="mobile-outline"><summary>本章目录</summary><nav aria-label="本章目录">${outlineLinks(chapter.id, chapter.sections)}</nav></details>
     <div class="article-body">${chapter.sections.map((item) => `<section id="${item.id}"><h2>${htmlEscape(item.title)}</h2>${item.body}</section>`).join('')}</div>
-    <p class="study-next"><a class="button" href="review.html${group.review ? '#topic-' + group.review : ''}">学完去刷题</a></p>
+    <p class="study-next"><a class="button" href="review.html?nav=links${group.review ? '#topic-' + group.review : ''}">学完去刷题</a></p>
     <div class="article-footer">
       ${last ? `<a href="${chapterUrl(last.id)}">上一篇 · ${last.title}</a>` : `<a href="${catalogHash(group)}">返回主题目录</a>`}
       <button class="button" type="button" id="mark-complete"></button>
@@ -204,7 +204,7 @@ function drawRoute() {
     return;
   }
   if (id === 'exam' && requestedSection === 'quiz') {
-    location.replace('exam.html');
+    location.replace('exam.html?nav=links');
     return;
   }
   const chapter = byId.get(id);

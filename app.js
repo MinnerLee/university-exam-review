@@ -112,7 +112,8 @@ const search = document.querySelector('#search-query');
 const searchResults = document.querySelector('#search-results');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeKey = 'calculus-review-theme';
-const subjectSelect = document.querySelector('#subject-select');
+const coursePicker = document.querySelector('.subject-picker');
+const courseLinks = [...coursePicker.querySelectorAll('[data-subject]')];
 const siteName = document.title;
 const cReviewPath = document.querySelector('meta[name="c-review-path"]')?.content;
 const searchScope = document.querySelector('#search-scope');
@@ -203,10 +204,10 @@ function home() {
   const cCard = cReviewPath ? `<article class="card subject-card"><h2>C 语言</h2>
     <p>复习语法、数组、指针和算法，按题型练习或模拟机考。</p>
     <nav class="learning-path" aria-label="C 语言学习路径">
-      <a href="${safe(cReviewPath + 'index.html#home')}">课程讲义</a>
-      <a href="${safe(cReviewPath + 'review.html')}">题型复习</a>
-      <a href="${safe(cReviewPath + 'exam.html')}">考试自测</a>
-      <a href="${safe(cReviewPath + 'exam.html?view=mistakes')}">错题本</a>
+      <a href="${safe(cReviewPath + 'index.html?nav=links#home')}">课程讲义</a>
+      <a href="${safe(cReviewPath + 'review.html?nav=links')}">题型复习</a>
+      <a href="${safe(cReviewPath + 'exam.html?nav=links')}">考试自测</a>
+      <a href="${safe(cReviewPath + 'exam.html?view=mistakes&nav=links')}">错题本</a>
     </nav></article>` : '';
   const graph = cReviewPath ? '' : '<figure class="hero-graph"><canvas id="curve-art" role="img" aria-label="抛物线 y=x² 和它的一条切线"></canvas></figure>';
   return `<section class="hero${cReviewPath ? ' course-hero' : ''}"><div class="hero-copy"><h1>复习首页</h1><p>选择科目，进入笔记、例题或测验。</p></div>${graph}</section>
@@ -630,7 +631,6 @@ function route(resetScroll = true) {
   scrollRegions.disconnect();
   const { subject, route: hash } = readRoute();
   activate(subject);
-  subjectSelect.value = subject;
   const id = hash === 'worked-examples' ? 'examples' : hash === 'quiz-major' ? 'quiz-small' : hash || 'home';
   const topicRoute = id.match(/^([\w-]+)\/(point-\d+)$/);
   const reviewRoute = (['example-topics', 'worked-library'].includes(id) ? 'study-review' : id)
@@ -643,6 +643,15 @@ function route(resetScroll = true) {
   const tab = isQuiz || examRoute ? 'quiz' : isPaper || reviewRoute || id === 'examples' || id === 'custom-examples' || id === 'worked-library' ||
     examples.includes(entry) || entry?.legacy || indexes.includes(id) ? 'examples' :
     id === 'topics' || id === otherTopics.id || entry ? 'topics' : 'home';
+  coursePicker.querySelector('.current-subject').textContent = active.subject.name;
+  const routeName = id.split('/')[0];
+  const shared = ['quiz-small', 'quiz-exam', 'quiz-history', 'custom-examples', 'study-review', 'papers'];
+  const target = shared.includes(routeName) ? routeName : tab === 'home' ? 'topics' : tab;
+  for (const link of courseLinks) {
+    if (contexts.has(link.dataset.subject)) link.href = hrefFor(target, link.dataset.subject);
+    if (link.dataset.subject === subject) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   topicSidebar.hidden = tab !== 'topics';
   exampleSidebar.hidden = tab !== 'examples';
   sidebar.hidden = topicSidebar.hidden && exampleSidebar.hidden;
@@ -783,18 +792,8 @@ function renderSidebars() {
   scopeLinks(sidebar);
 }
 
-subjectSelect.innerHTML = [...contexts.values()].map(({ subject }) => `<option value="${safe(subject.id)}">${safe(subject.name)}</option>`).join('') +
-  (cReviewPath ? '<option value="c">C 语言</option>' : '');
-subjectSelect.addEventListener('change', () => {
-  if (subjectSelect.value === 'c' && cReviewPath) {
-    subjectSelect.value = active.subject.id;
-    location.assign(cReviewPath + 'index.html#home');
-    return;
-  }
-  const tab = document.querySelector('[data-tab][aria-current]')?.dataset.tab;
-  const routeName = readRoute().route.split('/')[0];
-  const shared = ['quiz-small','quiz-exam','quiz-history','custom-examples','study-review','papers'];
-  location.hash = hrefFor(shared.includes(routeName) ? routeName : !tab || tab === 'home' ? 'topics' : tab, subjectSelect.value);
+coursePicker.addEventListener('click', event => {
+  if (event.target.closest('.course-options a')) coursePicker.open = false;
 });
 searchScope.addEventListener('change', updateSearch);
 document.querySelector('#skip-main').addEventListener('click', event => {

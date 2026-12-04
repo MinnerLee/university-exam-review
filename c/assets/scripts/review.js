@@ -81,7 +81,7 @@ function mountPatternReview(root, bank) {
   const groups = examTopics.map(([id, title, notes]) => ({
     id, title, notes, patterns: reviewPatterns.filter((pattern) => pattern.topic === id)
   }));
-  const practiceUrl = (pattern) => 'exam.html?pattern=' + encodeURIComponent(pattern.id);
+  const practiceUrl = (pattern) => 'exam.html?nav=links&pattern=' + encodeURIComponent(pattern.id);
   const scopeLinks = groups.map(({ id, title }) =>
     `<a href="#topic-${id}">${htmlEscape(title)}</a>`).join('');
 
@@ -137,7 +137,7 @@ function mountPatternReview(root, bank) {
         ${questionList(pattern, entries)}
         <div class="pattern-footer">
           <label class="review-mastered"><input type="checkbox" data-mastered="${pattern.id}"> 已掌握</label>
-          <a href="index.html${pattern.href || generalNotes}">回查知识讲义</a>
+          <a href="index.html?nav=links${pattern.href || generalNotes}">回查知识讲义</a>
         </div>
       </div>
     </details>`;
@@ -158,14 +158,14 @@ function mountPatternReview(root, bank) {
       </header>
       <div class="review-toolbar">
         <label class="pattern-search"><span>搜索题型</span><input id="pattern-search" type="search" placeholder="例如补码、归并、链表" autocomplete="off"></label>
-        <a class="button" href="exam.html#exam-modes">进入整卷模拟</a>
-        <a class="button" href="exam.html?view=mistakes">进入错题本</a>
+        <a class="button" href="exam.html?nav=links#exam-modes">进入整卷模拟</a>
+        <a class="button" href="exam.html?nav=links&view=mistakes">进入错题本</a>
         <button id="review-print" class="button" type="button">打印复习讲义</button>
         <p id="pattern-results" class="progress-text" role="status"></p>
       </div>
       <details class="pattern-mobile-nav"><summary>知识块目录</summary><nav aria-label="移动端知识块目录">${scopeLinks}</nav></details>
       ${groups.map(({ id, title, notes, patterns }) => `<section class="pattern-group" id="topic-${id}" data-pattern-group="${id}">
-        <header><h2>${htmlEscape(title)}</h2><a href="index.html${examNoteLinks[examKnowledgeAnchors[id]]}">回查历年考点</a></header>
+        <header><h2>${htmlEscape(title)}</h2><a href="index.html?nav=links${examNoteLinks[examKnowledgeAnchors[id]]}">回查历年考点</a></header>
         <div class="pattern-entries">${patterns.map((pattern) => patternMarkup(pattern, notes)).join('')}</div>
       </section>`).join('')}
     </article>
