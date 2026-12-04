@@ -59,8 +59,10 @@ try {
     .replaceAll('href="#', 'href="../index.html?nav=links#')
     .replace('data-subject="c" href="c/', 'data-subject="c" aria-current="true" href="');
   const brand = '<a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>';
-  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css?v=course-links">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
-  const search = '<button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>/</kbd></button>';
+  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css?v=course-search">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
+  const searchLabel = '<span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span>';
+  const searchButton = `<button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog">${searchLabel}<kbd>/</kbd></button>`;
+  const searchLink = `<a class="search-open" href="index.html?nav=links&amp;search=1#home" aria-label="搜索 C 语言讲义">${searchLabel}</a>`;
   for (const file of readdirSync(cDocs).filter(name => name.endsWith('.html'))) {
     const page = readFileSync(path.join(cDocs, file), 'utf8');
     let html = refreshCLinks(replaceOnce(page, '<html lang="zh-CN">', '<html lang="zh-CN" data-course="c">', file))
@@ -69,13 +71,15 @@ try {
       .replace(/<a class="brand"[^>]*>[\s\S]*?<\/a>/, brand)
       .replace(/<title>(.*?)C 语言复习手册<\/title>/, '<title>$1C 语言 · MinnerLee 的课程复习簿</title>')
       .replace('<option value="all">全站</option>', '<option value="all">全部 C 语言章节</option>')
-      .replace(/<button class="search-trigger" id="search-button"[^>]*>[\s\S]*?<\/button>/, search)
+      .replace(/<button class="search-trigger" id="search-button"[^>]*>[\s\S]*?<\/button>/, searchButton)
       .replace('class="icon-button" id="theme-button"', 'class="theme-toggle" id="theme-button"')
       .replace(/\s*<a class="github-link"[^>]*>GitHub<\/a>/, '');
     for (const script of linkScripts) {
-      html = html.replace(`src="assets/scripts/${script}"`, `src="assets/scripts/${script}?v=course-links"`);
+      const version = script === 'app.js' ? 'course-search' : 'course-links';
+      html = html.replace(`src="assets/scripts/${script}"`, `src="assets/scripts/${script}?v=${version}"`);
     }
-    writeFileSync(path.join(section, file), replaceOnce(html, toolbar, `<div class="top-tools">\n        ${coursePicker}`, file));
+    const search = file === 'index.html' ? '' : `\n        ${searchLink}`;
+    writeFileSync(path.join(section, file), replaceOnce(html, toolbar, `<div class="top-tools">\n        ${coursePicker}${search}`, file));
   }
 
   const previous = lstatSync(output, { throwIfNoEntry: false });

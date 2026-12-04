@@ -10,6 +10,7 @@
   min-height: 38px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   background: var(--page);
   color: var(--muted);
@@ -17,12 +18,14 @@
   border-radius: var(--radius-sm);
   padding: 5px 10px;
   white-space: nowrap;
+  text-decoration: none;
   font-size: .86rem;
   transition: border-color .15s ease, color .15s ease;
 }
 .search-open:hover {
   border-color: var(--primary);
   color: var(--primary);
+  text-decoration: none;
 }
 .search-icon {
   width: 12px;
