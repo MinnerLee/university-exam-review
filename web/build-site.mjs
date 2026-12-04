@@ -44,7 +44,18 @@ try {
           <option value="calculus" data-href="../index.html#calculus/topics">数学分析</option>
           <option value="linalg" data-href="../index.html#linalg/topics">线性代数</option>
           <option value="c" selected>C 语言</option>
-        </select></label>`;
+        </select></label>
+        <script>
+          (() => {
+            const picker = document.getElementById('subject-select');
+            picker.addEventListener('change', () => {
+              const destination = picker.selectedOptions[0]?.dataset.href;
+              if (!destination) return;
+              picker.value = 'c';
+              location.assign(destination);
+            });
+          })();
+        </script>`;
   const brand = '<a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>';
   const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
   const search = '<button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>/</kbd></button>';

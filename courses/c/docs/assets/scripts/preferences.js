@@ -3,14 +3,6 @@
 const select = (id) => document.getElementById(id);
 const preferences = new Map();
 
-const subjectSelect = select('subject-select');
-subjectSelect?.addEventListener('change', () => {
-  const href = subjectSelect.selectedOptions[0]?.dataset.href;
-  if (!href) return;
-  subjectSelect.value = 'c';
-  location.assign(href);
-});
-
 function getPreference(key) {
   try { return preferences.get(key) ?? localStorage.getItem(key); }
   catch { return preferences.get(key) ?? null; }
