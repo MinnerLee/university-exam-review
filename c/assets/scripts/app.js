@@ -403,3 +403,10 @@ window.addEventListener('afterprint', () => {
   printDetails = [];
 });
 drawRoute();
+
+const launchUrl = new URL(location.href);
+if (launchUrl.searchParams.get('search') === '1') {
+  openSearch();
+  launchUrl.searchParams.delete('search');
+  try { history.replaceState(history.state, '', launchUrl); } catch {}
+}
