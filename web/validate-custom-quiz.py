@@ -9,6 +9,7 @@ from sympy.parsing.sympy_parser import parse_expr, standard_transformations, rat
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "custom-quiz-questions.txt"
+SUPPLEMENT = ROOT / "custom-quiz-chapters-3-4.txt"
 TRANSFORM = standard_transformations + (rationalize,)
 x, t, n, a, b, c, d = sp.symbols("x t n a b c d", real=True)
 
@@ -43,26 +44,33 @@ def normalized(text):
     return re.sub(r"[\W_]+", "", text.lower())
 
 
-def collect():
+def collect(source, explicit_kind=False):
     rows = []
     topic = ""
-    for line in SOURCE.read_text(encoding="utf8").splitlines():
+    for line in source.read_text(encoding="utf8").splitlines():
         if not line.strip():
             continue
         if line.startswith("@"):
             topic = line[1:]
             continue
+        kind = None
+        if explicit_kind:
+            kind, line = line.split("|", 1)
+            if kind not in {"choice", "fill", "written"}:
+                raise ValueError(f"Invalid supplemental question type: {kind}")
         # An absolute value in TeX may contain pipes.
         level, title, rest = line.split("|", 2)
         chunks = re.split(r"\|(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)", rest)
         prompt, answer, solution, verify, *wrong = chunks
         rows.append(dict(topic=topic, level=int(level), title=title, prompt=prompt,
-                         answer=answer, solution=solution, verify=verify, wrong=wrong))
+                         answer=answer, solution=solution, verify=verify, wrong=wrong, kind=kind))
     return rows
 
 
 def main():
-    rows = collect()
+    original = collect(SOURCE)
+    supplement = collect(SUPPLEMENT, explicit_kind=True)
+    rows = original + supplement
     note_path = ROOT.parent / "notes" / "calculus-exam-review-notes.md"
     notes = note_path.read_text(encoding="utf8")
     anchors = set(re.findall(r'<a name="([\w-]+)"></a>', notes))
@@ -72,7 +80,7 @@ def main():
         topic, *counts = match.groups()
         quotas[topic] = tuple(map(int, counts))
     topics = {}
-    counts = Counter((row["topic"], row["level"]) for row in rows)
+    counts = Counter((row["topic"], row["level"]) for row in original)
     seen = set()
     issues = []
     bank = []
@@ -89,7 +97,7 @@ def main():
             seen.add(key)
             row["id"] = f"custom-{topic}-{topics.setdefault(topic, 0) + 1:02}"
             topics[topic] += 1
-            kind = "choice" if row["wrong"] else (
+            kind = row["kind"] or ("choice" if row["wrong"] else (
                 "proof" if "证明" in row["prompt"] and row["prompt"].startswith(("证明", "构造", "设", "令", "若", "过", "对"))
                 else "written" if title in {
                     "导数比振幅随靠近零点变大", "分段首项决定可导", "用差商辨别尖点阶数",
@@ -97,7 +105,9 @@ def main():
                     "曲线两个分支上的截线数", "零点振荡经乘积变连续",
                 }
                 else "fill"
-            )
+            ))
+            if bool(row["wrong"]) != (kind == "choice"):
+                raise ValueError("Only choice questions may have distractors")
             answer_text = row["answer"]
             numeric = re.fullmatch(r"[A-Za-z0-9_*/+()., -]+", answer_text)
             expected = math(answer_text) if numeric else None
@@ -132,8 +142,10 @@ def main():
         actual = tuple(counts[(topic, level)] for level in (1, 2, 3))
         if actual != expected:
             issues.append(f"{topic}: {actual} != {expected}")
-    if len(rows) != 150:
-        issues.append(f"Expected 150 questions, got {len(rows)}")
+    if len(original) != 150:
+        issues.append(f"Expected 150 original questions, got {len(original)}")
+    if Counter(row["kind"] for row in supplement) != {"choice": 10, "fill": 10, "written": 10}:
+        issues.append("Expected 10 supplemental questions of each type")
     if issues:
         raise SystemExit("\n".join(issues))
     (ROOT / "custom-quiz-data.json").write_text(json.dumps(bank, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

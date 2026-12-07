@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { marked } from './vendor/marked.esm.js';
 import katex from './vendor/katex.mjs';
 
@@ -304,6 +305,10 @@ outputs.set('subjects.js','globalThis.defaultStudySubject = '+JSON.stringify(con
 for (const [file, contents] of outputs) fs.writeFileSync(path.join(dist,file), contents);
 const indexPath=path.join(dist,'index.html');
 const index=fs.readFileSync(indexPath,'utf8');
-const dataScripts='<!-- subject-data:start -->\n'+[...files,'subjects.js'].map(file=>'  <script defer src="'+file+'"></script>').join('\n')+'\n  <!-- subject-data:end -->';
+const dataScripts='<!-- subject-data:start -->\n'+[...files,'subjects.js'].map(file => {
+  const generated = outputs.get(file);
+  const revision = generated ? '?v=' + createHash('sha256').update(generated).digest('hex').slice(0, 12) : '';
+  return '  <script defer src="' + file + revision + '"></script>';
+}).join('\n')+'\n  <!-- subject-data:end -->';
 if (!index.includes('<!-- subject-data:start -->')) throw new Error('Missing subject script markers');
 fs.writeFileSync(indexPath,index.replace(/<!-- subject-data:start -->[\s\S]*?<!-- subject-data:end -->/,dataScripts));

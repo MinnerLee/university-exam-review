@@ -34,7 +34,7 @@
       "custom": {
         "source": "web/custom-quiz-data.json",
         "output": "custom-quiz-bank.js",
-        "count": 150
+        "count": 180
       },
       "review": "web/review-types.json",
       "archive": true,

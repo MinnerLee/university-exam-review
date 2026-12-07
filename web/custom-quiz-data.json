@@ -2889,5 +2889,505 @@
     "answer": "指数加权后连续两次使用罗尔定理。",
     "solution": "设 $u=e^{-2x}f$。它在 $a,b,c$ 三处为零，分别在 $[a,b]$ 和 $[b,c]$ 用罗尔定理，得到 $\\xi_1<\\xi_2$，满足 $u'(\\xi_i)=0$。由于 $u'=e^{-2x}(f'-2f)$，$f'-2f$ 在两处都为零。再对 $v=e^{-x}(f'-2f)$ 在 $[\\xi_1,\\xi_2]$ 用罗尔定理，得到 $v'(\\eta)=0$。展开为 $v'=e^{-x}(f''-3f'+2f)$，指数因子恒正，可约去。得分点包括两次使用罗尔的区间和第二次加权的选择。",
     "options": []
+  },
+  {
+    "id": "custom-riemann-sum-limits-01",
+    "topic": "riemann-sum-limits",
+    "level": 1,
+    "title": "平移区间的中点和",
+    "kind": "choice",
+    "prompt": "计算 $ \\displaystyle\\lim_{n\\to\\infty}\\frac1n\\sum_{k=1}^n\\left(1+\\frac{2k-1}{2n}\\right)^2$。",
+    "answer": "$\\frac{7}{3}$",
+    "solution": "步长是 $1/n$，括号内是 $[1,2]$ 等分后第 $k$ 个小区间的中点。被积函数为 $x^2$，原极限为 $\\int_1^2x^2\\,\\mathrm dx=[x^3/3]_1^2=7/3$。",
+    "options": [
+      {
+        "text": "$\\frac{7}{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": "漏掉平移量而在零到一上积分"
+      },
+      {
+        "text": "$\\frac{7}{6}$",
+        "reason": "把中点公式的二误当成区间宽度的一半"
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "把平方误当成一次函数"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-riemann-01",
+    "topic": "textbook-riemann",
+    "level": 1,
+    "title": "有限跳跃点与有向面积",
+    "kind": "choice",
+    "prompt": "设 $f(x)=1$（$-1\\le x<0$），$f(0)=100$，$f(x)=-3$（$0<x\\le2$）。求 $\\int_{-1}^2f(x)\\,\\mathrm dx$。",
+    "answer": "$-5$",
+    "solution": "函数有界且仅在 $0$ 处跳跃，所以可积。单个点的函数值不改变积分。左段面积为 $1\\cdot1=1$，右段有向面积为 $(-3)\\cdot2=-6$，相加得 $-5$。",
+    "options": [
+      {
+        "text": "$-5$",
+        "reason": ""
+      },
+      {
+        "text": "$7$",
+        "reason": "把负面积也按正值相加"
+      },
+      {
+        "text": "$-2$",
+        "reason": "右段长度误用为一"
+      },
+      {
+        "text": "$95$",
+        "reason": "把单个点的函数值也计入面积"
+      }
+    ]
+  },
+  {
+    "id": "custom-integral-properties-01",
+    "topic": "integral-properties",
+    "level": 2,
+    "title": "带权平均对应的中值点",
+    "kind": "fill",
+    "prompt": "求 $c\\in[0,2]$，使 $\\displaystyle\\int_0^2 x(x+1)\\,\\mathrm dx=c\\int_0^2(x+1)\\,\\mathrm dx$。",
+    "answer": "$\\frac{7}{6}$",
+    "solution": "权函数 $x+1>0$。分母积分为 $[x^2/2+x]_0^2=4$，分子积分为 $[x^3/3+x^2/2]_0^2=14/3$。两者相除得 $c=7/6$，它确实落在区间内。",
+    "options": []
+  },
+  {
+    "id": "custom-integral-properties-02",
+    "topic": "integral-properties",
+    "level": 2,
+    "title": "用切线和弦线估计对数积分",
+    "kind": "written",
+    "prompt": "用函数图像或导数证明 $\\frac{\\ln2}{2}<\\int_0^1\\ln(1+x)\\,\\mathrm dx<\\frac12$，并计算积分的精确值。",
+    "answer": "精确值为 $2\\ln2-1$。",
+    "solution": "设 $f(x)=\\ln(1+x)$。因 $f''(x)=-1/(1+x)^2<0$，在 $0<x<1$ 时图像严格高于连接两端的弦 $y=x\\ln2$。又因 $f'(x)=1/(1+x)<1$，从 $0$ 积到 $x$ 得 $f(x)<x$。把两条严格不等式在 $[0,1]$ 上积分得到上下界。最后令 $u=1+x$，积分为 $[u\\ln u-u]_1^2=2\\ln2-1$。",
+    "options": []
+  },
+  {
+    "id": "custom-variable-integral-derivative-05",
+    "topic": "variable-integral-derivative",
+    "level": 1,
+    "title": "上下限同时变化的斜率",
+    "kind": "choice",
+    "prompt": "设 $F(x)=\\int_{x^2}^{2x+1}(1+t^2)\\,\\mathrm dt$，求 $F'(1)$。",
+    "answer": "$16$",
+    "solution": "先对上、下限分别代入被积函数，再乘各自导数。$F'(x)=2[1+(2x+1)^2]-2x(1+x^4)$。令 $x=1$，上限项为 $20$，下限项为 $4$，所以结果是 $16$。",
+    "options": [
+      {
+        "text": "$16$",
+        "reason": ""
+      },
+      {
+        "text": "$24$",
+        "reason": "把下限项的减号写成加号"
+      },
+      {
+        "text": "$20$",
+        "reason": "漏掉下限项"
+      },
+      {
+        "text": "$8$",
+        "reason": "上下限代入后都漏乘变化速度"
+      }
+    ]
+  },
+  {
+    "id": "custom-variable-integral-limit-exams-01",
+    "topic": "variable-integral-limit-exams",
+    "level": 2,
+    "title": "端点处两项相乘后的积分",
+    "kind": "fill",
+    "prompt": "求 $\\displaystyle\\lim_{x\\to1}\\frac{\\int_1^x(t-1)\\ln t\\,\\mathrm dt}{(x-1)^3}$。",
+    "answer": "$\\frac{1}{3}$",
+    "solution": "分子、分母都趋于零，且分母导数在去心邻域内非零。用洛必达得 $\\lim_{x\\to1}\\ln x/[3(x-1)]$。由于 $\\ln x\\sim x-1$，得 $1/3$。",
+    "options": []
+  },
+  {
+    "id": "custom-variable-integral-limit-exams-02",
+    "topic": "variable-integral-limit-exams",
+    "level": 2,
+    "title": "变上限的四次系数",
+    "kind": "fill",
+    "prompt": "设 $F(x)=\\int_0^{x^2}\\sqrt{1+t}\\,\\mathrm dt$。求 $\\lim_{x\\to0}[F(x)-x^2]/x^4$。",
+    "answer": "$\\frac{1}{4}$",
+    "solution": "先把 $x^2$ 写成 $\\int_0^{x^2}1\\,\\mathrm dt$。在 $t\\to0^+$ 时，$\\sqrt{1+t}-1=\\tfrac12t+O(t^2)$，积分得分子为 $x^4/4+O(x^6)$，所以极限为 $1/4$。",
+    "options": []
+  },
+  {
+    "id": "custom-variable-integral-applications-01",
+    "topic": "variable-integral-applications",
+    "level": 2,
+    "title": "被积函数也随外部变量变化",
+    "kind": "written",
+    "prompt": "设 $F(x)=\\int_{-x}^{x^2}(x+t)t\\,\\mathrm dt$，求 $F'(x)$ 并计算 $F'(1)$。",
+    "answer": "$F'(x)=2x^5+\\frac52x^4-\\frac12x^2$，$F'(1)=4$。",
+    "solution": "把原积分拆成 $x\\int_{-x}^{x^2}t\\,\\mathrm dt+\\int_{-x}^{x^2}t^2\\,\\mathrm dt$。直接代端点得 $F(x)=x(x^4-x^2)/2+(x^6+x^3)/3$。合并为 $x^6/3+x^5/2-x^3/6$，求导得到 $2x^5+5x^4/2-x^2/2$，代入 $1$ 即为 $4$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-substitution-01",
+    "topic": "textbook-substitution",
+    "level": 1,
+    "title": "拆出换元后的有理式",
+    "kind": "choice",
+    "prompt": "求 $\\int_0^1\\frac{x^3}{1+x^2}\\,\\mathrm dx$。",
+    "answer": "$\\frac{1}{2} - \\frac{\\log{\\left(2 \\right)}}{2}$",
+    "solution": "令 $u=x^2$，则 $x\\,\\mathrm dx=\\tfrac12\\,\\mathrm du$，上下限仍为 $0,1$。积分化为 $\\tfrac12\\int_0^1[1-1/(1+u)]\\,\\mathrm du=(1-\\ln2)/2$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2} - \\frac{\\log{\\left(2 \\right)}}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1 - \\log{\\left(2 \\right)}$",
+        "reason": "换元漏掉二分之一"
+      },
+      {
+        "text": "$\\frac{\\log{\\left(2 \\right)}}{2}$",
+        "reason": "把分子的u漏掉"
+      },
+      {
+        "text": "$\\frac{1}{4}$",
+        "reason": "直接用分子积分代替原积分"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-parts-01",
+    "topic": "textbook-parts",
+    "level": 2,
+    "title": "分部以后需要多项式除法",
+    "kind": "fill",
+    "prompt": "求 $\\int_0^1x^2\\ln(1+x)\\,\\mathrm dx$。",
+    "answer": "$- \\frac{5}{18} + \\frac{2 \\log{\\left(2 \\right)}}{3}$",
+    "solution": "分部积分得 $\\ln2/3-\\tfrac13\\int_0^1 x^3/(1+x)\\,\\mathrm dx$。将分式拆为 $x^2-x+1-1/(1+x)$，积分为 $5/6-\\ln2$。代回得 $2\\ln2/3-5/18$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-parts-02",
+    "topic": "textbook-parts",
+    "level": 2,
+    "title": "三角函数幂的积分递推",
+    "kind": "written",
+    "prompt": "设 $J_n=\\int_0^{\\pi/2}\\sin^n x\\,\\mathrm dx$。对整数 $n\\ge2$，推导 $J_n$ 与 $J_{n-2}$ 的关系，并求 $J_6$。",
+    "answer": "$J_n=\\dfrac{n-1}{n}J_{n-2}$，$J_6=\\dfrac{5\\pi}{32}$。",
+    "solution": "分部积分时取 $u=\\sin^{n-1}x$、$\\mathrm dv=\\sin x\\,\\mathrm dx$。端点项 $[-\\sin^{n-1}x\\cos x]_0^{\\pi/2}=0$，故 $J_n=(n-1)\\int_0^{\\pi/2}\\sin^{n-2}x\\cos^2x\\,\\mathrm dx=(n-1)(J_{n-2}-J_n)$。移项得递推。用 $J_0=\\pi/2$ 得 $J_6=\\frac56\\frac34\\frac12\\frac\\pi2=5\\pi/32$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-integral-apps-01",
+    "topic": "textbook-integral-apps",
+    "level": 1,
+    "title": "先找两条曲线的交点",
+    "kind": "choice",
+    "prompt": "曲线 $y=x^2$ 与 $y=2x-x^2$ 所围区域的面积为多少？",
+    "answer": "$\\frac{1}{3}$",
+    "solution": "令两式相等，得 $x=0,1$。在两交点之间，上方曲线为 $2x-x^2$，下方为 $x^2$。面积为 $\\int_0^1(2x-2x^2)\\,\\mathrm dx=[x^2-2x^3/3]_0^1=1/3$。",
+    "options": [
+      {
+        "text": "$\\frac{1}{3}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{2}{3}$",
+        "reason": "只积上方曲线到横轴的面积"
+      },
+      {
+        "text": "$\\frac{1}{6}$",
+        "reason": "正确相减后漏掉公因子二"
+      },
+      {
+        "text": "$- \\frac{1}{3}$",
+        "reason": "用下方曲线减上方曲线"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-integral-apps-02",
+    "topic": "textbook-integral-apps",
+    "level": 2,
+    "title": "绕横轴旋转的空心截面",
+    "kind": "fill",
+    "prompt": "将 $0\\le x\\le1$ 上由 $y=x$ 与 $y=x^2$ 夹成的区域绕 $x$ 轴旋转一周，求体积。",
+    "answer": "$\\frac{2 \\pi}{15}$",
+    "solution": "每个垂直于 $x$ 轴的截面是圆环。外半径为 $x$，内半径为 $x^2$，面积是 $\\pi(x^2-x^4)$。积分得 $\\pi(1/3-1/5)=2\\pi/15$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-integral-apps-03",
+    "topic": "textbook-integral-apps",
+    "level": 2,
+    "title": "参数曲线的速度与弧长",
+    "kind": "written",
+    "prompt": "求参数曲线 $x=t^2,\\ y=\\frac23t^3$ 在 $0\\le t\\le\\sqrt3$ 上的弧长。",
+    "answer": "弧长为 $\\dfrac{14}{3}$。",
+    "solution": "两坐标的导数为 $2t,2t^2$。速度为 $\\sqrt{(2t)^2+(2t^2)^2}=2t\\sqrt{1+t^2}$，这里 $t\\ge0$。所以弧长为 $\\int_0^{\\sqrt3}2t\\sqrt{1+t^2}\\,\\mathrm dt$。令 $u=1+t^2$，新端点为 $1,4$。结果为 $[2u^{3/2}/3]_1^4=14/3$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-improper-01",
+    "topic": "textbook-improper",
+    "level": 1,
+    "title": "内点奇性决定收敛",
+    "kind": "choice",
+    "prompt": "在下列给出的 $p$ 中，哪个能使 $\\int_{-1}^{1}|x|^{-p}\\,\\mathrm dx$ 收敛？",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "必须先在 $0$ 左右分别判收敛。借偶性只需检查 $\\int_0^1x^{-p}\\,\\mathrm dx$，它在 $p<1$ 时收敛。$p=1$ 的原函数含 $\\ln x$，而 $p>1$ 时端点幂发散。因此只有 $1/2$ 符合。",
+    "options": [
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$1$",
+        "reason": "误把临界对数情形算作收敛"
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "误用无穷远的p积分条件"
+      },
+      {
+        "text": "$2$",
+        "reason": "误以为左右无穷项可以抵消"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-improper-02",
+    "topic": "textbook-improper",
+    "level": 2,
+    "title": "无穷远处先合并对数",
+    "kind": "fill",
+    "prompt": "求 $\\int_1^{+\\infty}\\frac{1}{x(x+1)}\\,\\mathrm dx$。",
+    "answer": "$\\log{\\left(2 \\right)}$",
+    "solution": "先取截断点 $B>1$。部分分式是 $1/x-1/(x+1)$，故截断积分为 $\\ln[B/(B+1)]+\\ln2$。由于 $B/(B+1)\\to1$，极限为 $\\ln2$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-improper-03",
+    "topic": "textbook-improper",
+    "level": 3,
+    "title": "同一个反常积分检查两个端点",
+    "kind": "written",
+    "prompt": "讨论实数 $p$ 为何值时 $\\int_0^\\infty\\frac{x^{p-1}}{1+x^2}\\,\\mathrm dx$ 收敛，并求 $p=1$ 时的积分值。",
+    "answer": "收敛当且仅当 $0<p<2$。当 $p=1$ 时积分为 $\\pi/2$。",
+    "solution": "在 $1$ 处分成两段。$x\\to0^+$ 时，被积函数与 $x^{p-1}$ 的比趋于 $1$，零点处收敛要求 $p-1>-1$，即 $p>0$。$x\\to+\\infty$ 时，它与 $x^{p-3}$ 的比趋于 $1$，无穷远处收敛要求 $p-3<-1$，即 $p<2$。两个条件须同时成立。$p=1$ 时截断积分由 $\\arctan x$ 求值，得 $\\pi/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-improper-04",
+    "topic": "textbook-improper",
+    "level": 2,
+    "title": "分部积分前先截断奇点",
+    "kind": "written",
+    "prompt": "证明 $\\int_0^1(\\ln x)^2\\,\\mathrm dx$ 收敛，并求其值。",
+    "answer": "积分值为 $2$。",
+    "solution": "对 $0<\\varepsilon<1$，先在 $[\\varepsilon,1]$ 积分。分部两次得到原函数 $x[(\\ln x)^2-2\\ln x+2]$。在 $1$ 处取值为 $2$。令 $x=e^{-u}$，则 $x(\\ln x)^2=u^2e^{-u}\\to0$，同理 $x\\ln x\\to0$，故下端贡献趋于零，反常积分收敛且等于 $2$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-separable-01",
+    "topic": "textbook-ode-separable",
+    "level": 1,
+    "title": "分离变量前检查平衡解",
+    "kind": "choice",
+    "prompt": "设 $y'=y(2-y)$ 且 $y(0)=2$。求 $y(1)$。",
+    "answer": "$2$",
+    "solution": "右端在 $y=2$ 时为零，所以 $y\\equiv2$ 满足方程和初值。右端关于 $y$ 是连续可微的，初值解唯一。直接除以 $y(2-y)$ 会丢掉这条解。",
+    "options": [
+      {
+        "text": "$2$",
+        "reason": ""
+      },
+      {
+        "text": "$0$",
+        "reason": "把另一条平衡解当成满足本初值的解"
+      },
+      {
+        "text": "$2 e$",
+        "reason": "把方程误读为纯指数增长"
+      },
+      {
+        "text": "$1$",
+        "reason": "误把两条平衡值的中点当作解"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-ode-first-01",
+    "topic": "textbook-ode-first",
+    "level": 1,
+    "title": "积分因子乘的是整条方程",
+    "kind": "choice",
+    "prompt": "设 $y'+y=e^x$，$y(0)=0$。求 $y(\\ln2)$。",
+    "answer": "$\\frac{3}{4}$",
+    "solution": "两边乘积分因子 $e^x$，得到 $(e^xy)'=e^{2x}$。从 $0$ 到 $x$ 积分，得 $e^xy=(e^{2x}-1)/2$。于是 $y=(e^x-e^{-x})/2$，代入 $x=\\ln2$ 得 $3/4$。",
+    "options": [
+      {
+        "text": "$\\frac{3}{4}$",
+        "reason": ""
+      },
+      {
+        "text": "$\\frac{3}{2}$",
+        "reason": "定初值后忘记再除积分因子"
+      },
+      {
+        "text": "$\\frac{1}{2}$",
+        "reason": "只保留衰减项的端点值"
+      },
+      {
+        "text": "$1$",
+        "reason": "漏掉衰减项"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-ode-substitution-01",
+    "topic": "textbook-ode-substitution",
+    "level": 2,
+    "title": "用比值代换消去同形项",
+    "kind": "fill",
+    "prompt": "设 $x>0$，$y'=y/x+2x$，$y(1)=0$。求 $y(2)$。",
+    "answer": "$4$",
+    "solution": "令 $u=y/x$，于是 $y=xu$，$y'=u+xu'$。代入后两侧的 $u$ 抵消，得到 $u'=2$。由 $u(1)=0$ 得 $u=2(x-1)$，所以 $y(2)=2\\cdot2(2-1)=4$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-substitution-02",
+    "topic": "textbook-ode-substitution",
+    "level": 2,
+    "title": "伯努利方程与初值",
+    "kind": "written",
+    "prompt": "解初值问题 $y'+y=y^2$，$y(0)=\\frac12$，并给出解的最大实区间。",
+    "answer": "$y(x)=\\dfrac1{1+e^x}$，最大实区间为 $\\mathbb R$。",
+    "solution": "初值非零，先在该点附近令 $z=1/y$，则 $z'=-y'/y^2=z-1$，且 $z(0)=2$。故 $(z-1)'=z-1$，$z=1+e^x$。因此 $y=1/(1+e^x)$，它对所有实数均有定义且回代满足原式。$y\\equiv0$ 虽满足方程，但初值不符。原方程右端 $y^2-y$ 关于 $y$ 局部 Lipschitz，因此此初值解唯一。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-higher-01",
+    "topic": "textbook-ode-higher",
+    "level": 1,
+    "title": "重根需要两个线性无关解",
+    "kind": "choice",
+    "prompt": "设 $y''-4y'+4y=0$，$y(0)=1$，$y'(0)=0$。求 $y(1)$。",
+    "answer": "$- e^{2}$",
+    "solution": "特征方程为 $(r-2)^2=0$，重根给出 $y=(C_1+C_2x)e^{2x}$。代 $x=0$ 得 $C_1=1$，再由 $y'(0)=C_2+2C_1=0$ 得 $C_2=-2$。于是 $y(1)=-e^2$。",
+    "options": [
+      {
+        "text": "$- e^{2}$",
+        "reason": ""
+      },
+      {
+        "text": "$e^{2}$",
+        "reason": "漏掉重根的x乘子项"
+      },
+      {
+        "text": "$e^{-2}$",
+        "reason": "把特征根符号写反"
+      },
+      {
+        "text": "$0$",
+        "reason": "把初始斜率为零误读成目标函数值为零"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-ode-higher-02",
+    "topic": "textbook-ode-higher",
+    "level": 2,
+    "title": "正弦共振的特解",
+    "kind": "fill",
+    "prompt": "设 $y''+y=\\cos x$，$y(0)=y'(0)=0$。求 $y(\\pi/2)$。",
+    "answer": "$\\frac{\\pi}{4}$",
+    "solution": "$\\cos x$ 已是齐次解，试 $y_p=Ax\\sin x$。计算得 $(x\\sin x)''+x\\sin x=2\\cos x$，故 $A=1/2$。该特解已满足两条初值条件，因此 $y(\\pi/2)=\\pi/4$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-higher-03",
+    "topic": "textbook-ode-higher",
+    "level": 2,
+    "title": "多项式特解的系数匹配",
+    "kind": "fill",
+    "prompt": "对 $y''-3y'+2y=x+1$，设一次多项式特解为 $y_p(x)=Ax+B$。求 $y_p(2)$。",
+    "answer": "$\\frac{9}{4}$",
+    "solution": "代入 $y_p'=A$、$y_p''=0$，左边等于 $2Ax+2B-3A$。对比系数得 $2A=1$、$2B-3A=1$，所以 $A=1/2$、$B=5/4$，从而 $y_p(2)=9/4$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-higher-04",
+    "topic": "textbook-ode-higher",
+    "level": 3,
+    "title": "指数代换降低重根共振",
+    "kind": "written",
+    "prompt": "求解 $y''-2y'+y=(1+x)e^x$，$y(0)=y'(0)=0$。",
+    "answer": "$y=e^x\\left(\\dfrac{x^2}{2}+\\dfrac{x^3}{6}\\right)$。",
+    "solution": "令 $y=e^xv$。由 $y'=e^x(v+v')$、$y''=e^x(v+2v'+v'')$，左边化为 $e^xv''$，故 $v''=1+x$。初值给出 $v(0)=0$，且 $v(0)+v'(0)=0$，所以 $v'(0)=0$。依次从 $0$ 积到 $x$，得 $v'=x+x^2/2$、$v=x^2/2+x^3/6$，代回即可。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-systems-01",
+    "topic": "textbook-ode-systems",
+    "level": 2,
+    "title": "对称方程组的差量",
+    "kind": "choice",
+    "prompt": "设 $u'=2u+v,\\ v'=u+2v$，且 $u(0)=2,\\ v(0)=0$。求 $u(\\ln2)-v(\\ln2)$。",
+    "answer": "$4$",
+    "solution": "两式相减，$w=u-v$ 满足 $w'=w$，$w(0)=2$。因此 $w(t)=2e^t$，于是 $w(\\ln2)=4$。这里只需求差量。",
+    "options": [
+      {
+        "text": "$4$",
+        "reason": ""
+      },
+      {
+        "text": "$16$",
+        "reason": "把和量满足的三倍增长率用到差量"
+      },
+      {
+        "text": "$2$",
+        "reason": "把差量当作常数"
+      },
+      {
+        "text": "$8$",
+        "reason": "相减后漏掉交叉项造成增长率误用为二"
+      }
+    ]
+  },
+  {
+    "id": "custom-textbook-ode-systems-02",
+    "topic": "textbook-ode-systems",
+    "level": 2,
+    "title": "联立一阶方程转为振子",
+    "kind": "fill",
+    "prompt": "设 $u'=2v,\\ v'=-2u$，$u(0)=0,\\ v(0)=1$。求 $v(\\pi/6)$。",
+    "answer": "$\\frac{1}{2}$",
+    "solution": "对 $v'=-2u$ 再求导得 $v''=-4v$，初值为 $v(0)=1,\\ v'(0)=0$。所以 $v(t)=\\cos(2t)$，代入 $t=\\pi/6$ 得 $1/2$。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-systems-03",
+    "topic": "textbook-ode-systems",
+    "level": 2,
+    "title": "三角系统从独立方程开始",
+    "kind": "written",
+    "prompt": "解 $u'=u+v,\\ v'=v$，初值 $u(0)=0,\\ v(0)=2$。",
+    "answer": "$u(t)=2te^t$，$v(t)=2e^t$。",
+    "solution": "第二式独立，直接得到 $v(t)=2e^t$。代入第一式，$u'-u=2e^t$。乘 $e^{-t}$ 得 $(e^{-t}u)'=2$，利用 $u(0)=0$ 积分得到 $e^{-t}u=2t$。两式均可直接回代核对。",
+    "options": []
+  },
+  {
+    "id": "custom-textbook-ode-systems-04",
+    "topic": "textbook-ode-systems",
+    "level": 3,
+    "title": "用和差消去外力项",
+    "kind": "written",
+    "prompt": "解初值系统 $u'=u+v+e^t,\\ v'=u+v-e^t$，$u(0)=v(0)=0$。",
+    "answer": "$u(t)=e^t-1$，$v(t)=1-e^t$。",
+    "solution": "设 $s=u+v,\\ d=u-v$。两式相加得 $s'=2s,\\ s(0)=0$，故 $s=0$。相减得 $d'=2e^t,\\ d(0)=0$，故 $d=2(e^t-1)$。最后用 $u=(s+d)/2,\\ v=(s-d)/2$ 还原两未知函数。",
+    "options": []
   }
 ]

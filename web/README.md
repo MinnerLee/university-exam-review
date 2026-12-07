@@ -24,6 +24,7 @@
     ├── linalg-questions.txt      线代自编题题源与逐题验算表达式
     ├── validate-linalg-quiz.py   线代自编题验算与 JSON 生成
     ├── validate-custom-quiz.py   数分自编题符号验算
+    ├── custom-quiz-chapters-3-4.txt  积分学和常微分方程补充题源
     ├── vendor/                  构建时使用的 Marked 与 KaTeX
     └── dist/                    离线网页与静态资源
         ├── index.html
