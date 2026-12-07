@@ -10,6 +10,7 @@ from sympy.parsing.sympy_parser import parse_expr, standard_transformations, rat
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "custom-quiz-questions.txt"
 SUPPLEMENT = ROOT / "custom-quiz-chapters-3-4.txt"
+REFERENCE_BANK = ROOT / "custom-quiz-reference-3-4.txt"
 TRANSFORM = standard_transformations + (rationalize,)
 x, t, n, a, b, c, d = sp.symbols("x t n a b c d", real=True)
 
@@ -27,7 +28,7 @@ def check(result, *residuals):
 NAMESPACE = {
     **{key: getattr(sp, key) for key in (
         "E", "oo", "pi", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log",
-        "sqrt", "factorial", "solve", "sign", "series",
+        "sqrt", "factorial", "solve", "sign", "series", "tanh", "cosh",
     )},
     "x": x, "t": t, "n": n, "a": a, "b": b, "c": c, "d": d,
     "L": limit, "D": sp.diff, "I": sp.integrate, "R": sp.Rational, "check": check,
@@ -70,7 +71,8 @@ def collect(source, explicit_kind=False):
 def main():
     original = collect(SOURCE)
     supplement = collect(SUPPLEMENT, explicit_kind=True)
-    rows = original + supplement
+    reference_bank = collect(REFERENCE_BANK, explicit_kind=True)
+    rows = original + supplement + reference_bank
     note_path = ROOT.parent / "notes" / "calculus-exam-review-notes.md"
     notes = note_path.read_text(encoding="utf8")
     anchors = set(re.findall(r'<a name="([\w-]+)"></a>', notes))
@@ -146,6 +148,8 @@ def main():
         issues.append(f"Expected 150 original questions, got {len(original)}")
     if Counter(row["kind"] for row in supplement) != {"choice": 10, "fill": 10, "written": 10}:
         issues.append("Expected 10 supplemental questions of each type")
+    if Counter(row["kind"] for row in reference_bank) != {"choice": 40, "fill": 40, "written": 40}:
+        issues.append("Expected 40 reference-based questions of each type")
     if issues:
         raise SystemExit("\n".join(issues))
     (ROOT / "custom-quiz-data.json").write_text(json.dumps(bank, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

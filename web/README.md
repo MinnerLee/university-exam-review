@@ -25,6 +25,7 @@
     ├── validate-linalg-quiz.py   线代自编题验算与 JSON 生成
     ├── validate-custom-quiz.py   数分自编题符号验算
     ├── custom-quiz-chapters-3-4.txt  积分学和常微分方程补充题源
+    ├── custom-quiz-reference-3-4.txt  后两章 120 道真题题型拓展
     ├── vendor/                  构建时使用的 Marked 与 KaTeX
     └── dist/                    离线网页与静态资源
         ├── index.html
@@ -78,6 +79,10 @@ node web/build.mjs
 「考点题型复习」把讲解卡与笔记例题放在同一个目录。数分与线代均按各自教材章节组织。数分的「按教材节次找原例题」表格关联原有例题，定积分真题则从笔记的题目、答案与解析生成单题页面。线代「考试自测」支持按题源、章节和各题型题量随机组卷，也可以跨原卷手选题目。自组卷继续沿用考试自测的草稿、答案核对与成绩记录。
 
 重建线代真题时，在仓库根目录运行 `python web/build-linalg-archive.py 大邮数学集-1.5.0.pdf`，需要 `pypdf`、`pypdfium2` 与 `Pillow`。脚本从 PDF 按原题号裁图并生成 Markdown 卷册。维护题型和解题提示时编辑 `exams/linalg/topics.json`，维护逐题解析时编辑 `exams/linalg/solutions.md`。最后运行 `node web/build.mjs` 生成网站数据。
+
+## 数分第 3–4 章自编题
+
+在原有 30 道积分和微分方程补充题基础上，新增 120 道参考《大邮数学集》v1.5.0 的自编题。选择、填空、解答各 40 道。例题库可按章节、考点、难度和题型浏览，随堂小测抽单选，考试自测可按题型随机组卷。[小节配额与真题参考题号](../docs/calculus/chapter-3-4-reference-bank.md)。
 
 ## 线代自编题
 
