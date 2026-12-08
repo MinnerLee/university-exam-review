@@ -201,7 +201,10 @@
           "integral-mean-value-exams",
           "fundamental-integral-exams",
           "variable-integral-derivative-exams",
-          "variable-integral-limit-exams"
+          "variable-integral-limit-exams",
+          "textbook-substitution",
+          "textbook-parts",
+          "textbook-integral-proof-methods"
         ],
         "archiveChapters": {
           "one-integral": "integral-calculus",
