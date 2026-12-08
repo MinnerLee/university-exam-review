@@ -15,10 +15,12 @@ const examPaperSources = [
   ['byr25mid', '25–26 上 · 期中', 'midterm', '25-26-1-计算导论与程序设计-期中'],
   ['byr24final', '24–25 上 · 期末', 'final', '24-25-1-计算导论与程序设计-期末'],
   ['byr24net', '24–25 上 · 期末（网安）', 'final', '24-25-1-计算导论与程序设计-期末（网络空间安全学院）'],
-  ['byr25com', '25–26 上 · 期末（信通）', 'final', '25-26-1-计算导论与程序设计-期末（信息与通信工程学院）'],
+  ['byr25com', '25–26 上 · 期末（信通机考）', 'final', '25-26-1-计算导论与程序设计-期末（信息与通信工程学院）', '信通机考', '来源收录 5 道编程题，未标明原卷分值。'],
+  ['byr25cs', '25–26 上 · 期末（计算机／网安／未来）', 'final', '25-26-1-计算导论与程序设计-期末（计算机学院-网络空间安全学院-未来学院）', '计算机／网安／未来', '来源缺编程第 3 题（7-3）。已收录题目沿用公开卷面分值。'],
+  ['byr25ee', '25–26 上 · 期末（电子／集成电路）', 'final', '25-26-1-计算导论与程序设计-期末', '电子／集成电路', '来源缺解答第 2 题，未标明原卷分值。'],
   ['matrix-practice', '二维数组与动态字符串实训', 'practice']
-].map(([id, title, stage, slug]) => ({
-  id, title, stage, url: slug ? 'https://wiki.byrdocs.org/exam/' + encodeURIComponent(slug) + '/' : ''
+].map(([id, title, stage, slug, collectionLabel, coverage]) => ({
+  id, title, stage, collectionLabel, coverage, url: slug ? 'https://wiki.byrdocs.org/exam/' + encodeURIComponent(slug) + '/' : ''
 }));
 
 const topicTitle = (topic) => examTopics.find(([id]) => id === topic)[1];
@@ -32,14 +34,15 @@ const paperDiagrams = {
 
 function loadExamPaper(paperId, rows) {
   const paper = examPaperSources.find(({ id }) => id === paperId);
-  return rows.map(([id, location, type, topic, prompt, answer, explanation, correct]) => ({
+  return rows.map(([id, location, type, topic, prompt, answer, explanation, correct, details]) => ({
     id: paperId + '-' + id, location, type, topic, prompt, paper, stage: paper.stage,
     provenance: paper.url ? '回忆卷题意' : '试卷原题',
     choices: type === 'judge' ? ['正确', '错误'] : type === 'choice' || type === 'blank' ? answer : undefined,
     correct: type === 'judge' ? Number(!answer) : correct,
     reason: ['judge', 'choice', 'blank'].includes(type) ? explanation : answer,
     referenceCode: (paperId.startsWith('pdf') ? pdfExamPrograms : webExamPrograms)[paperId + '-' + id],
-    diagram: paperDiagrams[paperId + '-' + id]
+    diagram: paperDiagrams[paperId + '-' + id],
+    ...details
   }));
 }
 

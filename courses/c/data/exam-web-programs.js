@@ -417,6 +417,196 @@ int main(void) {
     return 0;
 }`,
 
+  'byr25cs-dedup': String.raw`#include <stdio.h>
+
+int deduplicate(char *str) {
+    int seen[26] = {0};
+    int read = 0, write = 0;
+    for (; str[read] != '\0'; ++read) {
+        int letter = str[read] - 'a';
+        if (!seen[letter]) {
+            seen[letter] = 1;
+            str[write++] = str[read];
+        }
+    }
+    str[write] = '\0';
+    return read - write;
+}
+
+int main(void) {
+    char str[100];
+    if (scanf("%99s", str) != 1) return 0;
+    int removed = deduplicate(str);
+    printf("%d\n%s\n", removed, str);
+    return 0;
+}`,
+
+  'byr25cs-blackjack': String.raw`#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct card { char face, suit; } CARD;
+
+CARD *create(int n) {
+    return malloc((size_t)n * sizeof(CARD));
+}
+
+int getPoints(CARD *deck, int size) {
+    const char suits[] = "ABCD";
+    int bySuit[4] = {0}, total = 0, aces = 0;
+    int largestSuit = 0;
+    for (int i = 0; i < size; ++i) {
+        for (int suit = 0; suit < 4; ++suit) {
+            if (deck[i].suit == suits[suit] && ++bySuit[suit] > largestSuit) {
+                largestSuit = bySuit[suit];
+            }
+        }
+        char face = deck[i].face;
+        total += face == '0' ? 10 : face - '0';
+        if (face == '1') ++aces;
+    }
+    if (largestSuit >= 4) total += 5;
+    else if (largestSuit == 3) total += 2;
+    while (aces > 0 && total + 10 <= 21) {
+        total += 10;
+        --aces;
+    }
+    return total;
+}
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1 || n < 2 || n > 9) return 0;
+    CARD *deck = create(n);
+    if (!deck) return 0;
+    for (int i = 0; i < n; ++i) {
+        if (scanf(" %c%c", &deck[i].suit, &deck[i].face) != 2) {
+            free(deck);
+            return 0;
+        }
+    }
+    printf("%d\n", getPoints(deck, n));
+    free(deck);
+    return 0;
+}`,
+
+  'byr25cs-votes': String.raw`#include <stdio.h>
+
+void points(int *votes, int **students, int num) {
+    for (int i = 0; i < num; ++i) {
+        students[i] = votes;
+        votes += votes[0] + 1;
+    }
+}
+
+void count(int **students, int *ranks, int num) {
+    for (int i = 0; i < num; ++i) {
+        int score = 0;
+        for (int j = 1; j <= students[i][0]; ++j) {
+            int voter = students[i][j];
+            score += students[voter][0];
+        }
+        ranks[i] = score;
+    }
+}
+
+int main(void) {
+    enum { MAX = 100 };
+    int num, votes[MAX * (MAX + 1)], ranks[MAX];
+    int *students[MAX];
+    if (scanf("%d", &num) != 1 || num < 2 || num > MAX) return 0;
+    int used = 0;
+    for (int i = 0; i < num; ++i) {
+        int received;
+        if (scanf("%d", &received) != 1 || received < 0 || received > num) return 0;
+        votes[used++] = received;
+        for (int j = 0; j < received; ++j) {
+            if (scanf("%d", &votes[used]) != 1 || votes[used] < 0 || votes[used] >= num) return 0;
+            ++used;
+        }
+    }
+    points(votes, students, num);
+    count(students, ranks, num);
+    for (int i = 0; i < num; ++i) printf("%d\n", students[i][0]);
+    for (int i = 0; i < num; ++i) printf("%d\n", ranks[i]);
+    return 0;
+}`,
+
+  'byr25cs-total': String.raw`#include <stdio.h>
+
+int main(void) {
+    int n, quantities[99];
+    if (scanf("%d", &n) != 1 || n < 1 || n > 99) return 0;
+    for (int i = 0; i < n; ++i) {
+        if (scanf("%d", &quantities[i]) != 1) return 0;
+    }
+    long long total = 0;
+    for (int i = 0; i < n; ++i) {
+        int price;
+        if (scanf("%d", &price) != 1) return 0;
+        total += (long long)quantities[i] * price;
+    }
+    printf("%lld\n", total);
+    return 0;
+}`,
+
+  'byr25cs-pool': String.raw`#include <stdio.h>
+
+int main(void) {
+    int n, matrix[100][100];
+    if (scanf("%d", &n) != 1 || n < 2 || n > 100 || n % 2) return 0;
+    for (int row = 0; row < n; ++row) {
+        for (int col = 0; col < n; ++col) {
+            if (scanf("%d", &matrix[row][col]) != 1) return 0;
+        }
+    }
+    for (int row = 0; row < n; row += 2) {
+        for (int col = 0; col < n; col += 2) {
+            int best = matrix[row][col];
+            for (int dr = 0; dr < 2; ++dr) {
+                for (int dc = 0; dc < 2; ++dc) {
+                    int value = matrix[row + dr][col + dc];
+                    if (value > best) best = value;
+                }
+            }
+            printf("%d%c", best, col + 2 == n ? '\n' : ' ');
+        }
+    }
+    return 0;
+}`,
+
+  'byr25cs-chat': String.raw`#include <stddef.h>
+
+typedef struct {
+    int id;
+    char name[51];
+    int time;
+    char **questionList;
+    char **answerList;
+    size_t questionCount, answerCount;
+} CHAT;
+
+typedef struct {
+    CHAT *chats;
+    size_t count;
+} StudentDay;
+
+void getChatNum(const StudentDay records[10][30], size_t *total) {
+    *total = 0;
+    for (size_t classId = 0; classId < 10; ++classId) {
+        for (size_t student = 0; student < 30; ++student) {
+            *total += records[classId][student].count;
+        }
+    }
+}
+
+int main(void) {
+    StudentDay dayRecord[10][30] = {0};
+    StudentDay (*p)[30] = dayRecord;
+    size_t total;
+    getChatNum((const StudentDay (*)[30])p, &total);
+    return total != 0;
+}`,
+
   'byr25com-discount': String.raw`#include <stdio.h>
 
 int main(void) {

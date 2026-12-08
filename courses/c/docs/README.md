@@ -42,6 +42,8 @@ cargo test --manifest-path crates/Cargo.toml --locked
 
 ## 参考
 
+- 2025–2026 学年上学期计导期末共三份回忆卷，入口为 [信通机考](exam.html?source=byr25com)、[计算机／网安／未来](exam.html?source=byr25cs) 与 [电子／集成电路](exam.html?source=byr25ee)。信通沿用原题 ID。联卷缺编程 7-3，电子卷缺解答第 2 题，题号在目录保留。缺答案的题依据现有题干补参考解答。BYR Docs 题意和最大池化题图按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 使用，参考 [BYR Docs 维基题源仓](https://github.com/byrdocs/byrdocs-neowiki/tree/4ffd33afec874b29ae7474db638e225e503ae8a7/exams)。
+
 - 阅读结构参考 [labuladong 的算法笔记](https://labuladong.online/zh/algo/home/)。
 - 题型复习流程参考 [study-flow-skills](https://github.com/white-sand-grand/study-flow-skills)。
 - 深蓝配色、纸面层次和当前项强调参考 [学有据](https://github.com/MinnerLee/xueyouju-web)。

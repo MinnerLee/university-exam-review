@@ -31,6 +31,7 @@ function mountQuiz() {
   const options = entries => entries.map(([id, title]) => `<option value="${htmlEscape(id)}">${htmlEscape(title)}</option>`).join('');
   const sources = options(examPaperSources.map(({id, title}) => [id, title]));
   const papers = options(examPaperSources.filter(({stage}) => stage !== 'practice').map(({id, title}) => [id, title]));
+  const finals = examPaperSources.filter(({collectionLabel}) => collectionLabel);
   root.innerHTML = `
     <div id="exam-modes" class="exam-mode-grid">
       <section class="exam-mode-card">
@@ -55,6 +56,10 @@ function mountQuiz() {
         <a href="#exam-filters" id="exam-open-filters">调整抽题范围</a>
       </section>
     </div>
+    <nav class="exam-actions exam-lists" aria-label="25–26 上期末卷">
+      <strong>25–26 上期末卷</strong>
+      ${finals.map(({id, collectionLabel}) => `<a class="button" href="exam.html?source=${encodeURIComponent(id)}">${htmlEscape(collectionLabel)}</a>`).join('')}
+    </nav>
     <div class="exam-actions exam-lists">
       <button type="button" class="button" data-list="all">全部题目</button>
       <button type="button" class="button" data-list="mistakes">错题本</button>
@@ -113,14 +118,15 @@ function mountQuiz() {
   const notice = message => { select('exam-notice').textContent = message; };
   const updateSet = (key, values) => setPreference(key, JSON.stringify([...values]));
   const choiceQuestion = question => ['choice', 'judge'].includes(question.type);
-  const objective = question => choiceQuestion(question) || question.type === 'blank';
+  const objective = question => choiceQuestion(question) || (question.type === 'blank' && !question.manual);
 
   function currentPaper() {
     return studyCore({op: 'paper', source: select('exam-paper').value});
   }
 
   function showPaperSize() {
-    select('exam-paper-size').textContent = currentPaper().length + ' 道已收录题目';
+    const selectedPaper = examPaperSources.find(({id}) => id === select('exam-paper').value);
+    select('exam-paper-size').textContent = `${currentPaper().length} 道可作答${selectedPaper?.coverage ? ' · ' + selectedPaper.coverage : ''}`;
   }
 
   function filter() {
@@ -138,7 +144,7 @@ function mountQuiz() {
       const q = byId.get(id);
       const label = q.title || q.prompt.split('\n')[0];
       return `<label class="exam-directory-row"><input type="checkbox" value="${htmlEscape(id)}" ${selected.has(id) ? 'checked' : ''} ${q.sourceMissing ? 'disabled' : ''}>
-        <span><strong>${htmlEscape(label)}</strong><small>${examQuestionTypes[q.type]} · ${topicTitle(q.topic)} · ${difficultyLabels[q.difficulty]}${q.paper ? ' · ' + htmlEscape(q.paper.title + ' ' + q.location) : ''}${q.sourceMissing ? ' · 缺题图' : ''}</small></span></label>`;
+        <span><strong>${htmlEscape(label)}</strong><small>${examQuestionTypes[q.type]} · ${topicTitle(q.topic)} · ${difficultyLabels[q.difficulty]}${q.paper ? ' · ' + htmlEscape(q.paper.title + ' ' + q.location) : ''}${q.sourceMissing ? ' · ' + htmlEscape(q.missingReason ?? '缺题图') : ''}</small></span></label>`;
     }).join('') : '<p>当前范围无题。</p>';
     select('exam-start-filtered').disabled = select('exam-random').disabled = !eligible.length;
     selectionStatus();
@@ -248,7 +254,7 @@ function mountQuiz() {
     const code = ['function', 'design', 'coding', 'code-blank'].includes(q.type);
     const answer = choiceQuestion(q) ? q.choices.map((option, index) =>
       `<label class="exam-option"><input type="radio" name="response" data-response value="${index}" ${response === String(index) ? 'checked' : ''}${lock}> <span>${htmlEscape(option)}</span></label>`).join('') :
-      q.type === 'blank' ? `<label>答案 <input class="exam-input" data-response value="${htmlEscape(response)}"${lock}></label>` :
+      q.type === 'blank' && !q.manual ? `<label>答案 <input class="exam-input" data-response value="${htmlEscape(response)}"${lock}></label>` :
       `<label>${code ? '代码作答（C11）' : '文字作答'}<textarea data-response class="${code ? 'exam-code-editor' : ''}" rows="${code ? 15 : 8}" spellcheck="false"${lock}>${response ? '\n' + htmlEscape(response) : ''}</textarea></label>`;
     const destination = examNoteLinks[q.noteAnchor ?? (q.paperQuestion ? '2026-exam-index' : examKnowledgeAnchors[q.topic])];
     const reference = q.exercise ? codingExerciseMarkup(q.exercise) : `<p class="exam-solution-text">${htmlEscape(q.reason ?? '')}</p>
@@ -262,12 +268,14 @@ function mountQuiz() {
     activeForm.innerHTML = `<div class="exam-split" data-question="${htmlEscape(q.id)}">
       <button type="button" class="button exam-toggle-statement" aria-controls="exam-statement" aria-expanded="true" data-action="statement">收起题干</button>
       <section class="exam-statement" id="exam-statement" aria-label="题干">
-        <p class="exam-type">${examQuestionTypes[q.type]} · ${topicTitle(q.topic)} · ${difficultyLabels[q.difficulty]}</p>
+        <p class="exam-type">${examQuestionTypes[q.type]} · ${topicTitle(q.topic)} · ${difficultyLabels[q.difficulty]}${q.points ? ` · ${q.points} 分` : ''}</p>
         <h3>${q.location ? htmlEscape(q.location) + ' · ' : ''}${htmlEscape(q.title ?? '题目')}</h3>
         <p class="exam-prompt">${htmlEscape(q.prompt)}</p>
+        ${q.figure ? `<figure><img src="${htmlEscape(q.figure.src)}" alt="${htmlEscape(q.figure.alt)}" style="max-width:100%;height:auto"></figure>` : ''}
         ${q.paperQuestion ? examPaperPrompt(q.paperQuestion) : ''}
         ${q.exercise?.signature ? codeBlock(q.exercise.signature) : ''}
         ${origin ? '<p class="exam-reference">' + (q.provenance ? htmlEscape(q.provenance) + ' · ' : '') + origin + '</p>' : ''}
+        ${q.paper?.collectionLabel ? '<p class="exam-reference">题意据 BYR Docs 维基真题整理 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>' : ''}
         <a href="index.html${destination}">查看关联考点</a>
         ${showAnswer ? `<details class="exam-explanation" open>
           <summary>详细解析${graded === undefined ? '' : graded ? ' · 正确' : ' · 错误'}</summary>

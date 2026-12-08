@@ -55,8 +55,9 @@ const items = questions.map(question => ({
   id: question.id, kind: question.type, topic: question.topic, stage: question.stage,
   source: question.paper?.id ?? '', difficulty: question.difficulty, missing: Boolean(question.sourceMissing),
   search: normalize([question.title, question.prompt, question.paper?.title, question.location].filter(Boolean).join(' ')),
-  points: question.paperQuestion?.score ?? (question.paper?.id === 'mid26' && question.type === 'choice' ? 2 : 1),
-  answers: question.type === 'blank' ? question.choices.map(value => normalize(value.replace(/[ \t]+/g, ''))) :
+  points: question.points ?? question.paperQuestion?.score ?? (question.paper?.id === 'mid26' && question.type === 'choice' ? 2 : 1),
+  ...(question.manual ? { manual: true } : {}),
+  answers: question.type === 'blank' ? (question.choices ?? []).map(value => normalize(value.replace(/[ \t]+/g, ''))) :
     ['choice', 'judge'].includes(question.type) && Number.isInteger(question.correct) &&
       question.correct >= 0 && question.correct < question.choices.length ? [String(question.correct)] : []
 }));

@@ -37,6 +37,8 @@ pub struct Item {
     missing: bool,
     #[serde(default)]
     pub answers: Vec<String>,
+    #[serde(default)]
+    manual: bool,
     #[serde(default = "default_points")]
     pub points: u32,
 }
@@ -95,9 +97,11 @@ impl Bank {
             if item.id.is_empty() || index.insert(item.id.clone(), position).is_some() {
                 return Err(format!("Invalid or duplicate question id: {}", item.id));
             }
+            let needs_key =
+                matches!(item.kind, Kind::Choice | Kind::Judge | Kind::Blank) && !item.manual;
             if item.points == 0
-                || matches!(item.kind, Kind::Choice | Kind::Judge | Kind::Blank)
-                    == item.answers.is_empty()
+                || (item.manual && item.kind != Kind::Blank)
+                || needs_key == item.answers.is_empty()
             {
                 return Err(format!("Invalid answer key: {}", item.id));
             }
