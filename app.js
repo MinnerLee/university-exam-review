@@ -27,11 +27,17 @@ function makeSubjectContext(subject) {
       section.points.push(currentPoint);
     }
     if (entry.level >= 3) sectionByRoute.set(entry.id, section);
+    let insideExample = false;
     for (const point of entry.outline ?? []) {
       const item = { id: entry.id + '/point-' + point.index, title: point.title, points: [] };
+      sectionByRoute.set(item.id, section);
+      const number = point.title.match(/^(\d+(?:\.\d+){2,})\s/)?.[1];
+      const isExample = (number && byId.has('exam-example-' + number.replaceAll('.', '-'))) ||
+        /^刷题\s+\d|^(?:(?:自编|代表)?例题|原创变式)(?:$|[\s：:（(一二三四五六七八九十\d])/.test(point.title);
+      if (point.level < 5) insideExample = isExample;
+      if (isExample || insideExample) continue;
       if (point.level === 5 && currentPoint) currentPoint.points.push(item);
       else { section.points.push(item); currentPoint = item; }
-      sectionByRoute.set(item.id, section);
     }
   }
   const state = { done: [], saved: [], recent: [], answers: {}, ...subjectStorage.read(subject.id, 'progress') };
@@ -398,19 +404,6 @@ function article(entry, id) {
   const chapter = section === otherTopics ? otherTopics : groups.find(group => group.id === section?.chapterId);
   const back = isExample ? '<p class="breadcrumb"><a href="#examples">例题库</a>' + (entry.difficulty ? ' / <a href="#custom-examples">自编题</a>' : '') + '</p>' :
     `<p class="breadcrumb"><a href="#topics">复习目录</a>${chapter ? `<span aria-hidden="true"> / </span><a href="#${chapter.id}">${safe(chapter.title)}</a>` : ''}</p>`;
-  const related = [];
-  if (!isExample) {
-    for (const candidate of examples) {
-      if (candidate.topic === entry.id || candidate.text.includes(`](#${entry.id})`) ||
-          (active.subject.textbook && section?.id === id && sectionByRoute.get(candidate.topic) === section)) {
-        related.push(candidate);
-      }
-    }
-  }
-  const paperExamples = isExample ? [] : examPapers.findQuestions('', new Set([entry.id]));
-  if (paperExamples.length) related.push(...paperExamples);
-  const relatedHtml = related.length ? `<section class="section"><div class="section-heading"><h2>配套例题</h2></div><div class="row-list">${related.map(candidate =>
-    row(candidate, candidate.id.startsWith('paper/') ? '历年真题' : candidate.practiceExample ? '原创变式' : '例题')).join('')}</div></section>` : '';
   const previous = examples[examples.indexOf(entry) - 1];
   const next = examples[examples.indexOf(entry) + 1];
   const sectionNotes = section?.id === id ? section.points.map(point => {
@@ -421,7 +414,7 @@ function article(entry, id) {
   const explanation = entry.answer ? '<h4>答案</h4>' + entry.answer + '<h4>解析</h4>' + entry.solution : entry.solution;
   const content = source + entry.html + sectionNotes + (explanation ? `<details><summary>${safe(entry.solutionLabel ?? '展开思路与解析')}</summary>${explanation}</details>` : '');
   const topicLink = entry.topic ? `<p>${button(entry.topic, '回看考点笔记')}</p>` : '';
-  return heading(numberedTopicTitle(entry.id, entry.title), entry.difficulty ?? '', back) + readingDirectory(id) + (content.trim() ? `<article class="article">${entry.conceptId ? questionBadges(entry) : ''}${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id, '上一题') : ''}${next ? button(next.id, '下一题') : ''}</div></div>` : relatedHtml);
+  return heading(numberedTopicTitle(entry.id, entry.title), entry.difficulty ?? '', back) + readingDirectory(id) + (content.trim() ? `<article class="article">${entry.conceptId ? questionBadges(entry) : ''}${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id, '上一题') : ''}${next ? button(next.id, '下一题') : ''}</div></div>` : '');
 }
 
 function quizHub() {
