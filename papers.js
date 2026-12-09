@@ -85,6 +85,20 @@ function createExamPapers(subject) {
     return `<button class="button ${kind}" type="button" data-paper-page="${page}">${label}</button>`;
   }
 
+  function answerPages(paper, label) {
+    const pages = [];
+    for (let number = paper.answer; number <= paper.last; number++) {
+      const image = globalThis.paperAnswerPages?.[number];
+      if (image) {
+        pages.push(`<p class="muted">《大邮数学集》v1.5.0 · PDF 第 ${number} 页</p>
+          ${paperImage(image, '原卷参考答案 · 第 ' + number + ' 页')}`);
+      }
+    }
+    return `<details><summary>${label}</summary>
+      ${pages.join('') || '<p>本卷暂未收录参考答案。</p>'}
+    </details>`;
+  }
+
   function viewSuite(paper, route) {
     const root = 'paper/' + paper.id;
     state.lastPaper = route;
@@ -124,9 +138,11 @@ function createExamPapers(subject) {
       if (paper.volume) return heading(paper.title, `卷 ${paper.volume} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
         `<div class="actions">${button('quiz-exam/' + paper.id, '按整卷做题', 'primary')} <a class="button" href="${original}#page=${paper.first}">官方原卷 PDF</a></div>
         ${paper.volume === '112' ? '<p class="muted">原集将两份残卷合编，附加题为其中题号重叠的部分。</p>' : ''}
+        <section class="article section">${answerPages(paper, '查看本卷参考答案')}</section>
         <section class="section row-list">${paper.questions.map(question => row(inlineQuestions.find(item => item.id === root + '/' + question.id), '第 ' + question.page + ' 页')).join('')}</section>`;
       return heading(paper.title, `卷 ${paper.id} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
-        `<div class="actions">${archived.has('archive-' + paper.id) ? button('quiz-exam/archive-' + paper.id, '按整卷做题', 'primary') : ''}${sourceLink(paper.first, '查看整卷 PDF')}${sourceLink(paper.answer, '查看答案页')}</div>
+        `<div class="actions">${archived.has('archive-' + paper.id) ? button('quiz-exam/archive-' + paper.id, '按整卷做题', 'primary') : ''}${sourceLink(paper.first, '查看整卷 PDF')}</div>
+         <section class="article section">${answerPages(paper, '查看本卷参考答案')}</section>
          <section class="section row-list">${paper.questions.map(question => {
            const id = root + '/' + question.id;
            const status = state.done.includes(id) ? '已完成' : state.saved.includes(id) ? '待复习' : '第 ' + question.page + ' 页';
@@ -142,6 +158,11 @@ function createExamPapers(subject) {
     const archive = archiveByLabel.get('archive-' + paper.id + '/' + question.label);
     const promptImage = question.promptImage ?? archive?.promptImage ?? question.preview;
     const answerImage = question.answerImage ?? archive?.answerImage;
+    const answer = solution || answerImage ?
+      `<details><summary>${solution ? '查看答案与分步解析' : '查看本题参考答案'}</summary>
+        ${solution ?? ''}
+        ${answerImage ? paperImage(answerImage, question.label + '参考答案') : ''}
+      </details>` : answerPages(paper, '查看本卷参考答案');
     state.lastPaper = route;
     persist();
     const progress = `<span class="row-meta">${index + 1} / ${paper.questions.length}</span>`;
@@ -151,10 +172,7 @@ function createExamPapers(subject) {
           ${paperImage(promptImage, question.label + '原题')}` :
           `<p>本题见原卷第 ${question.page} 页。</p>${sourceLink(question.page, '查看原卷题面', 'primary')}`}
         ${method ? `<details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>` : ''}
-        <details><summary>${solution ? '查看答案与分步解析' : answerImage ? '查看参考答案' : '查看原卷答案页'}</summary>
-          ${solution ?? ''}${answerImage ? paperImage(answerImage, question.label + '参考答案') :
-            `<p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '查看答案页')}`}
-        </details>
+        ${answer}
         ${noteTitles.has(question.topic) ? button(question.topic, '回看对应考点') : ''}
       </article>
       <div class="actions article-actions paper-actions">
