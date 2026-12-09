@@ -138,7 +138,7 @@ function createExamPapers(subject) {
     if (index < 0) return view(root);
     const question = paper.questions[index];
     const method = subject.archiveMethods[question.method];
-    const solution = subject.archiveSolutions[paper.volume + '/' + question.key];
+    const solution = subject.archiveSolutions[(paper.volume ?? paper.id) + '/' + (question.key ?? question.id)];
     const archive = archiveByLabel.get('archive-' + paper.id + '/' + question.label);
     const promptImage = question.promptImage ?? archive?.promptImage ?? question.preview;
     const answerImage = question.answerImage ?? archive?.answerImage;
@@ -151,7 +151,7 @@ function createExamPapers(subject) {
           ${paperImage(promptImage, question.label + '原题')}` :
           `<p>本题见原卷第 ${question.page} 页。</p>${sourceLink(question.page, '查看原卷题面', 'primary')}`}
         ${method ? `<details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>` : ''}
-        <details><summary>${answerImage ? (solution ? '查看答案与分步解析' : '查看参考答案') : '查看原卷答案页'}</summary>
+        <details><summary>${solution ? '查看答案与分步解析' : answerImage ? '查看参考答案' : '查看原卷答案页'}</summary>
           ${solution ?? ''}${answerImage ? paperImage(answerImage, question.label + '参考答案') :
             `<p>本卷答案从 PDF 第 ${paper.answer} 页开始。</p>${sourceLink(paper.answer, '查看答案页')}`}
         </details>

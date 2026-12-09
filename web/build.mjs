@@ -129,26 +129,37 @@ function addTextbookExamples(textbook, entries, ids) {
   }
 
   const exercise = /^##### (\d+(?:\.\d+)+) (.+)\n\n([\s\S]+?)\n\n\*\*答案\*\*[ \t　]+([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+?)(?=^##### |(?![\s\S]))/gm;
-  for (const topic of textbook.exerciseTopics) {
-    const chapterText = byId.get(topic)?.text ?? '';
+  function appendExercises(topic, chapterText, prefix, titlePrefix = '') {
+    if (!ids.has(topic)) throw new Error('Unknown exercise topic: ' + topic);
     const headings = [...chapterText.matchAll(/^##### \d+(?:\.\d+)+ /gm)];
     const questions = [...chapterText.matchAll(exercise)];
     if (!headings.length || questions.length !== headings.length) {
       throw new Error('Missing question, answer or explanation in ' + topic);
     }
     for (const [, number, title, prompt, answer, solution] of questions) {
-      const id = 'exam-example-' + number.replaceAll('.', '-');
+      const id = prefix + number.replaceAll('.', '-');
       if (ids.has(id)) throw new Error('Duplicate textbook question ' + number);
       const source = /^题源为([^。\n]+)。[ \t]*/.exec(prompt);
       const question = source ? prompt.slice(source[0].length).trim() : prompt.trim();
       if (!question || !answer.trim() || !solution.trim()) throw new Error('Empty textbook question ' + number);
       ids.add(id);
       entries.push({
-        id, title: number + ' ' + title, topic, level: 3, example: true,
+        id, title: titlePrefix + number + ' ' + title, topic, level: 3, example: true,
         source: source?.[1], text: question + '\n' + solution,
         html: html(question), answer: html(answer), solution: html(solution),
         solutionLabel: '展开答案与解析',
       });
+    }
+  }
+
+  for (const topic of textbook.exerciseTopics) {
+    appendExercises(topic, byId.get(topic)?.text ?? '', 'exam-example-');
+  }
+  if (textbook.classifiedExercises) {
+    const sections = [...read(textbook.classifiedExercises).matchAll(/^## ([\w-]+)\n\n([\s\S]+?)(?=^## |(?![\s\S]))/gm)];
+    if (!sections.length) throw new Error('Missing classified exercise sections');
+    for (const [, topic, body] of sections) {
+      appendExercises(topic, body.trimEnd(), 'classified-integral-', '大邮分类 ');
     }
   }
 }
