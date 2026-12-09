@@ -198,7 +198,7 @@ for (const subject of subjects) {
     files.add(output);
   }
   for (const file of subject.assets ?? []) files.add(file);
-  const names = Object.fromEntries(['reviewQuestionBank','papersIndex','archiveExamPapers','customQuizBank','reviewTypes','paperSuites'].map(key => [key,
+  const names = Object.fromEntries(['reviewQuestionBank','papersIndex','archiveExamPapers','indexedExamPapers','customQuizBank','reviewTypes','paperSuites'].map(key => [key,
     subject.globals?.[key] ? { global:subject.globals[key] } : []]));
   const bank = loadCustom(subject.custom);
   for (const {topic, kind, level} of bank) facetRows.push([subject.id, topic, kind, level].join('\t'));

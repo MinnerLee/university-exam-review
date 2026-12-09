@@ -3,6 +3,7 @@ function createExamPractice(subject, chapterByTopic, quiz) {
   const papers = [
     ...subject.paperSuites,
     ...subject.archiveExamPapers,
+    ...subject.indexedExamPapers,
   ];
   const paperById = new Map(papers.map(paper => [paper.id, paper]));
   const indexedQuestions = new Map(subject.papersIndex.flatMap(paper => paper.questions.map(question =>
@@ -50,8 +51,7 @@ function createExamPractice(subject, chapterByTopic, quiz) {
 
   function practiceKey(question) {
     if (question.originId) return question.originId;
-    if (question.originalRoute && question.origin) return question.originalRoute;
-    return question.id;
+    return question.originalRoute ?? question.id;
   }
 
   function performance() {
@@ -186,7 +186,7 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     const answer = draft.answers[q.id] ?? '';
     const review = draft.phase === 'review' || draft.phase === 'done';
     let response;
-    if (!review && q.accepted) {
+    if (!review && (q.accepted || q.kind === 'choice' && q.options?.length)) {
       response = '<div class="actions" role="group" aria-label="' + safe(q.label) + '答案">' +
         (q.options ?? [...'ABCD']).map(letter =>
           '<label class="exam-choice"><input type="' + (q.multiple ? 'checkbox' : 'radio') +
@@ -205,17 +205,19 @@ function createExamPractice(subject, chapterByTopic, quiz) {
       const originalId = q.originalRoute?.match(/^paper\/(\d+\/[\s\S]+)$/)?.[1];
       const indexedId = indexedQuestions.get(paper.id.replace(/^archive-/, '') + '/' + q.label);
       const solution = subject.archiveSolutions[originalId ?? indexedId ?? (q.volume ?? paper.volume) + '/' + q.key];
-      response = '<p>你的作答</p><p class="exam-written-answer">' + (safe(answer) || '未作答') + '</p>' +
+      const reference = q.answerImage ? paperImage(q.answerImage, q.label + '的原卷参考答案') :
+        (q.answer ?? '') + (q.explanation ?? '');
+      const reviewContent = solution || reference ?
         '<details><summary>' + (solution || !q.answerImage ? '参考答案与解析' : '原卷参考答案') + '</summary>' +
-        (q.answerImage ? (solution ?? '') +
-          paperImage(q.answerImage, q.label + '的原卷参考答案') : q.answer + q.explanation) +
-        '</details>' + scoring;
+        (solution ?? '') + reference + '</details>' : archiveAnswerPages(paper, '查看本卷参考答案');
+      response = '<p>你的作答</p><p class="exam-written-answer">' + (safe(answer) || '未作答') + '</p>' + reviewContent + scoring;
     }
     return '<article class="article paper-suite-question exam-question" id="exam-question-' + q.id +
       '"><h3>' + safe(q.label) + '</h3><p class="muted">' + (q.origin ? '' : '历年真题 · ') + q.points + ' 分 · ' +
       safe(q.source) + '</p>' + (q.conceptId ? questionBadges({...q,id:q.originalRoute}) : '') +
       (q.promptImage ? paperImage(q.promptImage, q.label + '原题') : q.prompt) +
-      response + (review && (q.origin || q.method) ? '<p>' + button(q.topic, '回看考点笔记') + ' ' +
+      response + (review && (q.origin || q.method || q.originalRoute) ? '<p>' +
+      (q.topic ? button(q.topic, '回看考点笔记') + ' ' : '') +
       button(q.originalRoute ?? (q.method ? 'paper/' + paper.id + '/' + q.id : q.id), '在例题库查看') + '</p>' : '') + '</article>';
   }
 
@@ -239,9 +241,10 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     const answered = questions.filter(q => draft.answers[q.id]?.trim()).length;
     const score = draft.phase === 'done' ? '<p><strong>' + draft.score + ' / ' + total + ' 分</strong></p>' : '';
     const scoringNote = paper.unofficialScoring ?
-      '<p class="muted">原卷分值未收录，自测按每题 1 分计。</p>' : '';
+      '<p class="muted">原卷未注明分值的题目，练习时每题按 1 分计。</p>' : '';
     const rules = draft.phase === 'review' ?
-      '<p>选择题自动判分。其余题按参考解答自评，可以给步骤分。</p>' : '';
+      (questions.some(q => q.accepted) ? '<p>已收录判分规则的选择题自动判分。其余题按参考解答自评，可以给步骤分。</p>' :
+        '<p>按参考解答自评，可以给步骤分。</p>') : '';
     return header + '<div class="exam-practice" data-exam-paper="' + paperId + '">' + message + scoringNote + score + rules +
       `<div class="exam-track"><strong>${draft.phase === 'answer' ? '答题进度' : draft.phase === 'review' ? '核对答案' : '本次成绩'}</strong><span data-exam-counter>已答 ${answered} / ${questions.length} 题</span>
       <progress class="quiz-progress" value="${answered}" max="${questions.length}" aria-label="整卷已答题数"></progress></div>` +

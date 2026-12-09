@@ -45,7 +45,7 @@ def markers(text_page, text):
             yield match
 
 
-def locate(paper, pages):
+def locate(paper, pages, *, require_answers=True):
     """Walk each question and answer in source order, including continuations."""
     expected = [item["id"] for item in paper["questions"]]
     numbered = {key.split("-")[0] for key in expected if "-" in key}
@@ -62,17 +62,20 @@ def locate(paper, pages):
             if mark["footer"]:
                 stop = mark.start()
                 break
-            if mark["answer"]:
+            unlabelled = (side == "prompt" and paper["id"] == "20" and page_number == 64
+                          and mark["section"] == "一" and mark["leading"] == "1")
+            if mark["answer"] or unlabelled:
                 if active:
                     found[active][side].append(source.Bounds(page_number, start, mark.start()))
                 if next_index != len(expected):
                     raise ValueError(f'Volume {paper["id"]}: missing prompts {expected[next_index:]}')
                 side, section, active, next_index = "answer", "", None, 0
-                continue
+                if not unlabelled:
+                    continue
             if mark["section"]:
                 section = mark["section"]
             number = mark["leading"] or mark["number"]
-            key = f"{section}-{number}" if number else section if mark["section"] and section not in numbered else None
+            key = section if mark["section"] and section not in numbered else f"{section}-{number}" if number else None
             if key and next_index < len(expected) and key == expected[next_index]:
                 if active:
                     found[active][side].append(source.Bounds(page_number, start, mark.start()))
@@ -83,7 +86,7 @@ def locate(paper, pages):
                 active = None
         if active and start < stop:
             found[active][side].append(source.Bounds(page_number, start, stop))
-    if next_index != len(expected) or side != "answer":
+    if side != "answer" or (require_answers and next_index != len(expected)):
         raise ValueError(f'Volume {paper["id"]}: missing answers {expected[next_index:]}')
     return found
 

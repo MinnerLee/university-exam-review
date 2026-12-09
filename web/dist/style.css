@@ -916,6 +916,18 @@ dialog::backdrop {
 #paper-canvas:not([hidden]) { display: block; width: 100%; background: #fff; }
 
 .paper-suite-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.paper-list-item { flex-wrap: wrap; gap: 8px 16px; }
+.paper-list-title {
+  flex: 1 1 18rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  text-decoration: none;
+}
+.paper-list-title:hover strong { text-decoration: underline; }
+.paper-list-start { margin-left: auto; white-space: nowrap; }
 .paper-suite-nav .button { min-width: 42px; justify-content: center; }
 .paper-suite-question { margin-bottom: 14px; scroll-margin-top: 7rem; }
 .paper-suite-question > h3 { margin: 0; }

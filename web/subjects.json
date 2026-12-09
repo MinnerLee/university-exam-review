@@ -25,12 +25,14 @@
       },
       "assets": [
         "papers-index.js",
-        "exam-archive.js"
+        "exam-archive.js",
+        "indexed-exam-papers.js"
       ],
       "globals": {
         "reviewQuestionBank": "reviewQuestionBank",
         "papersIndex": "papersIndex",
-        "archiveExamPapers": "archiveExamPapers"
+        "archiveExamPapers": "archiveExamPapers",
+        "indexedExamPapers": "indexedExamPapers"
       },
       "custom": {
         "source": "web/custom-quiz-data.json",
