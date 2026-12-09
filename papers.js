@@ -1,3 +1,17 @@
+function archiveAnswerPages(paper, label) {
+  const pages = [];
+  for (let number = paper.answer; number <= paper.last; number++) {
+    const image = globalThis.paperAnswerPages?.[number];
+    if (image) {
+      pages.push(`<p class="muted">《大邮数学集》v1.5.0 · PDF 第 ${number} 页</p>
+        ${paperImage(image, '原卷参考答案 · 第 ' + number + ' 页')}`);
+    }
+  }
+  return `<details><summary>${label}</summary>
+    ${pages.join('') || '<p>本卷暂未收录参考答案。</p>'}
+  </details>`;
+}
+
 function createExamPapers(subject) {
   const suites = new Set(subject.paperSuites);
   const inlinePapers = subject.archiveExamPapers.filter(paper => paper.volume);
@@ -9,8 +23,9 @@ function createExamPapers(subject) {
       title, text: title + ' ' + paper.title };
   }));
   const noteTitles = new Map(subject.notes.map(note => [note.id, note.title]));
-  const archived = new Map(subject.archiveExamPapers.map(paper => [paper.id,paper]));
-  const archiveByLabel = new Map(subject.archiveExamPapers.flatMap(paper =>
+  const practicePapers = [...subject.archiveExamPapers, ...subject.indexedExamPapers];
+  const archived = new Map(practicePapers.map(paper => [paper.id,paper]));
+  const archiveByLabel = new Map(practicePapers.flatMap(paper =>
     paper.questions.map(question => [paper.id + '/' + question.label, question])));
   const catalog = [...inlineQuestions, ...[...suites, ...subject.papersIndex].flatMap(paper =>
     paper.questions.map(question => {
@@ -46,13 +61,24 @@ function createExamPapers(subject) {
     ));
   }
 
+  function practiceRoute(paper) {
+    const id = suites.has(paper) || paper.volume ? paper.id : 'archive-' + paper.id;
+    return suites.has(paper) || archived.has(id) ? 'quiz-exam/' + id : '';
+  }
+
   function renderList() {
     const results = matching();
     const target = document.querySelector('#paper-results');
     if (!target) return;
-    target.innerHTML = `<p class="muted">${results.length} 套试卷</p>` + (results.map(paper => row({
-      id: 'paper/' + paper.id, title: paper.title,
-    }, suites.has(paper) ? `${paper.questions.length} 题 · 可直接做题` : `卷 ${paper.volume ?? paper.id} · ${paper.questions.length} 题`)).join('') || '<p>没有符合条件的试卷。</p>');
+    target.innerHTML = `<p class="muted">${results.length} 套试卷</p>` + (results.map(paper => {
+      const id = 'paper/' + paper.id;
+      const meta = (suites.has(paper) ? '' : `卷 ${paper.volume ?? paper.id} · `) + `${paper.questions.length} 题`;
+      const start = practiceRoute(paper);
+      return `<div class="row paper-list-item">
+        <a class="paper-list-title" href="${hrefFor(id)}"><strong>${safe(paper.title)}</strong><span class="row-meta">${meta}</span></a>
+        ${start ? `<a class="button paper-list-start" href="${hrefFor(start)}" aria-label="开始作答 · ${safe(paper.title)}">开始作答</a>` : ''}
+      </div>`;
+    }).join('') || '<p>没有符合条件的试卷。</p>');
   }
 
   function list() {
@@ -85,20 +111,6 @@ function createExamPapers(subject) {
     return `<button class="button ${kind}" type="button" data-paper-page="${page}">${label}</button>`;
   }
 
-  function answerPages(paper, label) {
-    const pages = [];
-    for (let number = paper.answer; number <= paper.last; number++) {
-      const image = globalThis.paperAnswerPages?.[number];
-      if (image) {
-        pages.push(`<p class="muted">《大邮数学集》v1.5.0 · PDF 第 ${number} 页</p>
-          ${paperImage(image, '原卷参考答案 · 第 ' + number + ' 页')}`);
-      }
-    }
-    return `<details><summary>${label}</summary>
-      ${pages.join('') || '<p>本卷暂未收录参考答案。</p>'}
-    </details>`;
-  }
-
   function viewSuite(paper, route) {
     const root = 'paper/' + paper.id;
     state.lastPaper = route;
@@ -111,6 +123,7 @@ function createExamPapers(subject) {
     });
     const total = groups.reduce((sum, group) => sum + group.score, 0);
     return heading(paper.title, `${paper.questions.length} 题 · 共 ${total} 分`, '<p class="breadcrumb"><a href="#papers">历年真题</a></p>') +
+      `<div class="actions">${button('quiz-exam/' + paper.id, '按整卷做题', 'primary')}</div>` +
       `<nav class="paper-suite-nav" aria-label="本卷题号">${paper.questions.map(question =>
         button(root + '/' + question.id, question.id, route === root + '/' + question.id ? 'primary' : '')).join('')}</nav>` +
       groups.map(({ title, score, questions }) =>
@@ -134,15 +147,17 @@ function createExamPapers(subject) {
     if (suites.has(paper)) return viewSuite(paper, route);
     const back = '<p class="breadcrumb"><a href="#papers">历年真题</a></p>';
     const root = 'paper/' + paper.id;
+    const exam = practiceRoute(paper);
+    const practice = exam ? button(exam, '按整卷做题', 'primary') : '';
     if (!questionId) {
       if (paper.volume) return heading(paper.title, `卷 ${paper.volume} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
-        `<div class="actions">${button('quiz-exam/' + paper.id, '按整卷做题', 'primary')} <a class="button" href="${original}#page=${paper.first}">官方原卷 PDF</a></div>
+        `<div class="actions">${practice} <a class="button" href="${original}#page=${paper.first}">官方原卷 PDF</a></div>
         ${paper.volume === '112' ? '<p class="muted">原集将两份残卷合编，附加题为其中题号重叠的部分。</p>' : ''}
-        <section class="article section">${answerPages(paper, '查看本卷参考答案')}</section>
+        <section class="article section">${archiveAnswerPages(paper, '查看本卷参考答案')}</section>
         <section class="section row-list">${paper.questions.map(question => row(inlineQuestions.find(item => item.id === root + '/' + question.id), '第 ' + question.page + ' 页')).join('')}</section>`;
       return heading(paper.title, `卷 ${paper.id} · PDF 第 ${paper.first}–${paper.last} 页 · ${paper.questions.length} 题`, back) +
-        `<div class="actions">${archived.has('archive-' + paper.id) ? button('quiz-exam/archive-' + paper.id, '按整卷做题', 'primary') : ''}${sourceLink(paper.first, '查看整卷 PDF')}</div>
-         <section class="article section">${answerPages(paper, '查看本卷参考答案')}</section>
+        `<div class="actions">${practice}${sourceLink(paper.first, '查看整卷 PDF')}</div>
+         <section class="article section">${archiveAnswerPages(paper, '查看本卷参考答案')}</section>
          <section class="section row-list">${paper.questions.map(question => {
            const id = root + '/' + question.id;
            const status = state.done.includes(id) ? '已完成' : state.saved.includes(id) ? '待复习' : '第 ' + question.page + ' 页';
@@ -162,7 +177,7 @@ function createExamPapers(subject) {
       `<details><summary>${solution ? '查看答案与分步解析' : '查看本题参考答案'}</summary>
         ${solution ?? ''}
         ${answerImage ? paperImage(answerImage, question.label + '参考答案') : ''}
-      </details>` : answerPages(paper, '查看本卷参考答案');
+      </details>` : archiveAnswerPages(paper, '查看本卷参考答案');
     state.lastPaper = route;
     persist();
     const progress = `<span class="row-meta">${index + 1} / ${paper.questions.length}</span>`;
@@ -173,7 +188,7 @@ function createExamPapers(subject) {
           `<p>本题见原卷第 ${question.page} 页。</p>${sourceLink(question.page, '查看原卷题面', 'primary')}`}
         ${method ? `<details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>` : ''}
         ${answer}
-        ${noteTitles.has(question.topic) ? button(question.topic, '回看对应考点') : ''}
+        <div class="actions">${noteTitles.has(question.topic) ? button(question.topic, '回看对应考点') : ''}${practice}</div>
       </article>
       <div class="actions article-actions paper-actions">
         <div class="actions">${['saved','done'].map(key => {
