@@ -5,6 +5,8 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     ...subject.archiveExamPapers,
   ];
   const paperById = new Map(papers.map(paper => [paper.id, paper]));
+  const indexedQuestions = new Map(subject.papersIndex.flatMap(paper => paper.questions.map(question =>
+    [paper.id + '/' + question.label, paper.id + '/' + question.id])));
   const composer = createExamComposer(subject, chapterByTopic, performance);
   const mockId = 'custom-mock';
   const mockFormat = subject.mockFormat ?? [];
@@ -200,9 +202,12 @@ function createExamPractice(subject, chapterByTopic, quiz) {
         '<p>本题得分 ' + (awarded ?? 0) + ' / ' + q.points + '</p>' :
         '<label>按参考解答自评得分（满分 ' + q.points + '）<input type="number" min="0" max="' +
           q.points + '" step="any" data-exam-score="' + q.id + '" value="' + safe(awarded ?? '') + '"></label>';
+      const originalId = q.originalRoute?.match(/^paper\/(\d+\/[\s\S]+)$/)?.[1];
+      const indexedId = indexedQuestions.get(paper.id.replace(/^archive-/, '') + '/' + q.label);
+      const solution = subject.archiveSolutions[originalId ?? indexedId ?? (q.volume ?? paper.volume) + '/' + q.key];
       response = '<p>你的作答</p><p class="exam-written-answer">' + (safe(answer) || '未作答') + '</p>' +
-        '<details><summary>' + (q.answerImage ? '原卷参考答案' : '参考答案与解析') + '</summary>' +
-        (q.answerImage ? (subject.archiveSolutions[(q.volume ?? paper.volume) + '/' + q.key] ?? '') +
+        '<details><summary>' + (solution || !q.answerImage ? '参考答案与解析' : '原卷参考答案') + '</summary>' +
+        (q.answerImage ? (solution ?? '') +
           paperImage(q.answerImage, q.label + '的原卷参考答案') : q.answer + q.explanation) +
         '</details>' + scoring;
     }
