@@ -6,6 +6,7 @@
 - [下载三科离线版](https://github.com/MinnerLee/university-exam-review/releases/latest)
 - [数学分析笔记](notes/calculus-exam-review-notes.md) · [线性代数笔记](notes/linear-algebra-review.md)
 - [C 语言学习笔记](courses/c/notes/c-study-notes.md) · [二维数组实训](courses/c/notes/c-matrix-practice.md) · [原 C 语言站与往期版本](https://github.com/MinnerLee/c-review-notes/releases)
+- [工科数学分析第三章习题精讲（27 个作答项）](notes/chapter-3-exercises.md)
 - [线代 100 道自编题配额与样题](docs/linalg/custom-quiz-report.md)
 - [线性代数历年真题](exams/linalg/README.md) · [分步解析](exams/linalg/solutions.md)
 - [构建、目录与新科目接入](web/README.md)

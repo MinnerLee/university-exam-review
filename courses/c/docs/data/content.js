@@ -57,6 +57,7 @@ const algorithmLessons = [
     id: 'recursion', title: '递归与调用树', summary: '基本情况、返回顺序和汉诺塔逐步演示。',
     sections: [
       lesson('return-order', '调用下探与逐层返回', String.raw`
+        <p><strong>知识联系</strong>　如果返回顺序容易看乱，先复习<a href="#functions">一次函数调用</a>如何传参和返回，再在每一层的调用语句旁标出返回后接着执行哪一行。</p>
         <p>每层调用保留自己的参数和普通局部变量。下一层结束后，当前层从调用语句后面继续。把输出写在递归后面，就能在返回时倒序输出。</p>
       ` + tree(String.raw`
 进入时读入   A → B → C → \n（直接返回）
@@ -180,6 +181,7 @@ int main(void) {
     id: 'grid', title: '网格搜索与连通块', summary: '访问标记、四邻 DFS 和连通块计数。',
     sections: [
       lesson('dfs', '先标记，再走四个方向', `
+        <p><strong>知识联系</strong>　把网格存成<a href="#arrays">二维数组</a>，把探索相邻格看成一层<a href="#recursion">递归调用</a>。进入某格后先做访问标记，能防止下一层立即走回原格。</p>
         <p>每次进入格子先检查是否越界，再检查是否和目标颜色相同。接受该格之后立即标记，再访问邻居。油田题每找到一个尚未访问的起点就把连通块数加一，然后用栈或 DFS 遍历整块。</p>
       ` + tree(`
 dfs(0, 0) 标记起点
@@ -218,6 +220,7 @@ const beginningLessons = [
     id: 'io', title: '输入与输出', summary: 'scanf、fgets、逐字符读写和 EOF。',
     sections: [
       lesson('scanf', 'scanf 与 printf 的格式', `
+        <p><strong>知识联系</strong>　判断输入会不会越界时，先把缓冲区画成一排格子。复习<a href="#arrays">数组与字符串</a>，给结束符单独留一格。</p>
         <p><code>scanf("%d", &amp;n)</code> 需要 <code>int *</code>，<code>scanf("%lf", &amp;d)</code> 需要 <code>double *</code>。<code>printf("%f", d)</code> 打印 <code>double</code>。<code>scanf</code> 的返回值表示赋值成功了几项。</p>
         <p><code>scanf("%9s", word)</code> 需要至少 10 格，余下一格留给结束符。<code>%c</code> 会读换行和空格，<code>" %c"</code> 先跳过连续空白。</p>
       `),
@@ -252,6 +255,7 @@ while ((ch = getchar()) != EOF)
     id: 'arrays', title: '数组与字符串', summary: '连续内存、双下标、二维数组和字符串边界。',
     sections: [
       lesson('array-index', '数组容量与有效长度', `
+        <p><strong>知识联系</strong>　数组下标指出要访问哪一格。读到 <code>a[i]</code> 时，可以在<a href="#pointers">指针与内存</a>中对照 <code>*(a+i)</code>，检查这次访问是否还在数组内。</p>
         <p><code>int a[4] = {1, 2};</code> 的后两项初始化为零。可用下标从 0 到 3，实际存了多少项由程序记录。插入前先确保容量足够。</p>
         <p>向有序数组插入一个数时，从右往左把大于新值的元素移动一格，直到找到空位。直接从左往右移动可能覆盖下一项。</p>
       `),
@@ -282,6 +286,7 @@ void move_zeros(int a[], int n) {
     id: 'pointers', title: '指针与内存', summary: '地址、数组指针、指针数组和对象生存期。',
     sections: [
       lesson('address', '地址和解引用', `
+        <p><strong>知识联系</strong>　理解了取地址和解引用，就能解释<a href="#functions">函数传参</a>里的交换操作：形参保存的是地址的副本。通过这个地址解引用并赋值，修改的就是调用者的变量。</p>
         <p><code>int *p = &amp;x;</code> 让 <code>p</code> 保存 <code>x</code> 的地址。执行 <code>*p = 50;</code> 修改 <code>x</code> 的值。执行 <code>p = &amp;y;</code> 改变指针的目标。</p>
       ` + tree('p 自己有地址 &p\np 存着 &x ─────────→ x 的值')),
       lesson('pointer-array', '普通指针、数组指针、指针数组', `
@@ -303,6 +308,7 @@ void move_zeros(int a[], int n) {
     id: 'functions', title: '函数与传参', summary: '函数原型、按值传递、数组形参与作用域。',
     sections: [
       lesson('prototype', '原型、形参与实参', `
+        <p><strong>知识联系</strong>　把一次调用中的参数和局部变量画在一张纸上。读<a href="#recursion">递归与调用树</a>时，每深入一次调用就新画一张，返回时回到上一张继续执行。</p>
         <p><code>int sum(int a, int b);</code> 声明返回类型、参数数目和参数类型。C11 的无参数原型写 <code>int f(void);</code>。调用处提供实参，函数内的形参接收它们。</p>
         <p>C 按值传递参数。传入 <code>&amp;x</code> 时，形参得到地址的副本，仍可通过解引用修改同一个 <code>x</code>。</p>
       ` + codeBlock(`

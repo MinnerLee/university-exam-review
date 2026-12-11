@@ -31,6 +31,18 @@
 .course-c .topbar .search-open kbd { padding: 1px 6px; background: var(--paper); color: var(--muted); border-color: var(--line); }
 .course-c .hero { border-radius: var(--radius); box-shadow: var(--shadow-card); }
 .course-c .article :is(h1,h2,h3) { color: var(--ink-strong); }
+.course-c .exam-statement, .course-c .exam-answer-area { border-color: var(--line); border-radius: var(--radius); }
+.course-c .exam-answer-area fieldset {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-subtle);
+}
+.course-c .exam-answer-area legend { color: var(--ink-strong); font-weight: 700; }
+.course-c .exam-answer-area fieldset textarea { background: var(--paper); }
+.course-c .exam-explanation { border-color: var(--line); background: var(--panel-soft); }
+.course-c .exam-explanation summary { color: var(--primary); }
 
 @media (min-width: 901px) {
   .course-c .topbar { height: calc(var(--header) + 1px); }
@@ -66,4 +78,16 @@
 @media print {
   :root[data-course="c"] { --surface: #fff; --rail: #f6f6f6; --accent: #174f83; }
   .course-c .article :is(h1,h2,h3) { color: #222; }
+}
+
+@media screen {
+  .course-c .pattern-header {
+    border-block-start: 3px solid var(--meta-olive);
+    padding: clamp(14px, 2.5vw, 28px);
+    background: linear-gradient(115deg, var(--meta-olive-bg), var(--paper) 80%);
+  }
+  .course-c .pattern-header h1 { margin-top: 0; letter-spacing: -.035em; }
+  .course-c .pattern-overview strong { color: var(--meta-olive); font-variant-numeric: tabular-nums; }
+  .course-c .pattern-group > header h2 { padding-inline-start: .6em; border-inline-start: 3px solid var(--meta-olive); }
+  .course-c .exam-answer-area { border-block-start: 3px solid var(--meta-olive); }
 }

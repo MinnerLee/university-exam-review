@@ -40,6 +40,8 @@
 
 ### 1.1 集合、映射与函数
 
+> **知识联系**　先分清自变量能取哪些值。到了[函数极限](#textbook-function-limits)，判断能从左侧还是右侧靠近一点，仍要先看定义域。
+
 教材印刷页 8–19。遇到复合、反函数或取对数，第一步写清定义域，这一步决定后面的代数变形是否成立。
 
 **B 站配套**　[P1 映射](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=1) · [P3 函数](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=3) · [P4 初等函数](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=4)
@@ -54,6 +56,8 @@
 <a name="textbook-sequences"></a>
 
 ### 1.2 数列的极限
+
+> **知识联系**　在[定积分的定义](#textbook-riemann)中，把区间等分成 $n$ 段，每段选一点，用该点的函数值乘以段宽，再把乘积加起来，记为 $S_n$。随着 $n$ 增大，这些和就组成了一个数列。
 
 教材印刷页 23–37。定义先给误差 $\varepsilon>0$，再选 $N$，使得一切 $n>N$ 都满足 $\lvert a_n-A\rvert<\varepsilon$。证明发散时，可找极限不同的两个子列；收敛数列的任意子列必须同趋原极限。
 
@@ -90,6 +94,8 @@
 <a name="textbook-function-limits"></a>
 
 ### 1.3 函数的极限
+
+> **知识联系**　从[数列极限](#textbook-sequences)过渡到函数极限，可以让不同数列逼近同一点。若沿两条路径得到不同极限，就能断定函数在该处没有极限。
 
 教材印刷页 41–53。定义里的 $0<\lvert x-x_0\rvert<\delta$ 排除了 $x_0$ 本身；函数在该点取什么值，不影响附近极限。双侧极限存在等价于两个单侧极限都存在且相等。四则运算中的商要检查分母极限非零。
 
@@ -214,6 +220,8 @@
 
 ### 1.4 无穷小量与无穷大量
 
+> **知识联系**　等价无穷小给出局部的首个非零项。遇到相减后首项抵消，回看[Taylor 展开](#taylor-methods)，保留到第一次没有抵消的那一阶。
+
 教材印刷页 57–62。无穷小是针对某个趋近过程而言的。$\alpha=o(\beta)$ 表示 $\alpha/\beta\to0$；$\alpha\sim\beta$ 表示比值趋于 $1$。趋于零的非零量取倒数，绝对值趋于无穷；若要写成 $+\infty$ 或 $-\infty$，还要检查符号。
 
 **B 站配套**　[P9 无穷小与无穷大](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=9) · [P12 无穷小比较与等价替换](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=12)
@@ -273,6 +281,8 @@ $$
 <a name="continuity"></a>
 
 ### 1.5 连续函数
+
+> **知识联系**　先用[函数极限](#textbook-function-limits)比较左右极限，再和该点的函数值核对。证明零点存在时，还要检查整个闭区间上的连续性。
 
 教材印刷页 65–79。判断点连续时要核对函数值、左右极限及它们是否一致。初等函数在有定义的区间内连续，闭区间上的结论则要检查两个端点也连续。
 
@@ -337,6 +347,8 @@ $$
 <a name="derivative-definition"></a>
 
 ### 2.1 导数的概念
+
+> **知识联系**　平均变化率是两点间的割线斜率。固定一个点，让另一个点靠近它，把[函数极限](#textbook-function-limits)用在差商上，就得到该点的导数。
 
 教材印刷页 86–95。导数是增量比的极限，也是切线斜率或瞬时变化率。可导能推出连续，反过来需单独算差商。例如 $\lvert x\rvert$ 在零点连续，左、右导数分别是 $-1$ 和 $1$。
 
@@ -404,6 +416,8 @@ $$
 <a name="differentiation"></a>
 
 ### 2.2 求导的基本法则
+
+> **知识联系**　链式法则解释复合函数的导数，乘积法则解释两个因子的导数。到[换元与分部积分](#textbook-integral-methods)时，会把这两个等式反向使用。
 
 教材印刷页 98–111。先区分乘积、商、复合三种结构，隐函数把未知量当作 $y(x)$，参数曲线则在同一个参数点分别算 $x'$、$y'$。
 
@@ -633,6 +647,8 @@ $$
 
 ### 2.3 微分
 
+> **知识联系**　在一点可导时，增量可以拆成线性主部和比自变量增量更高阶的余项。用[无穷小的阶](#textbook-infinitesimals)判断近似舍去了多大的误差。
+
 教材印刷页 117–120。先辨认函数增量和线性主部，题目只要微分时确定 $\mathrm dx$，要求近似或误差时再看余项的阶。
 
 **B 站配套**　[P27 微分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=27) · [P28 近似计算](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=28)
@@ -673,6 +689,8 @@ $$
 <a name="mean-value-taylor"></a>
 
 ### 2.4 微分中值定理及其应用
+
+> **知识联系**　[导数](#derivative-definition)描述一点的变化率。中值定理把整段区间的平均变化率和某个内点的导数相连，所以导数的上界也能约束函数值的增量。
 
 教材印刷页 123–132。内点可导且取得局部极值时，费马定理给 $f'(x_0)=0$。理由是极大点的右差商非正、左差商非负，而可导要求两者趋于同一个数。端点或不可导的极值点仍要用定义和单调性另查。微分中值定理用于把区间上的增量变成某一点的导数。
 
@@ -772,6 +790,8 @@ $$
 <a name="taylor-methods"></a>
 
 ### 2.5 Taylor 定理及其应用
+
+> **知识联系**　[微分](#differentials)只取一次近似。需要更高精度时用高阶导数写出多项式，再用余项判断这个近似能否用于所求极限。
 
 教材印刷页 136–143。中心为 $a$ 时，先令 $h=x-a$，再按 $h$ 的次数组织展开。Taylor 多项式为
 
@@ -888,6 +908,8 @@ $$
 
 ### 2.6 函数性态的研究
 
+> **知识联系**　判断单调区间依靠[中值定理](#mean-value-taylor)。求极值时，把驻点和定义域内的不可导点都列出来，再检查两侧的导数符号。
+
 教材印刷页 145–154。按「定义域 → 一阶导数 → 最值 → 二阶导数」检查每段的行为。需要画图时，再标出间断、截距与渐近线。
 
 **B 站配套**　[P32 单调性](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=32) · [P33 凹凸与拐点](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=33) · [P34 极值](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=34) · [P35 最值](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=35)
@@ -974,6 +996,8 @@ $$
 
 ### 2.7 平面曲线的曲率
 
+> **知识联系**　[求导法则](#differentiation)给出切线方向。曲率再追问一层：沿曲线移动时，切线方向角随弧长变化的瞬时速率有多大？
+
 教材印刷页 158–162。曲率衡量沿曲线走时切线方向改变得有多快。参数公式要求速度向量在该点非零；曲率非零时曲率半径为 $1/\kappa$。
 
 **B 站配套**　[P37 曲率](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=37)
@@ -1014,10 +1038,13 @@ $$
 | 303.pdf 第 78–110 页 | [换元的上下限、对称与周期](#textbook-substitution)、[含外部变量的积分求导](#variable-integral-applications) |
 | 303.pdf 第 111–141 页 | [分部积分、递推、两次分部与边界项](#textbook-parts) |
 | 303.pdf 第 142–163 页 | [构造辅助函数、积分不等式与泰勒估计](#textbook-integral-proof-methods) |
+| 第三章习题.pdf 第 1–31 页 | 习题 3.1、3.2。重点回看[可积性的判断](#darboux-integrability)、[积分柯西与比较](#integral-properties)、[变限积分及其平均值](#variable-integral-applications) |
 
 <a name="textbook-riemann"></a>
 
 ### 3.1 定积分的概念、存在条件与性质
+
+> **知识联系**　看到含 $n$ 项的和，先写出第 $k$ 项。若能写成“小区间宽度 × 某一点的函数值”，再检查这些点落在哪个区间。若函数在该区间连续，分割越来越细时，这个[数列的极限](#textbook-sequences)就是定积分，可用[微积分基本定理](#fundamental-integral-theorem)求值。
 
 教材印刷页 168–177。从曲边面积和变速位移抽象出黎曼和。定义负责说明「什么叫可积」，达布条件负责判定，积分性质负责比较、估计与证明。
 
@@ -1302,6 +1329,8 @@ $$
 
 假设存在 $x_0$ 使 $f(x_0)>0$。令 $m=f(x_0)/2>0$。连续性保证在 $[a,b]$ 内有一段正长度的 $[c,d]$，其上 $f\ge m$；若 $x_0$ 是端点，就向区间内部取一段。其余部分仍非负，故 $\int_a^b f\ge\int_c^d f\ge m(d-c)>0$，矛盾。缺少连续性时，单点取 $1$、其余处取 $0$，积分仍为零。
 
+**看到积分平方或乘积，先试平方非负。** 习题 3.1（B）4–6 由同一个想法串起来。令 $A=\int_a^b f^2(x)\,\mathrm dx$、$B=\int_a^b f(x)g(x)\,\mathrm dx$、$C=\int_a^b g^2(x)\,\mathrm dx$。若 $A>0$，以 $\lambda=-B/A$ 代入非负的 $\int_a^b(\lambda f+g)^2=A\lambda^2+2B\lambda+C$，得到 $AC\ge B^2$。若 $A=0$，连续性给出 $f\equiv0$，此时 $B=0$。当题目问 $\sqrt{\int(f+g)^2}$，展开平方后用 $B\le\sqrt{AC}$ 控制交叉项。当题目给出 $e^f$ 与 $e^{-f}$ 两个积分，取两个被积函数的平方根，使它们的乘积恰为 $1$。
+
 <a name="integral-inequality-exams"></a>
 
 #### 定积分的性质与积分不等式｜真题 3.1.9–3.1.13
@@ -1557,6 +1586,8 @@ $\lvert x\rvert/(1+x^2)$ 是偶函数，在 $[0,1]$ 上 $\lvert x\rvert=x$。于
 
 ### 3.2 微积分基本公式与基本定理
 
+> **知识联系**　用[黎曼和](#textbook-riemann)可以理解积分怎样累积。上限从 $x$ 移到 $x+h$，积分增加了 $\int_x^{x+h}f(t)\,dt$。把这个增量除以 $h$，得到这段区间上函数的平均值。若 $f$ 在 $x$ 处连续，当 $h$ 趋于零时，平均值就趋于 $f(x)$。
+
 教材印刷页 180–186。定积分求值用原函数的端点差，对累积量求导用变限积分公式，求不定积分要注明 $+C$。
 
 [3.2.1–3.2.6 原函数与基本公式](#fundamental-integral-exams) · [3.2.7–3.2.16 变限积分求导](#variable-integral-derivative-exams) · [3.2.17–3.2.33 变限积分极限](#variable-integral-limit-exams)
@@ -1584,6 +1615,8 @@ $$
 $$
 
 如果 $f$ 在 $x$ 连续，短区间上 $|f(t)-f(x)|$ 一致很小，因此右端趋于 $f(x)$。若 $f$ 在邻域上连续，也可以用积分中值定理把右端写成 $f(\xi_h)$。$h<0$ 时积分方向反转，但除以负的 $h$ 后仍是平均值。
+
+**若只给 $f$ 可积，也能证明 $\Phi$ 连续。** 可积性给出 $\lvert f\rvert\le M$。因此 $|\Phi(x)-\Phi(x_0)|=|\int_{x_0}^{x} f(t)\,\mathrm dt|\le M|x-x_0|$。取绝对值后按从小到大排列积分端点，就能同时处理 $x\ge x_0$ 和 $x<x_0$。在跳跃间断点可能只有连续性，例如 $f(t)=\operatorname{sgn}(t)$ 时，$\int_0^x f(t)\,\mathrm dt=|x|$，在 $x=0$ 不可导。对应习题 3.2（B）1。
 
 **为什么能用两个端点算总积分。** 把 $F(b)-F(a)$ 拆成 $\sum_i[F(x_i)-F(x_{i-1})]$，每段按拉格朗日中值定理化成 $F'(\xi_i)\Delta x_i=f(\xi_i)\Delta x_i$。左边与分割无关，右边取黎曼和极限，正好就是定积分。（302.pdf 第 3–4 页）
 
@@ -1649,6 +1682,10 @@ F'(x)=\frac{xf(x)\int_0^x f(t)\,\mathrm dt-f(x)\int_0^x tf(t)\,\mathrm dt}{\left
 $$
 
 严格大于零是因为 $f(x)>0$，而被积式在 $0\le t<x$ 为正。直觉上，$F(x)$ 是 $[0,x]$ 内的加权平均，新加入的是比旧平均值大的右端位置。
+
+**无权平均也可以直接比较。** 若 $f$ 连续且单调不增，$F(x)=\frac{1}{x-a}\int_a^x f(t)\,\mathrm dt$ 的导数分子是 $(x-a)f(x)-\int_a^x f(t)\,\mathrm dt$。因 $a\le t\le x$ 时 $f(t)\ge f(x)$，这个分子非正，因此 $F$ 单调不增。对应习题 3.2（A）14。
+
+**若等式两边各有一个端点函数值和一个变限积分，试构造两个积分的乘积。** 取 $H(t)=(\int_a^t f(x)\,\mathrm dx)(\int_t^b g(x)\,\mathrm dx)$。端点 $a,b$ 各使一个因子归零，故 $H(a)=H(b)=0$。在罗尔定理给出的中值点 $\xi$，$H'(\xi)=0$ 就是 $f(\xi)\int_{\xi}^{b}g(x)\,\mathrm dx=g(\xi)\int_a^{\xi}f(x)\,\mathrm dx$。这里按教材习题 3.2（B）6，左边积分的上限为 $b$。
 
 **例题 4｜隐函数与被积式含参数**（302.pdf 第 23–24 页）
 
@@ -2257,6 +2294,8 @@ $\int_2^x f(t)\,\mathrm dt/(x-2)$ 是端点 $2$ 与 $x$ 之间的平均高度。
 
 ### 3.3 两种基本积分法
 
+> **知识联系**　若看到复合函数与内层导数相乘，回想[链式法则](#differentiation)，试换元。若两个因子中有一个求导后变简单，回想同一节的乘积法则，试分部积分。
+
 教材印刷页 190–204。换元对应链式法则，分部对应乘积法则。先看有没有「复合内层的导数」，再看分部之后会不会更简单。
 
 **B 站配套**　[P40 第一换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=40) · [P41 第二换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=41) · [P42 分部积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=42) · [P49 定积分换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=49) · [P51 定积分分部积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=51)
@@ -2662,6 +2701,8 @@ $$
 
 ### 3.4 定积分的应用
 
+> **知识联系**　求面积或体积时，先画一条窄片，写出它的近似面积或体积，再用[黎曼和](#textbook-riemann)把各片加起来取极限。求变力做功时，同样把路径分成小段，用每段上的近似功求和。
+
 教材印刷页 207–214。微元法的步骤是选变量和区间，写一小段的量，再累加。先检查微元的量纲及正负，尤其在面积、体积和位移之间切换时。
 
 **B 站配套**　[P55 微元法](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=55) · [P54 平面面积](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=54) · [P57 旋转体体积](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=57) · [P60 弧长](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=60)
@@ -2680,6 +2721,8 @@ $$
 <a name="textbook-improper"></a>
 
 ### 3.5 反常积分
+
+> **知识联系**　先把无穷远端或奇点截开，得到普通定积分，再用[单侧极限](#textbook-function-limits)判断是否收敛。区间内部有奇点时，左右两段要分别收敛。
 
 教材印刷页 216–227。无穷区间或被积函数无界时，先把问题定义成极限。区间内有瑕点就拆开，各段必须分别收敛；两个发散量不能靠对称抵消。
 
@@ -2711,6 +2754,8 @@ $$
 <a name="textbook-ode-first"></a>
 
 ### 4.1 几类简单的微分方程
+
+> **知识联系**　可分离变量方程会用到[求原函数](#textbook-integral-methods)。分离时若除以含未知函数的因子，要先记录使该因子为零的常值解。
 
 教材印刷页 234–250。微分方程的阶数由最高阶导数决定。通解通常含若干独立常数；初值问题要求确定满足给定函数值和导数值的解。解的区间应避开原方程的奇点，端点不随意延拓。
 
@@ -2753,6 +2798,8 @@ $$
 
 ### 4.2 高阶线性微分方程
 
+> **知识联系**　特征根给出常系数齐次方程的基本解。遇到非齐次项，先求一个特解，再加齐次通解；最后把所得函数[求导](#differentiation)并代回原式检验。
+
 教材印刷页 253–273。把线性方程写作 $L[y]=f$。如果 $y_p$ 是一个特解，$y$ 是另一个解，则 $L[y-y_p]=0$，所以通解是「一个非齐次特解 + 齐次通解」。齐次通解用与阶数相同的线性无关解构成。二阶方程在系数连续、首项系数非零的区间上，可用一点的两个初值确定解。
 
 **B 站配套**　[P67 齐次方程原理](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=67) · [P68 齐次方程例题](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=68) · [P69 非齐次方程](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=69)
@@ -2776,6 +2823,8 @@ $$
 <a name="textbook-ode-systems"></a>
 
 ### 4.3 线性微分方程组（教材带星内容）
+
+> **知识联系**　可从[高阶线性方程](#textbook-ode-higher)入手：把未知函数及其各阶导数依次作为新变量，一个高阶方程就能写成一组一阶方程。
 
 教材印刷页 276–296。把联立方程写成 $X'=A(t)X+b(t)$。齐次基解矩阵 $\Phi$ 的列是线性无关的向量解，满足 $\Phi'=A(t)\Phi$。对非齐次系统先令 $X=\Phi(t)C(t)$，求导后消掉 $A(t)\Phi(t)C(t)$，得 $C'(t)=\Phi(t)^{-1}b(t)$。若 $X(t_0)=X_0$，则
 

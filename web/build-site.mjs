@@ -59,7 +59,7 @@ try {
     .replaceAll('href="#', 'href="../index.html?nav=links#')
     .replace('data-subject="c" href="c/', 'data-subject="c" aria-current="true" href="');
   const brand = '<a class="brand" href="../index.html#home"><span class="brand-mark" aria-hidden="true">C</span><span>MinnerLee 的课程复习簿</span></a>';
-  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css">\n  <link rel="stylesheet" href="../course-tools.css?v=course-search">\n  <link rel="stylesheet" href="course-c.css?v=course-toolbar">';
+  const sharedStyles = '<link rel="icon" href="data:,">\n  <link rel="stylesheet" href="../course-theme.css?v=study-path">\n  <link rel="stylesheet" href="../course-tools.css?v=course-search">\n  <link rel="stylesheet" href="course-c.css?v=study-interiors">';
   const searchLabel = '<span class="search-icon" aria-hidden="true"></span><span class="search-label">搜索</span>';
   const searchButton = `<button class="search-open" id="search-button" type="button" aria-label="搜索 C 语言讲义" aria-haspopup="dialog">${searchLabel}<kbd>/</kbd></button>`;
   const searchLink = `<a class="search-open" href="index.html?nav=links&amp;search=1#home" aria-label="搜索 C 语言讲义">${searchLabel}</a>`;
@@ -75,7 +75,7 @@ try {
       .replace('class="icon-button" id="theme-button"', 'class="theme-toggle" id="theme-button"')
       .replace(/\s*<a class="github-link"[^>]*>GitHub<\/a>/, '');
     for (const script of linkScripts) {
-      const version = script === 'app.js' ? 'course-search' : 'course-links';
+      const version = script === 'app.js' ? 'study-path' : 'course-links';
       html = html.replace(`src="assets/scripts/${script}"`, `src="assets/scripts/${script}?v=${version}"`);
     }
     const search = file === 'index.html' ? '' : `\n        ${searchLink}`;

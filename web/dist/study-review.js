@@ -60,7 +60,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
     const {paper,question} = entry ?? {};
     const source = entry ? `卷 ${paper.id} · ${question.label} · PDF 第 ${question.page} 页` : item.source;
     const note = item.solution ? noteExplanation(item) : null;
-    const topicLink = item.topic ? `<a class="flow-note-link" href="#${item.topic}">回看相关考点</a>` : '';
+    const topicLink = item.topic ? `<a class="flow-note-link" href="#${item.topic}">回看考点笔记</a>` : '';
     const cue = note ? note.cue : safe(item.cue);
     const title = topicLabel(item.title);
     const answer = item.answer ? `<div class="flow-answer"><strong>答案</strong>${item.answer}</div>` : '';
@@ -93,7 +93,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   }
 
   function view(active) {
-    if (!types.length) return heading('考点题型复习') + '<p>这里暂时没有题型讲解。</p>';
+    if (!types.length) return heading('考点题型复习') + '<p>这门课暂未收录题型讲解。</p>';
     const checked = mastered();
     if (active) {
       for (const [title, groupItems] of sections) {
@@ -121,7 +121,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
           </div></details>
         </nav>
         <div class="flow-cards"><div class="flow-group"><h2>${safe(selectedGroup)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}</div>
-          ${[...sections.keys()].indexOf(selectedGroup) + 1 < sections.size ? `<a class="button flow-next" href="#study-review/${[...sections.values()][[...sections.keys()].indexOf(selectedGroup) + 1][0].id}">进入下一组考点 →</a>` : ''}
+          ${[...sections.keys()].indexOf(selectedGroup) + 1 < sections.size ? `<a class="button flow-next" href="#study-review/${[...sections.values()][[...sections.keys()].indexOf(selectedGroup) + 1][0].id}">下一组考点 →</a>` : ''}
         </div>
       </div>
       <dialog class="flow-image-dialog" aria-labelledby="flow-image-title">

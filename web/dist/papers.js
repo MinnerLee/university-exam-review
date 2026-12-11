@@ -78,7 +78,7 @@ function createExamPapers(subject) {
         <a class="paper-list-title" href="${hrefFor(id)}"><strong>${safe(paper.title)}</strong><span class="row-meta">${meta}</span></a>
         ${start ? `<a class="button paper-list-start" href="${hrefFor(start)}" aria-label="开始作答 · ${safe(paper.title)}">开始作答</a>` : ''}
       </div>`;
-    }).join('') || '<p>没有符合条件的试卷。</p>');
+    }).join('') || '<p>没有找到符合条件的试卷。试试其他年份或关键词。</p>');
   }
 
   function list() {
@@ -188,7 +188,7 @@ function createExamPapers(subject) {
           `<p>本题见原卷第 ${question.page} 页。</p>${sourceLink(question.page, '查看原卷题面', 'primary')}`}
         ${method ? `<details><summary>查看破题提示</summary>${method.steps}<blockquote>${method.pitfall}</blockquote></details>` : ''}
         ${answer}
-        <div class="actions">${noteTitles.has(question.topic) ? button(question.topic, '回看对应考点') : ''}${practice}</div>
+        <div class="actions">${noteTitles.has(question.topic) ? button(question.topic, '回看考点笔记') : ''}${practice}</div>
       </article>
       <div class="actions article-actions paper-actions">
         <div class="actions">${['saved','done'].map(key => {
@@ -250,7 +250,7 @@ function createExamPapers(subject) {
         canvas.hidden = false;
         canvas.parentElement.scrollTop = 0;
       } catch {
-        if (version === renderVersion) status.textContent = '无法在这里预览。请确认选择的是 v1.5.0，或在新标签页打开。';
+        if (version === renderVersion) status.textContent = '当前页面无法预览这份 PDF。请确认文件为《大邮数学集》v1.5.0，也可以在新标签页打开原卷。';
       }
     }
 

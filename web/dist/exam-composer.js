@@ -58,7 +58,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
   function view(manual, custom) {
     const filters = manual ? manualFilters : custom ? customFilters : randomFilters;
     const title = manual ? '自己组卷' : custom ? '自编题随机练' : '随机抽题';
-    return heading(title, manual ? '勾选试卷里的题目，选好后开始答题。' : '选择题源和章节，再设置各种题型的数量。',
+    return heading(title, manual ? '勾选想练的题目，把它们组成一套试卷。' : '选择题源和章节，再填写每种题型要抽几道。',
       '<p class="breadcrumb"><a href="#quiz">随堂测验</a> / <a href="#quiz-exam">考试自测</a></p>') +
       `<form id="exam-compose" class="article" data-manual="${manual}" data-custom="${custom}">
         <h2>选题范围</h2><div class="quiz-settings compose-filters">
@@ -66,7 +66,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
           <label>教材章节<select data-compose-filter="chapter">${options([['','全部章节'],...chapters.map(chapter => [chapter.id, chapter.title])], filters.chapter)}</select></label>
           <label>考点<select data-compose-filter="topic">${options(topics(filters.chapter), filters.topic)}</select></label>
           <label>自编题难度<select data-compose-filter="level"${filters.source==='archive'?' disabled':''}>${options([['','全部难度'],['1','L1'],['2','L2'],['3','L3']], filters.level)}</select></label>
-          <label>做题记录<select data-compose-filter="priority">${options([['','全部题目'],['unseen','仅抽未做题'],['missed','错题优先']], filters.priority)}</select></label>
+          <label>做题记录<select data-compose-filter="priority">${options([['','全部题目'],['unseen','仅限未做题'],['missed','错题优先']], filters.priority)}</select></label>
           ${manual ? `<label>题型<select data-compose-filter="kind">${options([['','全部题型'],...choices()], filters.kind)}</select></label>
           <label>搜索题目<input type="search" data-compose-filter="query" value="${safe(filters.query)}" placeholder="题名、卷号或关键词"></label>` : ''}
         </div>
@@ -74,7 +74,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
           `<h2>各题型数量</h2><div class="quiz-settings compose-counts">${choices().map(([kind, label]) => `<label>${label}
             <input type="number" data-compose-count="${kind}" min="0" max="50" step="1" value="${(custom ? {choice:4,fill:2,written:2,proof:2} : {choice:8,fill:6,written:6})[kind] ?? 0}">
             <small data-compose-available="${kind}"></small></label>`).join('')}</div>`}
-        <div class="actions compose-actions"><button type="submit" class="button primary">${manual ? '开始组卷作答' : '抽题并开始作答'}</button>
+        <div class="actions compose-actions"><button type="submit" class="button primary">${manual ? '用所选题目开始作答' : '抽题并作答'}</button>
         ${manual ? '<button class="button" type="button" data-compose-clear>清空已选</button>' : ''}
         <span id="compose-status" role="status"></span></div>
         ${manual ? '<div id="compose-results" class="compose-results"></div><button class="button" type="button" data-compose-more>查看更多题目</button>' : ''}
@@ -181,7 +181,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
           const count = Math.max(0, Number(input.value));
           const candidates = items.filter(item => item.kind === kind);
           if (count > candidates.length) {
-            status.textContent = `${kinds[kind]}只有 ${candidates.length} 道可抽，请调低题量或放宽范围。`;
+            status.textContent = `${kinds[kind]}只有 ${candidates.length} 道可抽，请减少题数或放宽筛选范围。`;
             return;
           }
           const shuffled = random(candidates, candidates.length);
@@ -190,7 +190,7 @@ function createExamComposer(subject, chapterByTopic, performance) {
         }
       }
       if (!ids.length || ids.length > 50) {
-        status.textContent = '每套请选 1–50 道题。';
+        status.textContent = '每套试卷可选 1 至 50 道题。';
         return;
       }
       if (start(ids, manual ? '自选试卷' : '随机组卷')) selected.clear();

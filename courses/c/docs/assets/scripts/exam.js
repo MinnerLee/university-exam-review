@@ -81,7 +81,7 @@ const examChapter = {
         <tr><td>${examReferences('old')}</td><td>输出数组、按行处理矩阵、记录筛选和多关键字排序。</td></tr>
       </tbody></table>`),
     ...examReviewSections,
-    lesson('quiz', '单选与填空自测', '<p>按题型或知识块找题，支持目录勾选、随机抽题、逐题核对和模拟交卷。</p><a class="button primary" href="exam.html">进入考试自测</a>'),
+    lesson('quiz', '单选与填空自测', '<p>按考点或题型找题，可自行选题，也可随机抽题。练习时逐题核对，模拟考试时交卷后核对。</p><a class="button primary" href="exam.html">进入考试自测</a>'),
     lesson('short-answers', '简答题与得分点', `
       <p>先写出定义、推导或声明，再展开逐项核对。</p>
       ${courseShortAnswers.map(([topic, question, points, diagram]) => {
@@ -96,7 +96,7 @@ const examChapter = {
       ${shortAnswers.map(([question, answer]) => '<details><summary>' + htmlEscape(question) +
         '</summary><p>' + htmlEscape(answer) + '</p></details>').join('')}`),
     lesson('coding', '算法设计与机试练习目录', `
-      <p>按题型选择。先自己写接口、推样例，再打开提示和参考实现。<a href="#exam/algorithm-plan">查看算法推导步骤</a></p>
+      <p>按题型选择。先写出函数接口，用样例检查思路，再查看提示和参考实现。<a href="#exam/algorithm-plan">查看算法推导步骤</a></p>
       <ul>${codingExercises.map((exercise) => `<li><a href="#exam/${exercise.id}">${exercise.title}</a> <span class="exam-type">${exercise.type}</span></li>`).join('')}</ul>`),
     ...codingExercises.map((exercise) => lesson(exercise.id, exercise.title, codingExerciseMarkup(exercise)))
   ]
