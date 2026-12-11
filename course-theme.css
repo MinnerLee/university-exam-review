@@ -86,3 +86,39 @@
   --shadow-hover: 0 5px 15px #05111e70;
 }
 
+.study-connections { margin-block: clamp(20px, 4vw, 36px); }
+.study-practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  border-radius: var(--radius);
+}
+.study-practice h2 {
+  margin: 0;
+  font: 700 1.06rem/1.3 var(--font-sans);
+  color: var(--ink-strong);
+}
+.study-practice .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.study-adjacent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.study-adjacent a {
+  display: grid;
+  gap: 3px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-strong);
+  background: var(--paper);
+  text-decoration: none;
+}
+.study-adjacent a:hover { border-color: var(--primary); background: var(--panel-soft); }
+.study-adjacent small { color: var(--muted); }
+.study-adjacent strong { font-size: .9rem; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .study-adjacent { grid-template-columns: minmax(0, 1fr); }
+}
+

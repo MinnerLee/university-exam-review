@@ -19,6 +19,11 @@
   border-radius: var(--radius); padding: clamp(16px, 2.5vw, 26px);
 }
 .library-panel h2 { margin: 0 0 1rem; font-size: 1.18rem; }
+.library-refine { padding-block: 8px; }
+.library-refine summary { cursor: pointer; width: fit-content; padding-block: 5px; color: var(--primary); font-weight: 650; }
+.library-refine[open] summary { margin-bottom: 10px; }
+#example-results { scroll-margin-top: 112px; }
+#example-results:focus { outline: none; }
 .library-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0,.72fr); gap: 12px; }
 .library-fields.custom-fields { grid-template-columns: repeat(6,minmax(0,1fr)); }
 .custom-fields label { grid-column: span 2; }
@@ -96,4 +101,26 @@
   .flow-review:has(.flow-print-all) > .flow-layout { display: none; }
   .flow-print-all, .flow-print-all .flow-explanation { display: block !important; }
   .flow-reveal, .flow-next { display: none !important; }
+}
+
+/* Three bound volumes identify the collections without adding more labels. */
+@media screen {
+  .library-entry { --cover: #214769; --foil: #b6deee; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; }
+  .library-entry[data-collection="papers"] { --cover: #3d4266; --foil: #dbd8ef; }
+  .library-entry[data-collection="custom-examples"] { --cover: #285452; --foil: #c8e6db; }
+  .library-entry::before {
+    content: ""; width: 34px; height: 46px; border-radius: 2px 5px 4px 2px;
+    background: linear-gradient(90deg, transparent 5px, #ffffff40 5px 6px, transparent 6px),
+      linear-gradient(var(--foil),var(--foil)) 12px 13px / 15px 2px no-repeat,
+      linear-gradient(var(--foil),var(--foil)) 12px 19px / 9px 1px no-repeat,
+      linear-gradient(to top, var(--line) 0 2px, var(--paper) 2px 4px, var(--cover) 4px);
+    box-shadow: 1px 2px 3px #0d284029;
+  }
+  .library-entry .library-arrow { font-size: 1.05rem; }
+  .library-list .library-row { border-inline-start: 3px solid transparent; }
+  .library-list .library-row:is(:hover,:focus-visible) { border-inline-start-color: var(--course-ink); }
+  @media (min-width:701px) and (max-width:1150px) {
+    .library-entry { grid-template-columns: minmax(0,1fr) auto; }
+    .library-entry::before { grid-column: 1 / -1; }
+  }
 }

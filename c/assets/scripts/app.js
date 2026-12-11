@@ -103,11 +103,11 @@ function drawHome() {
     <section class="hero">
       <div>
         <h1>C 语言<span>复习手册</span></h1>
-        <p>读讲义、按题型找方法，再用自测检验。覆盖输入输出、指针、递归和历年考点。</p>
+        <p>可以从输入输出、指针或递归等章节开始，也可以直接做历年题。</p>
         <div class="hero-actions">
           <a class="button primary" href="#home/course-guide">浏览知识目录</a>
           <a class="button" href="review.html?nav=links">按题型复习</a>
-          <a class="button" href="exam.html?nav=links">做考试自测</a>
+          <a class="button" href="exam.html?nav=links">进入考试自测</a>
           <a class="button" href="paper-2026-midterm.html?nav=links">26–27 上学期期中</a>
         </div>
       </div>
@@ -118,10 +118,10 @@ function drawHome() {
     <section class="home-section" id="study-path">
       <h2>复习路线</h2>
       <ol class="study-path">
-        <li><a href="#home/exam-knowledge">课程与考纲总览</a><span>查看考点覆盖和复习进度</span></li>
-        <li><a href="#home/course-guide">分模块精学</a><span>按目录学习并标记已复习</span></li>
-        <li><a href="review.html?nav=links">题型专项巩固</a><span>对照例题推导，练关联题</span></li>
-        <li><a href="exam.html?nav=links#exam-modes">整卷模拟与复盘</a><span><a href="exam.html?nav=links&view=mistakes">进入错题本</a></span></li>
+        <li><a href="#home/exam-knowledge">查看历年考点</a><span>按知识点查讲义，按卷次找题</span></li>
+        <li><a href="#home/course-guide">按章节读讲义</a><span>读完一章后，可标记复习进度</span></li>
+        <li><a href="review.html?nav=links">按题型练习</a><span>先读例题，再练同类题</span></li>
+        <li><a href="exam.html?nav=links#exam-modes">整卷自测</a><span><a href="exam.html?nav=links&view=mistakes">进入错题本</a></span></li>
       </ol>
     </section>
     <section class="home-section" id="course-guide">
@@ -140,7 +140,7 @@ function drawHome() {
     </section>
     <section class="home-section" id="exam-knowledge">
       <h2>历年考点地图</h2>
-      <p>从知识点回查讲义，或按卷次找题。</p>
+      <p>选一个考点查看讲义，或按卷次查找原题。</p>
       <div class="hero-actions">
         ${examTopics.map(([id, title]) => `<a class="button" href="${examNoteLinks[examKnowledgeAnchors[id]]}">${title}</a>`).join('')}
       </div>
@@ -162,13 +162,19 @@ function drawChapter(chapter) {
   const last = collection[position - 1];
   const next = collection[position + 1];
   const locationLabel = `<a href="#home/course-guide">知识目录</a> / <a href="${catalogHash(group)}">${group.title}</a>`;
+  const practiceLink = group.review ? 'exam.html?nav=links&topic=' + encodeURIComponent(group.review) : 'exam.html?nav=links';
 
   main.innerHTML = `<article class="article">
     <div class="breadcrumb">${locationLabel} / ${htmlEscape(chapter.title)}</div>
     <h1>${chapter.title}</h1><p class="lede">${chapter.summary}</p>
     <details class="mobile-outline"><summary>本章目录</summary><nav aria-label="本章目录">${outlineLinks(chapter.id, chapter.sections)}</nav></details>
     <div class="article-body">${chapter.sections.map((item) => `<section id="${item.id}"><h2>${htmlEscape(item.title)}</h2>${item.body}</section>`).join('')}</div>
-    <p class="study-next"><a class="button" href="review.html?nav=links${group.review ? '#topic-' + group.review : ''}">学完去刷题</a></p>
+    <nav class="study-connections" aria-label="本章学习路径">
+      <div class="study-practice"><h2>学完就练</h2><div class="actions">
+        <a class="button" href="review.html?nav=links${group.review ? '#topic-' + group.review : ''}">${group.review ? '本主题例题' : '题型复习'}</a>
+        <a class="button primary" href="${practiceLink}">${group.review ? '做本主题自测' : '选择试卷'}</a>
+      </div></div>
+    </nav>
     <div class="article-footer">
       ${last ? `<a href="${chapterUrl(last.id)}">上一篇 · ${last.title}</a>` : `<a href="${catalogHash(group)}">返回主题目录</a>`}
       <button class="button" type="button" id="mark-complete"></button>

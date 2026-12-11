@@ -1,6 +1,6 @@
 'use strict';
 
-select('exam-intro').textContent = '选一套卷限时模拟，或按知识块和题型抽题练习。作答与草稿会保存在当前浏览器。';
+select('exam-intro').textContent = '可以选一套试卷限时作答，也可以按考点和题型抽题。答题记录保存在当前浏览器。';
 mountTheme();
 mountQuiz();
 document.getElementById('exam-quiz').addEventListener('click', async event => {

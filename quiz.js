@@ -18,7 +18,7 @@ function createReviewQuiz(subject, chapterByTopic) {
       feedback: '按原卷答案判分。',
     })));
   const customChoices = subject.customQuizBank.filter(item => item.kind === 'choice').map(item => ({
-    ...item, answer: 0, custom: true, reviewRoute: item.id, feedback: '查看分步解析与干扰项说明。',
+    ...item, answer: 0, custom: true, reviewRoute: item.id, feedback: '打开本题解析，核对解法和各选项。',
   }));
   const currentChoices = customChoices.filter(item => !item.legacy);
   const bank = [...subject.reviewQuestionBank, ...archiveChoices, ...currentChoices];

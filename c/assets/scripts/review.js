@@ -137,7 +137,7 @@ function mountPatternReview(root, bank) {
         ${questionList(pattern, entries)}
         <div class="pattern-footer">
           <label class="review-mastered"><input type="checkbox" data-mastered="${pattern.id}"> 已掌握</label>
-          <a href="index.html?nav=links${pattern.href || generalNotes}">回查知识讲义</a>
+          <a href="index.html?nav=links${pattern.href || generalNotes}">回看考点笔记</a>
         </div>
       </div>
     </details>`;
@@ -150,7 +150,7 @@ function mountPatternReview(root, bank) {
     <article class="article pattern-guide">
       <header id="map" class="pattern-header">
         <h1>题型复习</h1>
-        <p class="lede">先认题型，再看怎么推。按知识块回看解法和易错点，遇到同类题可以去考试自测练习。</p>
+        <p class="lede">按主题查看典型题的解法和易错点，再选相关试题练习。</p>
         <div class="pattern-overview">
           <span><strong>${groups.length}</strong> 个知识块</span><span><strong>${reviewPatterns.length}</strong> 个题型专题</span>
           <span><strong>${bank.length}</strong> 道关联题</span><span id="mastery-count" role="status"></span>
@@ -165,7 +165,7 @@ function mountPatternReview(root, bank) {
       </div>
       <details class="pattern-mobile-nav"><summary>知识块目录</summary><nav aria-label="移动端知识块目录">${scopeLinks}</nav></details>
       ${groups.map(({ id, title, notes, patterns }) => `<section class="pattern-group" id="topic-${id}" data-pattern-group="${id}">
-        <header><h2>${htmlEscape(title)}</h2><a href="index.html?nav=links${examNoteLinks[examKnowledgeAnchors[id]]}">回查历年考点</a></header>
+        <header><h2>${htmlEscape(title)}</h2><a href="index.html?nav=links${examNoteLinks[examKnowledgeAnchors[id]]}">查看历年考点</a></header>
         <div class="pattern-entries">${patterns.map((pattern) => patternMarkup(pattern, notes)).join('')}</div>
       </section>`).join('')}
     </article>
