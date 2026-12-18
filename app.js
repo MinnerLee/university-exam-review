@@ -502,7 +502,8 @@ function exampleList() {
   const scope = active.scopedExamples ? active.exampleSection ?? byId.get(active.exampleChapter) : null;
   const entryLink = (id, label, detail) => `<a class="library-entry" data-collection="${id}" href="#${id}"><span><strong>${label}</strong><small>${safe(detail)}</small></span><span class="library-arrow" aria-hidden="true">↗</span></a>`;
   const sourceLabels = { all:'全部题源', worked:'笔记例题', archive:'历年真题', custom:'自编题' };
-  if (examples.some(item => item.source && !item.practiceExample)) sourceLabels.explained = '真题解析';
+  if (examples.some(item => item.workbook)) sourceLabels.workbook = '教材与课件';
+  if (examples.some(item => item.source && !item.practiceExample && !item.workbook)) sourceLabels.explained = '真题解析';
   const chapters = groups.map(group => `<option value="${group.id}"${active.exampleChapter === group.id ? ' selected' : ''}>${safe(group.title)}</option>`).join('');
   const filters = `<div class="library-fields"><label>关键词<input id="example-query" type="search" value="${safe(active.exampleQuery ?? '')}" placeholder="输入题名、考点、题号或卷号"></label>
     <label>教材章节<select id="example-chapter"><option value="">全部章节</option>${chapters}</select></label>
@@ -539,7 +540,7 @@ function matches(entry, query) {
 function libraryRow(entry) {
   const isPaper = entry.id.startsWith('paper/');
   const kind = {choice:'选择题', fill:'填空题', written:'计算题', calculation:'计算题', proof:'证明题'}[entry.kind];
-  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.source ? '真题解析' : '笔记例题';
+  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.workbook ? '教材与课件' : entry.source ? '真题解析' : '笔记例题';
   const topic = byId.get(entry.topic);
   const meta = [source, kind, topic ? topicLabel(topic.title) : ''].filter(Boolean).join(' · ');
   const badges = [['saved','待复习'],['done','已完成']].filter(([key]) => state[key].includes(entry.id));
@@ -599,7 +600,8 @@ function renderExampleResults() {
   const notes = examples.filter(entry => accepts(entry) && (
     filter === 'all' || filter === 'custom' && (entry.difficulty || entry.practiceExample) ||
     filter === 'worked' && !entry.difficulty && !entry.practiceExample && !entry.source ||
-    filter === 'explained' && entry.source && !entry.practiceExample) && matches(entry, query));
+    filter === 'workbook' && entry.workbook ||
+    filter === 'explained' && !entry.workbook && entry.source && !entry.practiceExample) && matches(entry, query));
   const papers = filter === 'all' || filter === 'archive' ? examPapers.catalogQuestions(query).filter(accepts) : [];
   const items = [...notes, ...papers];
   const filtered = Boolean(query || chapter || active.exampleSection || status || filter !== 'all');
@@ -1063,6 +1065,7 @@ function route(resetScroll = true) {
       active.exampleSection = section === otherTopics ? undefined : section;
       if (groups.some(group => group.id === chapter)) {
         Object.assign(active, { exampleQuery: '', exampleChapter: chapter, exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
+        if (filters.get('source') === 'workbook' && active.subject.textbook?.workbook) active.exampleFilter = 'workbook';
         active.scopedExamples = true;
       } else if (active.scopedExamples) {
         Object.assign(active, { exampleQuery: '', exampleChapter: '', exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
@@ -1150,9 +1153,14 @@ async function updateSearch() {
   try{
     await Promise.all(ids.map(async id=>{
       if(!routes)return loadCourse(id);
-      if(query){
-        const index=await reviewAsset(routes[id].search);
-        contexts.get(id).searchIndex=index;
+      const context=contexts.get(id);
+      if(query && !context.searchIndex){
+        const {noteBodies, ...index}=await reviewAsset(routes[id].search);
+        if(noteBodies){
+          index.notes=new Array(noteBodies.length);
+          for(const [key,title,body,rank] of noteBodies) index.notes[rank]=[key,title,normalize(key+' '+title)+body];
+        }
+        context.searchIndex=index;
       }
     }));
   }catch{
