@@ -60,6 +60,9 @@ node web/build.mjs
 - `minner-math-review:<科目>:<键>` 隔离笔记进度、单选草稿与历史、整卷草稿与成绩。旧数分键在同一浏览器和同一站点首次访问时按键复制，已有新键优先。迁移保留旧键作为备份。线上和本地文件之间的记录仍由浏览器分开管理。
 - 三科共用深水主题的颜色与字体，并采用原 `calculus-review-theme` 键保存深浅色。C 语言题库保留自己的阅读进度、练习草稿、收藏和错题键。
 - 三科站点使用相对链接。`index.html#home` 是统一首页，`c/index.html`、`c/review.html`、`c/exam.html` 和 `c/paper-2026-midterm.html` 保留各自的讲义锚点、筛选参数和试卷跳转。C 语言使用既有 `c-review-notes.*` 存储键。在同一个线上源和浏览器配置下可读取旧记录。更换浏览器或更换离线文件路径时，浏览器可能为页面分配单独的存储区。
+- 三科版首页先加载导航、科目概览和本地记录。小测、真题与组卷脚本随页面载入。检索可选择一科或全部三科，完整专项题号按回车直接定位。字号用 `minner:reading-size:v1` 保存。
+- 修改检索或分片逻辑后，在项目根目录运行 `node web/check-split.cjs` 和 `node web/compare-search.cjs web/dist web/site`。前者核对内容与检索入口，后者对同一批数学内容比较搜索顺序。`python web/check-package.py` 也包含这两项检查。
+- 详见[优化方案与实测](../docs/site-optimization-round2.md)。
 
 ## 三科站点发布
 

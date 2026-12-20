@@ -64,7 +64,7 @@ pub fn trace(name: &str) -> Result<Value, &'static str> {
                 ["i = 4", "sum = 6"],
                 "4 > 3，循环结束，输出 6。"
             ]));
-            "int i, sum = 0;\nfor (i = 1; i <= 3; ++i) {\n    sum += i;\n}\nprintf(\"%d\", sum);"
+            "int i, sum = 0;\nfor (i = 1; i <= 3; i++) {\n    sum += i;\n}\nprintf(\"%d\", sum);"
         }
         "pointer" => {
             let mut values = [3, 5, 8];
@@ -96,17 +96,17 @@ pub fn trace(name: &str) -> Result<Value, &'static str> {
                 1,
                 "再次解引用得到 8。这里用下标标识位置，不假设机器地址。",
             );
-            "int a[] = {3, 5, 8};\nint *p = a;\n++p;\n*p += a[0];\nprintf(\"%d\", *p);"
+            "int a[] = {3, 5, 8};\nint *p = a;\np++;\n*p += a[0];\nprintf(\"%d\", *p);"
         }
         "recursion" => {
             let mut stack = Vec::new();
             for (a, b) in [(48, 18), (18, 12), (12, 6), (6, 0)] {
                 stack.push(format!("gcd({a}, {b})"));
                 if b == 0 {
-                    frames.push(json!([2, stack, "第二个参数为 0，返回 6。"]));
+                    frames.push(json!([3, stack, "第二个参数为 0，返回 6。"]));
                 } else {
                     frames.push(json!([
-                        3,
+                        5,
                         stack,
                         format!("{a} % {b} = {}。当前调用等待下一层返回。", a % b)
                     ]));
@@ -114,14 +114,14 @@ pub fn trace(name: &str) -> Result<Value, &'static str> {
             }
             while stack.len() > 1 {
                 stack.pop();
-                frames.push(json!([3, stack, "上一层收到返回值 6，继续向调用方返回。"]));
+                frames.push(json!([5, stack, "上一层收到返回值 6，继续向调用方返回。"]));
             }
             frames.push(json!([
-                6,
+                9,
                 ["result = 6"],
                 "所有 gcd 调用均已返回，结果为 6。"
             ]));
-            "int gcd(int a, int b) {\n    if (b == 0) return a;\n    return gcd(b, a % b);\n}\nint main(void) {\n    int result = gcd(48, 18);\n    return 0;\n}"
+            "int gcd(int a, int b) {\n    if (b == 0) {\n        return a;\n    }\n    return gcd(b, a % b);\n}\n\nint main() {\n    int result = gcd(48, 18);\n\n    return 0;\n}"
         }
         _ => return Err("Unknown trace"),
     };
@@ -150,9 +150,31 @@ mod tests {
     fn trace_positions_are_in_bounds() {
         for name in ["loop", "pointer", "recursion"] {
             let trace = trace(name).unwrap();
-            let lines = trace["code"].as_str().unwrap().lines().count() as u64;
-            for f in trace["frames"].as_array().unwrap() {
-                assert!((1..=lines).contains(&f[0].as_u64().unwrap()));
+            let lines: Vec<_> = trace["code"]
+                .as_str()
+                .unwrap()
+                .lines()
+                .map(str::trim)
+                .collect();
+            let frames = trace["frames"].as_array().unwrap();
+            let highlighted: Vec<_> = frames
+                .iter()
+                .map(|f| lines[f[0].as_u64().unwrap() as usize - 1])
+                .collect();
+            assert!(
+                highlighted
+                    .iter()
+                    .all(|line| !line.is_empty() && *line != "}")
+            );
+            match name {
+                "loop" => assert_eq!(highlighted[1], "for (i = 1; i <= 3; i++) {"),
+                "pointer" => assert_eq!(highlighted[1], "p++;"),
+                "recursion" => {
+                    assert_eq!(highlighted[0], "return gcd(b, a % b);");
+                    assert_eq!(highlighted[3], "return a;");
+                    assert_eq!(highlighted.last(), Some(&"int result = gcd(48, 18);"));
+                }
+                _ => unreachable!(),
             }
         }
     }

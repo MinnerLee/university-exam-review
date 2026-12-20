@@ -33,6 +33,8 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
     await click('#lab-trace summary');
     await click('#lab-template');
     assert((await p.inputValue('#response')).includes('int integerConcatenation('));
+    // Test mode should offer the required function only, never the driver or its solution.
+    assert(!(await p.inputValue('#response')).includes('int main('));
     await p.fill('#lab-in','12 30');
     const sum='#include <stdio.h>\nint main(void){int a,b; scanf("%d%d",&a,&b); printf("%d",a+b);return 0;}';
     await run(sum,'42');
@@ -76,7 +78,7 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
     await click('#lab-trace summary');
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('#lab-filter');
-    await see('#count','271 题');
+    await see('#count','276 题');
     await click('#lab-filter');
     await see('#count','68 题');
     console.log('C editor, traces, diagnostics, limits, grading and draft checks passed');
@@ -99,6 +101,11 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
         if(seen.has(id))throw Error('Duplicate '+id);
         seen.add(id);
         const q=reviewData.c[id];
+        const program=q.judge || q.code;
+        if(!program.includes('int main() {'))
+          throw Error(id+' missing formatted main');
+        if(/for\s*\([^;]*;[^;]*;\s*(\+\+|--)\w+\s*\)/.test(q.code))
+          throw Error(id+' inconsistent loop increment');
         window.copied=null;
         document.querySelector('.answer [data-copy]').click();
         if(window.copied!==q.code.replace(/\r\n/g,'\n'))throw Error(id+' clipboard mismatch');
@@ -124,6 +131,18 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
       return {programs:seen.size,samples};
     });
     assert.deepEqual(report,{programs:68,samples:101});
+    // Code insertion belongs inside the body, even when the signature spans two lines.
+    for(const [id,signature] of [['mid26-6-2','void fractionAddition('],['matrix-7-17','int main() {']]){
+      const page=await browser.newPage({offline:base.startsWith('file:')});
+      page.setDefaultTimeout(10000);
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(base+'learn.html#course=c&kind=lab&id='+id);
+      await page.locator('#lab-template').click();
+      const [code,pos]=await page.locator('#response').evaluate(el=>[el.value,el.selectionStart]);
+      assert(code.includes(signature),id+' incorrect template');
+      assert.equal(code.slice(0,pos),code.slice(0,code.indexOf('{')+1)+'\n    ',id+' caret');
+      await page.close();
+    }
     assert.deepEqual(errors,[]);
     console.log(base,report);
     console.log('Clipboard round trips passed:',report.programs);

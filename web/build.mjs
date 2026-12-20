@@ -51,6 +51,8 @@ function html(markdown, outline = []) {
     .replace(/href="(?:\.\.\/exams\/[\w-]+\/)?([\w-]+)\.md(?:#question-(\d+))?"/g, (link, id, number) =>
       suiteIds.has(id) ? 'href="#paper/' + id + (number ? '/' + number : '') + '"' : link)
     .replace(/src="(?:\.\.\/)*web\/dist\/paper-suites\//g, 'src="paper-suites/')
+    .replace(/href="chapter-3-exercises\.md(?:#([\w-]+))?"/g, (_, section) =>
+      'href="#examples?' + (section ? 'section=' + section : 'chapter=integral-calculus') + '&amp;source=workbook"')
     .replace(/href="\.\.\/exams\/linalg\/README\.md"/g, 'href="#papers"')
     .replace(/href="\.\.\/exams\/linalg\/(linalg-\d+)\.md#q-(\d+)"/g, 'href="#paper/$1/$2"');
 }
@@ -110,6 +112,31 @@ function parseNotes(subject) {
   return { entries, ids, worked };
 }
 
+// Keep the readable workbook as the single source for exercise cards.
+function addWorkbook(file, entries, ids) {
+  const parts = read(file).replace(/^<a id="[\w-]+"><\/a>$/gm, '').split(/^## /m).slice(1);
+  if (!parts.length) throw Error('Empty workbook: ' + file);
+  for (const part of parts) {
+    const [heading, ...blocks] = part.split(/^### /m);
+    const group = /^(习题|课件) (\d+\.\d+)(?:（([AB])）)?｜/.exec(heading);
+    if (!group || !blocks.length) throw Error('Invalid workbook section ' + heading);
+    const [, kind, section, set] = group;
+    for (const block of blocks) {
+      const match = /^(\d+(?:（\d+）)?) (.+)（第 ([\d–]+) 页）\s+<!-- topic: ([\w-]+) -->\s+\*\*题目\*\*\s+([\s\S]+?)\s+\*\*答案\*\*\s+([\s\S]+?)\s+\*\*解析\*\*\s+([\s\S]+)$/.exec(block.trim());
+      if (!match) throw Error('Incomplete workbook exercise ' + block.slice(0,60));
+      const [, number, label, pages, topic, prompt, answer, solution] = match;
+      const id = ['workbook', section.replace('.', '-'), set?.toLowerCase(), ...number.match(/\d+/g)].filter(Boolean).join('-');
+      if (ids.has(id) || !ids.has(topic)) throw Error('Check workbook ID or topic ' + id + ' ' + topic);
+      ids.add(id);
+      const title = kind + ' ' + section + (set ? '（' + set + '）' : ' 例 ') + number + ' · ' + label;
+      const source = (set ? '第三章习题(1).pdf' : '304.pdf') + ' 第 ' + pages + ' 页';
+      entries.push({id, title, topic, level:3, example:true, workbook:true, source,
+        text:[source,prompt,answer,solution].join('\n'), html:html(prompt), answer:html(answer),
+        solution:html(solution), solutionLabel:'展开答案与解析'});
+    }
+  }
+}
+
 function addTextbookExamples(textbook, entries, ids) {
   const byId = new Map(entries.map(entry => [entry.id, entry]));
   const index = byId.get(textbook.exampleIndex);
@@ -155,6 +182,7 @@ function addTextbookExamples(textbook, entries, ids) {
   for (const topic of textbook.exerciseTopics) {
     appendExercises(topic, byId.get(topic)?.text ?? '', 'exam-example-');
   }
+  if (textbook.workbook) addWorkbook(textbook.workbook, entries, ids);
   if (textbook.classifiedExercises) {
     const sections = [...read(textbook.classifiedExercises).matchAll(/^## ([\w-]+)\n\n([\s\S]+?)(?=^## |(?![\s\S]))/gm)];
     if (!sections.length) throw new Error('Missing classified exercise sections');
@@ -181,9 +209,11 @@ function loadCustom(custom) {
 }
 
 const registry = [];
-const files = new Set();
+export const subjectAssets = {};
+const assets = new Set();
 const facetRows = [];
 for (const subject of subjects) {
+  const files = new Set();
   const { entries, ids } = parseNotes(subject);
   if (subject.textbook) addTextbookExamples(subject.textbook, entries, ids);
   if (subject.practice) {
@@ -294,6 +324,8 @@ for (const subject of subjects) {
       globals.map(name => 'delete globalThis.' + name + ';').join('\n') + '\n');
   } else emit(notesFile, notesGlobal, entries);
   files.add(notesFile);
+  subjectAssets[subject.id]=[...files];
+  for(const asset of files)assets.add(asset);
   const archiveGuide = subject.archiveGuide ? JSON.parse(read(subject.archiveGuide)) : null;
   if (archiveGuide) {
     for (const [code, method] of Object.entries(archiveGuide.methods)) {
@@ -331,7 +363,7 @@ outputs.set('subjects.js','globalThis.defaultStudySubject = '+JSON.stringify(con
 for (const [file, contents] of outputs) fs.writeFileSync(path.join(dist,file), contents);
 const indexPath=path.join(dist,'index.html');
 const index=fs.readFileSync(indexPath,'utf8');
-const dataScripts='<!-- subject-data:start -->\n'+[...files,'subjects.js'].map(file => {
+const dataScripts='<!-- subject-data:start -->\n'+[...assets,'subjects.js'].map(file => {
   const generated = outputs.get(file);
   const revision = generated ? '?v=' + createHash('sha256').update(generated).digest('hex').slice(0, 12) : '';
   return '  <script defer src="' + file + revision + '"></script>';

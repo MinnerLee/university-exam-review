@@ -130,6 +130,26 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
     }
     await p.setViewportSize({width:360,height:800});
     console.log('Pointer course examples, search and layout passed');
+    for(const [topic,count] of [['integral-calculus',79],['textbook-integral-methods',39],['textbook-integral-apps',13]]){
+      await p.goto(base+'index.html#calculus/'+topic);
+      await p.locator('main a[href*="source=workbook"]').first().click();
+      await p.waitForSelector('#example-results .library-row');
+      assert((await p.innerText('#example-results')).includes('共 '+count+' 道'));
+      assert.equal(await p.getAttribute('main [data-filter="workbook"]','aria-pressed'),'true');
+      await fit();
+    }
+    await p.locator('#example-results a[href$="/workbook-3-4-8"]').click();
+    const solution=p.locator('main .worked-solution');
+    await solution.waitFor();
+    assert.equal(await solution.getAttribute('open'),null);
+    await solution.locator('summary').click();
+    await solution.locator('h4').first().waitFor();
+    assert.deepEqual(await solution.locator('h4').allTextContents(),['答案','解析']);
+    assert((await solution.innerText()).includes('薄圆柱壳'));
+    await fit();
+    await p.click('main a[href="#calculus/textbook-integral-apps"]');
+    await p.waitForSelector('main a[href*="source=workbook"]');
+    console.log('Workbook filters, answers and return link passed');
     assert.deepEqual(errors,[]);
     console.log('Review checks passed: lazy loading, two tabs, keyboard, queues, 3 exam reports.');
   }finally{await browser.close();}

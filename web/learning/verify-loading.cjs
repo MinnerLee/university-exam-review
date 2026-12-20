@@ -24,6 +24,7 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   function forbid(re){assert.deepEqual(scripts.filter(s=>re.test(s)),[]);}
   await visit('index.html#home','.course-start');
   assert(await p.evaluate(()=>!!globalThis.courseRoutes));
+  forbid(/^(papers|quiz|study-review|exam-composer|exam-practice)\.js/);
   await p.click('.search-open');
   forbid(/directory|search-|questions|notes|toolchain/);
   await p.waitForFunction(()=>document.querySelectorAll('#search-results a').length===3);
@@ -39,6 +40,12 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   await p.fill('#search-query','积分');
   await p.waitForSelector('#search-results a');
   forbid(/directory-|linalg|note-|questions-|papers-|review-|quiz-bank/);
+  // Choosing the other math course should not fetch the C index or the shared titles.
+  await p.selectOption('#search-scope','linalg');
+  await p.fill('#search-query','矩阵');
+  await p.waitForSelector('#search-results a[href^="#linalg/"]');
+  assert.equal(await p.locator('#search-results a:not([href^="#linalg/"])').count(),0);
+  forbid(/shared-titles|c-search|c-practice-text/);
   await p.selectOption('#search-scope','all');
   await p.fill('#search-query','ＬＡ－００１');
   await p.waitForSelector('#search-results a[href="#linalg/LA-001"]');
@@ -96,6 +103,9 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   for(const course of ['calculus','linalg','c']){
   await p.goto('about:blank');
   await visit('learn.html#course='+course,'#next');
+  const packs=scripts.filter(s=>/^learn-(calculus|linalg|c)\.js/.test(s));
+  assert.equal(packs.length,1,'Only the requested practice pack should be fetched once');
+  assert(packs[0].startsWith('learn-'+course+'.js?v='));
   const counts=await p.evaluate(()=>{
     reads=0;document.getElementById('next').click();
     const next=reads;

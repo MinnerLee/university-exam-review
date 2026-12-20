@@ -59,6 +59,7 @@ function cLanguage(site){
     vm.runInContext(read('courses/c/docs/'+file+'.js'),ctx,{filename:file});
   }
   const {bank,topics,patterns,byId}=vm.runInContext('({bank:buildExamBank(), topics:examTopics, patterns:reviewPatterns, byId:reviewQuestionIdsByPattern})',ctx);
+  site.summary.c={available:bank.filter(q=>!q.sourceMissing).length};
   for(const [chapter,name,anchor] of topics){
     site.chapters.c[chapter]=name;
     for(const p of patterns.filter(p=>p.topic===chapter)){
@@ -77,16 +78,22 @@ function cLanguage(site){
     const kind=({blank:'fill','code-blank':'code_blank'})[q.type]||q.type;
     const options=['choice','judge'].includes(kind)?q.choices:[];
     const solution=x?.steps.join('\n')||q.reason;
-    const answer=options.length?options[q.correct]:kind==='fill'?q.choices.join(' / '):solution;
-    const extra=[paper?.tasks?.join('\n'),paper?.signature,paper?.input,paper?.output,paper?.limits].filter(Boolean);
-    site.catalog.questions.push({schema:1,course:'c',id:q.id,unit:p.id,related:related.filter(t=>t!==p).map(t=>t.id),
+    const [hint,step,pitfall]=overrides[q.id]??[p.cue,x?.hint||p.method,p.pitfall];
+    const disputed=!!q.manual&&options.length>0;
+    const answer=disputed?paper.disputedAnswer:options.length?options[q.correct]:kind==='fill'?q.choices.join(' / '):solution;
+    const parts=[q.prompt,paper?.tasks?.join('\n'),paper?.signature,paper?.input,paper?.output,paper?.limits];
+    // Store offsets only. The canonical prompt remains identical for search and older drafts.
+    const prompt=[q.prompt,...parts.slice(1).filter(Boolean)].join('\n');
+    site.catalog.questions.push({schema:1,course:'c',id:q.id,unit:p.id,disputed,related:related.filter(t=>t!==p).map(t=>t.id),
       title:q.title||p.title,kind,level:({basic:'L1',intermediate:'L2',advanced:'L3'})[q.difficulty],
-      tags:[p.title],source:[q.paper?.title||'课程练习',q.location].filter(Boolean).join(' · '),
-      prompt:[q.prompt,...extra].join('\n'),options,
-      explanation:{hint:p.cue,step:x?.hint||p.method,answer,solution,pitfall:p.pitfall}});
+      tags:[p.title],source:[q.paper?.title||q.provenance||'课程练习',q.location].filter(Boolean).join(' · '),
+      prompt,options,
+      explanation:{hint,step,answer,solution,pitfall}});
     // Source shown before submission is independent of the reference program used by the lab.
-    site.c[q.id]={questionCode:paper?.questionCode,signature:x?.signature,instruction:paper?.instruction,
-      samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,judge:paper?.judge};
+    const driver=x?.id==='closest-ceiling'?'#include <stdio.h>\n'+x.signature+'\n'+x.driver.trim():paper?.judge;
+    site.c[q.id]={partLengths:parts.slice(1).some(Boolean)?parts.map(part=>part?.length||0):undefined,
+      fixedOrder:!!q.figure||!!q.diagram||disputed,figure:q.figure,questionCode:paper?.questionCode,signature:x?.signature,instruction:paper?.instruction,
+      samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,judge:driver};
   }
 }
 
@@ -98,10 +105,30 @@ export function buildLearning(bundle){
   const site={summary:{},chapters:{calculus:{},linalg:{},c:{}},catalog:{units:[],questions:[]},c:{},notes:{}};
   math('calculus','custom-quiz-data',site);
   math('linalg','linalg-custom-quiz-data',site);
+  cLanguage(site);
   for(const [id,parts] of Object.entries(overrides)){
     if(!site.catalog.questions.some(q=>q.id===id)||parts.length!==3||parts.some(s=>!s.trim()))throw Error('Bad hint '+id);
   }
-  cLanguage(site);
+  const paths=JSON.parse(load('paths.json'));
+  const seen=new Set();
+  for(const path of paths){
+    const {course,unitId,prerequisiteIds,relatedUnitIds,workedExampleId,diagnosticIds}=path;
+    const findUnit=id=>site.catalog.units.find(u=>u.meta.course===course&&u.meta.id===id);
+    const unit=findUnit(unitId), key=course+':'+unitId;
+    if(!unit||seen.has(key)||!relatedUnitIds.every(findUnit))throw Error('Invalid learning path '+key);
+    seen.add(key);
+    unit.meta.prerequisites=prerequisiteIds; // Rust validates targets and cycles.
+    const pool=site.catalog.questions.filter(q=>q.course===course&&q.unit===unitId);
+    for(const id of [workedExampleId,...diagnosticIds]){
+      if(!pool.some(q=>q.id===id&&!q.disputed))throw Error('Invalid diagnostic '+id);
+    }
+    for(const q of pool)q.related=[...new Set([...q.related,...relatedUnitIds])];
+    if(course!=='c'){
+      const example=pool.find(q=>q.id===workedExampleId);
+      unit.example=example.prompt;
+      unit.reasoning=example.explanation.solution;
+    }
+  }
   attachLab(site);
   buildLab(bundle);
   const engine=globalThis.createReviewEngine(binary);
@@ -119,7 +146,7 @@ export function buildLearning(bundle){
     questions:site.catalog.questions.map(({id,course,unit,kind})=>({id,course,unit,kind}))
   };
   writeFileSync(path.join(bundle,'learn-index.js'),'globalThis.reviewData='+JSON.stringify({
-    catalog:directory,chapters:site.chapters,notes:site.notes,packs:{},c:{}
+    catalog:directory,chapters:site.chapters,notes:site.notes,packs:{},c:{},paths
   })+';\n');
   for(const course of Object.keys(site.chapters)){
     const pack={units:site.catalog.units.filter(u=>u.meta.course===course),

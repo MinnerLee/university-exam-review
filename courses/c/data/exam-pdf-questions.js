@@ -16,7 +16,7 @@ const pdfExamQuestions = [
     ['b7', '第3页 · 二、7', 'short', 'computer', '列出操作系统除作业管理和设备管理外的三种管理功能。', '处理器（进程）管理、内存管理、文件管理。'],
     ['b8', '第4页 · 二、8', 'short', 'computer', 'C 程序源文件转变为目标代码文件属于哪个阶段？最终可执行文件在哪个阶段生成？', '前者按本题口径答编译，后者答链接。若拆分构建流程，汇编阶段会生成目标文件。'],
     ['b9', '第4页 · 二、9', 'code-blank', 'language', '使用条件运算符判断 ch 是不是数字字符。若是则把 1 赋给 result，否则赋 0。', "result = (ch >= '0' && ch <= '9') ? 1 : 0;"],
-    ['c1', '第4页 · 三', 'code-blank', 'algorithms', '数列为 2/1、3/2、5/3、8/5、13/8、21/13……。已初始化 a=2、b=1、sum=0，请补充 for 循环体，求前 20 项之和。', 'sum += (double)a / b;\nint previous = a;\na += b;\nb = previous;\n每项都先用旧分子、分母计算，再更新两者。'],
+    ['c1', '第4页 · 三', 'code-blank', 'algorithms', '数列为 2/1、3/2、5/3、8/5、13/8、21/13……。已初始化 a=2、b=1、sum=0，请补充 for 循环体，求前 20 项之和。', 'sum += (double)a / b;\nint pre = a;\na += b;\nb = pre;\n每项都先用旧分子、分母计算，再更新两者。'],
     ['d1', '第5页 · 四、1', 'coding', 'algorithms', '定义 reverseNum，求一个正整数翻转后的数（例如 1223 → 3221）。主程序输入若干正整数，以 −1 结束，求翻转后的最大值。画 reverseNum 的 N–S 图并写完整 C 程序。\n原样例为 7019, 4351, 7239, 2455, -1，最大值为 9327。', 'reverseNum 中令 result=0。循环执行 result=result*10+num%10，随后 num/=10。主程序读到 −1 前逐个求翻转值并更新最大值。若支持任意 int 输入，翻转值用 long long 保存。'],
     ['d2', '第5–6页 · 四、2', 'coding', 'algorithms', '打印 10 行 40 列的星号图形，画 N–S 图并写 C 程序。每行依次由四段等宽区域组成，第一段为左对齐递增，第二段为左对齐递减，第三段为右对齐递减，第四段为右对齐递增。', '行号 r=0…9，每块列号 c=0…9。四段分别在 c<=r、c<10−r、c>=r、c>=9−r 时打印 *，其他位置打印空格。每做完四段输出换行。']
   ]),
@@ -58,11 +58,11 @@ const pdfExamQuestions = [
     ['c4', '第1页 · Q3(d)', 'blank', 'language', 'int a = 1, b = 2; float c = (a + b)/10; What is c?', ['0', '0.0', '0.0f'], '3/10 先做整数除法得 0，再转为 float。'],
     ['d', '第1页 · Q4', 'short', 'memory', "ASCII 字符变量 ch 的值为 'A'（65），起始地址 0x3000。求 ch 占用的字节数、指向它的 p 的声明、p 的值、*p 的值。原文把 p 称为 integer pointer，请指出这个类型矛盾。", "sizeof ch 为 1。正确声明为 char *p = &ch;，在题设中 p=0x3000，*p 是字符 'A'（数值 65）。int * 不能直接指向 char 对象后按 int 解引用。"],
     ['e1', '第1页 · Q5(a)', 'code-blank', 'language', 'Keep the while structure and eliminate break while preserving the output.\ni = 0;\nwhile (i <= 10) {\n    if (i == 5) break;\n    printf("%d\\n", i);\n    i++;\n}', 'i = 0;\nwhile (i < 5) {\n    printf("%d\\n", i);\n    i++;\n}'],
-    ['e2', '第1–2页 · Q5(b)', 'code-blank', 'language', 'Keep the for structure and eliminate continue while preserving the output.\nfor (int i=1; i<=10; i++) {\n    if (i%2 == 0) continue;\n    printf("%d\\n", i);\n}', 'for (int i=1; i<=10; i++) {\n    if (i%2 != 0) printf("%d\\n", i);\n}'],
+    ['e2', '第1–2页 · Q5(b)', 'code-blank', 'language', 'Keep the for structure and eliminate continue while preserving the output.\nfor (int i=1; i<=10; i++) {\n    if (i%2 == 0) continue;\n    printf("%d\\n", i);\n}', 'for (int i = 1; i <= 10; i++) {\n    if (i % 2 != 0) {\n        printf("%d\\n", i);\n    }\n}'],
     ['e3', '第2页 · Q5(c)', 'code-blank', 'language', 'Rewrite for (int i=1; i<15; i++) { ... } using while.', '{\n    int i = 1;\n    while (i < 15) {\n        /* original loop body */\n        i++;\n    }\n}\n若省略的循环体有针对本循环的 continue，需保证这些路径仍执行 i++。'],
-    ['f', '第2页 · Q6', 'coding', 'algorithms', 'Write a C program to sum the first 20 items of 2/1, 3/2, 5/3, 8/5, 13/8, 21/13, …', 'double sum=0; int a=2,b=1;\nfor (int i=0; i<20; ++i) { sum+=(double)a/b; int next=a+b; b=a; a=next; }\n分子、分母更新遵守 (a,b) → (a+b,a)。'],
+    ['f', '第2页 · Q6', 'coding', 'algorithms', 'Write a C program to sum the first 20 items of 2/1, 3/2, 5/3, 8/5, 13/8, 21/13, …', 'int num = 2, den = 1;\ndouble sum = 0.0;\nfor (int i = 0; i < 20; i++) {\n    sum += (double)num / den;\n    int next = num + den;\n    den = num;\n    num = next;\n}\n先用旧分子和分母算出这一项，再把分子换成两数之和、分母换成旧分子。'],
     ['g', '第2页 · Q7', 'coding', 'algorithms', '输入一个偶数 n（4≤n≤10000），将它分解为两个质数，只输出 p 最小的一组，格式 N = p + q。样例输入 66，输出 66 = 5 + 61。', '从 p=2 按升序检查到 n/2。用试除到平方根或预筛质数。p 和 n−p 都为质数时输出并停止。'],
-    ['h', '第2–3页 · Q8', 'function', 'recursion', '用递归编写 gcd() 并调用它求两个正整数的最大公约数。试卷给出的迭代版最后使用 printf("%d", b)，同时指出这行为何得到错误结果。', 'int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }\n迭代循环退出时 b 恒为 0，应输出 a。\n调用示例见下方解析图。'],
+    ['h', '第2–3页 · Q8', 'function', 'recursion', '用递归编写 gcd() 并调用它求两个正整数的最大公约数。试卷给出的迭代版最后使用 printf("%d", b)，同时指出这行为何得到错误结果。', 'int gcd(int a, int b) {\n    if (b == 0) {\n        return a;\n    }\n    return gcd(b, a % b);\n}\n迭代循环退出时 b 恒为 0，应输出 a。\n调用示例见下方解析图。'],
     ['i', '第3页 · Q9', 'function', 'arrays', 'Merge two ascending integer arrays A[m] and B[n] into C[m+n]. Use void Merge(int* A, int* B, int* C, int m, int n). Equal values should all be kept.', '用 i、j 分别指向 A、B 的第一个未处理元素。每步复制较小值到 C，移动对应指针。一边用尽后复制另一边剩余部分。时间 O(m+n)，结果数组之外空间 O(1)。']
   ]),
   ...loadExamPaper('pdf22net', [

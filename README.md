@@ -4,11 +4,11 @@
 
 - [在线复习](https://minnerlee.github.io/university-exam-review/)
 - [下载 v2.1.0 三科离线版](https://github.com/MinnerLee/university-exam-review/releases/download/v2.1.0/university-exam-review-v2.1.0.zip) · [版本说明](https://github.com/MinnerLee/university-exam-review/releases/tag/v2.1.0)
-- [数学分析笔记](notes/calculus-exam-review-notes.md) · [线性代数笔记](notes/linear-algebra-review.md)
+- [数学分析笔记](notes/calculus-exam-review-notes.md) · [第三章习题精讲](notes/chapter-3-exercises.md) · [线性代数笔记](notes/linear-algebra-review.md)
 - [C 语言学习笔记](courses/c/notes/c-study-notes.md) · [指针七讲与 19 道例题](https://minnerlee.github.io/university-exam-review/c/review.html#pointer-cases) · [二维数组实训](courses/c/notes/c-matrix-practice.md) · [原 C 语言站与往期版本](https://github.com/MinnerLee/c-review-notes/releases)
 - [线代 100 道自编题配额与样题](docs/linalg/custom-quiz-report.md)
 - [线性代数历年真题](exams/linalg/README.md) · [分步解析](exams/linalg/solutions.md)
-- [构建、目录与新科目接入](web/README.md)
+- [构建、目录与新科目接入](web/README.md) · [三科网站优化方案与验收记录](docs/site-optimization-round2.md)
 
 完整解压离线包后双击根目录的 `index.html`。下方的构建步骤仅供修改源码时使用。
 
@@ -16,7 +16,7 @@
 
 ## GitHub Pages 静态版
 
-[专项练习](https://minnerlee.github.io/university-exam-review/learn.html)与笔记、例题库共用科目菜单和主题设置。网站无需注册或启动本地服务，进度只存当前浏览器。在「章节与进度」可导出或导入专项练习记录。切换网址或浏览器前请先导出，草稿留在原浏览器。
+[专项练习](https://minnerlee.github.io/university-exam-review/learn.html)与笔记、例题库共用科目菜单和主题设置。网站无需注册或启动本地服务，进度只存当前浏览器。在「章节与进度」可导出或导入专项练习记录。切换网址或浏览器前请先导出。当前源码构建的版本还可勾选「同时导出未完成的作答」，备份专项草稿、代码和测试输入。默认只导出进度，随堂和整卷记录不在备份范围内。
 
 GitHub Pages 使用 `gh-pages` 分支根目录，部署内容为 `web/site/` 的完整构建产物（包括 `.nojekyll`）。不发布数据库、服务端程序或本地配置。
 

@@ -196,6 +196,7 @@
           ]
         ],
         "exampleIndex": "textbook-problem-map",
+        "workbook": "notes/chapter-3-exercises.md",
         "classifiedExercises": "exams/calculus/integral-classified-examples.md",
         "exerciseTopics": [
           "riemann-sum-exams",

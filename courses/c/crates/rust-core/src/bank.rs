@@ -100,7 +100,7 @@ impl Bank {
             let needs_key =
                 matches!(item.kind, Kind::Choice | Kind::Judge | Kind::Blank) && !item.manual;
             if item.points == 0
-                || (item.manual && item.kind != Kind::Blank)
+                || (item.manual && !matches!(item.kind, Kind::Blank | Kind::Choice))
                 || needs_key == item.answers.is_empty()
             {
                 return Err(format!("Invalid answer key: {}", item.id));

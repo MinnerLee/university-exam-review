@@ -27,12 +27,12 @@
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int r, c;
     scanf("%d %d", &r, &c);
 
-    int dr[10] = {0,  1, 1, 1,  0, 0, 0, -1, -1, -1};
-    int dc[10] = {0, -1, 0, 1, -1, 0, 1, -1,  0,  1};
+    int dr[10] = {0, 1, 1, 1, 0, 0, 0, -1, -1, -1};
+    int dc[10] = {0, -1, 0, 1, -1, 0, 1, -1, 0, 1};
 
     char s[15] = "";
     scanf("%8s", s);
@@ -70,7 +70,7 @@ static int cmp(const void *a, const void *b) {
     return strcmp((const char *)a, (const char *)b);
 }
 
-int main(void) {
+int main() {
     char s[105][25];
     int n = 0;
 
@@ -122,7 +122,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
     scanf("%d", &n);
 
@@ -146,6 +146,7 @@ int main(void) {
     }
 
     printf("%d %d %d\n", bestVal, bestRow, bestCol);
+
     return 0;
 }
 ```
@@ -164,7 +165,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
     scanf("%d", &n);
 
@@ -173,27 +174,39 @@ int main(void) {
     int num = 1;
 
     while (num <= n * n) {
-        for (int j = left; j <= right; j++) a[top][j] = num++;
+        for (int j = left; j <= right; j++) {
+            a[top][j] = num++;
+        }
         top++;
 
-        for (int i = top; i <= bottom; i++) a[i][right] = num++;
+        for (int i = top; i <= bottom; i++) {
+            a[i][right] = num++;
+        }
         right--;
 
         if (top <= bottom) {
-            for (int j = right; j >= left; j--) a[bottom][j] = num++;
+            for (int j = right; j >= left; j--) {
+                a[bottom][j] = num++;
+            }
             bottom--;
         }
 
         if (left <= right) {
-            for (int i = bottom; i >= top; i--) a[i][left] = num++;
+            for (int i = bottom; i >= top; i--) {
+                a[i][left] = num++;
+            }
             left++;
         }
     }
 
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
-            printf("%2d%c", a[i][j], j == n - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%2d", a[i][j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -214,7 +227,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int N, M, K;
     scanf("%d %d %d", &N, &M, &K);
 
@@ -246,8 +259,12 @@ int main(void) {
 
     for (int i = 1; i <= N; i++) {
         for (int j = 1; j <= M; j++) {
-            printf("%d%c", cur[i][j], j == M ? '\n' : ' ');
+            if (j > 1) {
+                printf(" ");
+            }
+            printf("%d", cur[i][j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -272,14 +289,18 @@ int get_flatness(int a[][55], int r, int c, int k) {
     int mn = a[r][c], mx = a[r][c];
     for (int i = r; i < r + k; i++) {
         for (int j = c; j < c + k; j++) {
-            if (a[i][j] < mn) mn = a[i][j];
-            if (a[i][j] > mx) mx = a[i][j];
+            if (a[i][j] < mn) {
+                mn = a[i][j];
+            }
+            if (a[i][j] > mx) {
+                mx = a[i][j];
+            }
         }
     }
     return mx - mn;
 }
 
-int main(void) {
+int main() {
     int N, M, K;
     scanf("%d %d %d", &N, &M, &K);
 
@@ -305,6 +326,7 @@ int main(void) {
     }
 
     printf("%d %d %d\n", bestR, bestC, minFlat);
+
     return 0;
 }
 ```
@@ -329,21 +351,37 @@ void rotate_layer(int *matrix, int n, int layer, int direction) {
     int tmp = matrix[top * n + left];
 
     if (direction == 1) {
-        for (int i = top; i < bottom; i++) matrix[i * n + left] = matrix[(i + 1) * n + left];
-        for (int j = left; j < right; j++) matrix[bottom * n + j] = matrix[bottom * n + (j + 1)];
-        for (int i = bottom; i > top; i--) matrix[i * n + right] = matrix[(i - 1) * n + right];
-        for (int j = right; j > left + 1; j--) matrix[top * n + j] = matrix[top * n + (j - 1)];
+        for (int i = top; i < bottom; i++) {
+            matrix[i * n + left] = matrix[(i + 1) * n + left];
+        }
+        for (int j = left; j < right; j++) {
+            matrix[bottom * n + j] = matrix[bottom * n + (j + 1)];
+        }
+        for (int i = bottom; i > top; i--) {
+            matrix[i * n + right] = matrix[(i - 1) * n + right];
+        }
+        for (int j = right; j > left + 1; j--) {
+            matrix[top * n + j] = matrix[top * n + (j - 1)];
+        }
         matrix[top * n + (left + 1)] = tmp;
     } else {
-        for (int j = left; j < right; j++) matrix[top * n + j] = matrix[top * n + (j + 1)];
-        for (int i = top; i < bottom; i++) matrix[i * n + right] = matrix[(i + 1) * n + right];
-        for (int j = right; j > left; j--) matrix[bottom * n + j] = matrix[bottom * n + (j - 1)];
-        for (int i = bottom; i > top + 1; i--) matrix[i * n + left] = matrix[(i - 1) * n + left];
+        for (int j = left; j < right; j++) {
+            matrix[top * n + j] = matrix[top * n + (j + 1)];
+        }
+        for (int i = top; i < bottom; i++) {
+            matrix[i * n + right] = matrix[(i + 1) * n + right];
+        }
+        for (int j = right; j > left; j--) {
+            matrix[bottom * n + j] = matrix[bottom * n + (j - 1)];
+        }
+        for (int i = bottom; i > top + 1; i--) {
+            matrix[i * n + left] = matrix[(i - 1) * n + left];
+        }
         matrix[(top + 1) * n + left] = tmp;
     }
 }
 
-int main(void) {
+int main() {
     int N;
     scanf("%d", &N);
 
@@ -359,8 +397,12 @@ int main(void) {
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < N; j++) {
-            printf("%d%c", a[i * N + j], j == N - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%d", a[i * N + j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -381,12 +423,13 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int N;
     scanf("%d", &N);
 
     int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {}
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+    }
 
     char key[105];
     fgets(key, sizeof(key), stdin);
@@ -416,8 +459,12 @@ int main(void) {
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < N; j++) {
-            printf("%lld%c", a[i][j], j == N - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%lld", a[i][j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -445,21 +492,25 @@ typedef struct {
 
 void update_path(int *map, int m, int r1, int c1, int r2, int c2) {
     int stepC = (c2 >= c1) ? 1 : -1;
-    for (int c = c1; ; c += stepC) {
+    for (int c = c1;; c += stepC) {
         map[r1 * m + c]++;
-        if (c == c2) break;
+        if (c == c2) {
+            break;
+        }
     }
 
     if (r1 != r2) {
         int stepR = (r2 > r1) ? 1 : -1;
-        for (int r = r1 + stepR; ; r += stepR) {
+        for (int r = r1 + stepR;; r += stepR) {
             map[r * m + c2]++;
-            if (r == r2) break;
+            if (r == r2) {
+                break;
+            }
         }
     }
 }
 
-int main(void) {
+int main() {
     int N, M, K;
     scanf("%d %d %d", &N, &M, &K);
 
@@ -488,8 +539,12 @@ int main(void) {
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < M; j++) {
-            printf("%d%c", map[i * M + j], j == M - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%d", map[i * M + j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -520,9 +575,13 @@ typedef struct {
 } Beacon;
 
 int isPrime(long long x) {
-    if (x < 2) return 0;
+    if (x < 2) {
+        return 0;
+    }
     for (long long i = 2; i <= x / i; i++) {
-        if (x % i == 0) return 0;
+        if (x % i == 0) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -539,21 +598,25 @@ long long getGain(int r, int c, Beacon beacons[], int S) {
 
 void update_path(long long map[][25], int r1, int c1, int r2, int c2, Beacon beacons[], int S) {
     int stepC = (c2 >= c1) ? 1 : -1;
-    for (int c = c1; ; c += stepC) {
+    for (int c = c1;; c += stepC) {
         map[r1][c] += getGain(r1, c, beacons, S);
-        if (c == c2) break;
+        if (c == c2) {
+            break;
+        }
     }
 
     if (r1 != r2) {
         int stepR = (r2 > r1) ? 1 : -1;
-        for (int r = r1 + stepR; ; r += stepR) {
+        for (int r = r1 + stepR;; r += stepR) {
             map[r][c2] += getGain(r, c2, beacons, S);
-            if (r == r2) break;
+            if (r == r2) {
+                break;
+            }
         }
     }
 }
 
-int main(void) {
+int main() {
     int N, M, K, S;
     scanf("%d %d %d %d", &N, &M, &K, &S);
 
@@ -603,8 +666,12 @@ int main(void) {
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < M; j++) {
-            printf("%lld%c", map[i][j], j == M - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%lld", map[i][j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -625,7 +692,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int N, M, Q;
     scanf("%d %d %d", &N, &M, &Q);
 
@@ -638,22 +705,38 @@ int main(void) {
         if (op == 'R') {
             int r, c1, c2, v;
             scanf("%d %d %d %d", &r, &c1, &c2, &v);
-            if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
+            if (c1 > c2) {
+                int t = c1;
+                c1 = c2;
+                c2 = t;
+            }
             for (int j = c1; j <= c2; j++) {
                 a[r][j] += v;
             }
         } else if (op == 'C') {
             int c, r1, r2, v;
             scanf("%d %d %d %d", &c, &r1, &r2, &v);
-            if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
+            if (r1 > r2) {
+                int t = r1;
+                r1 = r2;
+                r2 = t;
+            }
             for (int i = r1; i <= r2; i++) {
                 a[i][c] += v;
             }
         } else if (op == 'B') {
             int r1, c1, r2, c2, v;
             scanf("%d %d %d %d %d", &r1, &c1, &r2, &c2, &v);
-            if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
-            if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
+            if (r1 > r2) {
+                int t = r1;
+                r1 = r2;
+                r2 = t;
+            }
+            if (c1 > c2) {
+                int t = c1;
+                c1 = c2;
+                c2 = t;
+            }
             for (int i = r1; i <= r2; i++) {
                 for (int j = c1; j <= c2; j++) {
                     a[i][j] += v;
@@ -676,8 +759,12 @@ int main(void) {
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < M; j++) {
-            printf("%lld%c", a[i][j], j == M - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%lld", a[i][j]);
         }
+        printf("\n");
     }
 
     return 0;
@@ -699,7 +786,7 @@ int main(void) {
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
+int main() {
     int N, M, Q;
     scanf("%d %d %d", &N, &M, &Q);
 
@@ -732,16 +819,20 @@ int main(void) {
 
     for (int i = 1; i <= N - 2; i++) {
         for (int j = 1; j <= M - 2; j++) {
-            long long sum = old[i][j] + old[i - 1][j] + old[i + 1][j]
-                          + old[i][j - 1] + old[i][j + 1];
+            long long sum =
+                old[i][j] + old[i - 1][j] + old[i + 1][j] + old[i][j - 1] + old[i][j + 1];
             nxt[i][j] = sum / 5 - (sum % 5 < 0);
         }
     }
 
     for (int i = 0; i < N; i++) {
         for (int j = 0; j < M; j++) {
-            printf("%lld%c", nxt[i][j], j == M - 1 ? '\n' : ' ');
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%lld", nxt[i][j]);
         }
+        printf("\n");
     }
 
     return 0;

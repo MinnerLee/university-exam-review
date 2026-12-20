@@ -32,9 +32,17 @@ const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html
  await p.goto('http://127.0.0.1:'+server.address().port+prefix+route,{waitUntil:'commit'});
  const sel=route.startsWith('learn')?'#next':route.endsWith('topics')?'#chapter-nav a':route.endsWith('small')?'#small-source':route.endsWith('#home')?'.course-start':route.endsWith('exam.html')?'#exam-start-paper':route.endsWith('12')?'main .katex':'main h1';
  await p.waitForSelector(sel,{state:'attached',timeout:50000});
- const ms=await p.evaluate(()=>Math.round(performance.now()));await p.waitForTimeout(1500);
- const stats=await p.evaluate(()=>({heading:document.querySelector('main h1')?.innerText,fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),long:long.reduce((a,b)=>a+b,0)}));
- runs.push({ms,...stats,raw:paths.reduce((a,n)=>a+(files.get(n)?.raw||0),0),gzip:paths.reduce((a,n)=>a+(files.get(n)?.body.length||0),0),paths});
+ const ms=await p.evaluate(()=>Math.round(performance.now()));
+ const firstChoice=route.startsWith('learn')?await p.evaluate(()=>{
+   const input=document.querySelector('#card input[data-idx]');
+   if(!input)return null;
+   input.click();
+   if(!input.checked)throw Error('Choice did not stick');
+   return Math.round(performance.now());
+ }):null;
+ await p.waitForTimeout(1500);
+ const stats=await p.evaluate(()=>({nodes:document.getElementsByTagName("*").length,heading:document.querySelector('main h1')?.innerText,fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),long:long.reduce((a,b)=>a+b,0)}));
+ runs.push({ms,firstChoice,...stats,raw:paths.reduce((a,n)=>a+(files.get(n)?.raw||0),0),gzip:paths.reduce((a,n)=>a+(files.get(n)?.body.length||0),0),paths});
  if(route.endsWith('quiz-small')){
    await p.selectOption('#small-source','custom');
    const start=await p.evaluate(()=>{const t=performance.now();document.querySelector('[data-quiz=start]').click();return t;});
@@ -45,7 +53,25 @@ const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html
    runs.at(-1).firstAnswer={delay,bytes};
    if(bytes>500000&&process.env.PERF_STRICT==='1')failed=true;
  }
+ if(route.endsWith('topics')){
+   await p.click('.search-open');
+   await p.selectOption('#search-scope','all');
+   const t=await p.evaluate(()=>performance.now());
+   await p.fill('#search-query','极限');
+   await p.waitForSelector('#search-results a');
+   runs.at(-1).firstSearchMs=await p.evaluate(t=>Math.round(performance.now()-t),t);
+   await p.waitForFunction(()=>document.getElementById('search-count').textContent.startsWith('找到 '));
+   runs.at(-1).fullSearchMs=await p.evaluate(t=>Math.round(performance.now()-t),t);
+ }
  if(route.startsWith('learn')){
+   if(route.endsWith('=c')){
+     await p.selectOption('#kind','lab');
+     await p.fill('#response','int main(void){return 0;}');
+     await p.click('#lab-run');
+     await p.waitForFunction(()=>performance.getEntriesByName('clab:finished').length>0);
+     runs.at(-1).compiler=await p.evaluate(()=>Object.fromEntries(performance.getEntriesByType('mark').filter(m=>m.name.startsWith('clab:')).map(m=>[m.name,Math.round(m.startTime-performance.getEntriesByName('clab:start')[0].startTime)])));
+     await p.selectOption('#kind','');
+   }
    runs.at(-1).warm=await p.evaluate(async()=>{
      const times=[];
      for(let i=0;i<8;i++){

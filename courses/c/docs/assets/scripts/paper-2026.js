@@ -19,7 +19,7 @@ function paperQuestionMarkup(question) {
     '</div><div><h4>样例 ' + (index + 1) + ' 输出</h4>' + paperCode(sampleOutput) + '</div></div>').join('') ?? '';
   const tasksMarkup = tasks ? '<h4>问题</h4><ol>' + tasks.map(task => '<li>' + paperEscape(task) + '</li>').join('') +
     '</ol><p>' + paperEscape(instruction) + '</p>' : '';
-  const answerHeading = '参考答案' + (choices ? ' · ' + optionLetters[correct] + '（' + paperEscape(choices[correct]) + '）' : '');
+  const answerHeading = question.manual ? '题意有歧义 · 查看两种解释并自评' : '参考答案' + (choices ? ' · ' + optionLetters[correct] + '（' + paperEscape(choices[correct]) + '）' : '');
   return '<article class="paper-question" id="q-' + id + '">' + head + paperParagraphs(stem) +
     (questionCode ? paperCode(questionCode) : '') + options + format('输入格式', input) + format('输出格式', output) +
     (signature ? '<h4>函数接口</h4>' + paperCode(signature) : '') +
@@ -54,7 +54,7 @@ for (const answer of paperAnswers) {
   label.textContent = fullLabel;
   const prompt = document.createElement('span');
   prompt.className = 'paper-answer-prompt';
-  prompt.textContent = '查看参考答案';
+  prompt.textContent = fullLabel.startsWith('题意有歧义') ? fullLabel : '查看参考答案';
   summary.replaceChildren(prompt, label);
   answer.addEventListener('toggle', updatePaperToggle);
 }

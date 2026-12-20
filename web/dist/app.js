@@ -1,9 +1,18 @@
+function readProgress(id){
+  const data=subjectStorage.read(id,'progress');
+  const state=data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+  for(const field of ['recent','done','saved','mastered']){
+    state[field]=Array.isArray(state[field])?state[field].filter(v=>typeof v==='string'):[];
+  }
+  if(!state.answers||typeof state.answers!=='object'||Array.isArray(state.answers))state.answers={};
+  return state;
+}
 function makeSubjectContext(subject) {
   if(subject.pending){
     const ids=globalThis.courseOverview[subject.id].examples;
     return {subject,examples:ids.map(id=>({id})),byId:new Map(),groups:[],indexes:[],
       otherTopics:{points:[]},sectionByRoute:new Map(),examPapers:null,papers:{count:0},
-      state:{done:[],recent:[],...subjectStorage.read(subject.id,'progress')}};
+      state:readProgress(subject.id)};
   }
   const notes = subject.notes;
   const chapterSummaries = subject.chapterSummaries;
@@ -46,7 +55,7 @@ function makeSubjectContext(subject) {
       else { section.points.push(item); currentPoint = item; }
     }
   }
-  const state = { done: [], saved: [], recent: [], answers: {}, ...subjectStorage.read(subject.id, 'progress') };
+  const state = readProgress(subject.id);
   const examples = notes.filter(entry => !entry.legacy && (/^example-\d/.test(entry.id) || entry.example || entry.difficulty));
   const chaptersById = new Map(groups.map(chapter => [chapter.id, chapter]));
   const chapterByTopic = new Map(chaptersById);
@@ -62,7 +71,7 @@ function makeSubjectContext(subject) {
   }
   if(subject.noteFiles){
     const drafts=subjectStorage.read(subject.id,'exam-practice')?.drafts??{};
-    const id=Object.keys(drafts).filter(id=>(subject.examTitles[id]||drafts[id].questionIds)&&drafts[id].phase!=='done')
+    const id=Object.keys(drafts).filter(id=>drafts[id]&&(subject.examTitles[id]||Array.isArray(drafts[id].questionIds))&&drafts[id].phase!=='done')
       .sort((a,b)=>(drafts[b].updatedAt??drafts[b].createdAt??0)-(drafts[a].updatedAt??drafts[a].createdAt??0))[0];
     return {subject,notes,byId,noteOrder,groups,otherTopics,sectionByRoute,chapterByTopic,state,
       indexes:subject.indexes,examples,ready:new Set(),quiz:{topics:subject.quizTopics},
@@ -141,8 +150,20 @@ const siteName = document.title;
 const cReviewPath = document.querySelector('meta[name="c-review-path"]')?.content;
 const searchScope = document.querySelector('#search-scope');
 
-function persist() {
-  try { localStorage.setItem(subjectStorage.key(active.subject.id, 'progress'), JSON.stringify(state)); } catch {}
+function persist(field,id,enabled=true) {
+  const course=active.subject.id;
+  // Update only the touched mark, preserving choices and recents from other tabs.
+  const next=active.unsaved?state:readProgress(course);
+  if(field==='lastPaper')next.lastPaper=id;
+  else{
+    const rest=next[field].filter(key=>key!==id);
+    next[field]=field==='recent'?[id,...rest].slice(0,6):enabled?[...rest,id]:rest;
+  }
+  Object.assign(state,next);
+  try{
+    localStorage.setItem(subjectStorage.key(course,'progress'),JSON.stringify(state));
+    active.unsaved=false;
+  }catch{active.unsaved=true;}
 }
 
 function safe(value) {
@@ -233,38 +254,56 @@ function studyConnections(chapter, section, noteId) {
 }
 
 function home() {
-  function practice(id){
-    const link='learn.html#course='+id;
-    if(!globalThis.practiceTotals)return {};
-    let recent,draft;
-    let wrong=0;
-    const old=new Set();
-    const failed=new Set();
-    try{
-      if(id==='c'){
-        const prior=JSON.parse(localStorage.getItem('c-review-notes.exam.mistakes.v1')||'[]');
-        for(const q of prior){old.add(q);if(courseOverview.c.ids.includes(q))failed.add(q);}
-      }
-      for(let i=0;i<localStorage.length;i++){
-        const k=localStorage.key(i);
-        const prefix='minner:learning:v1:question:'+id+':';
+  // One snapshot per home render. A broken key must not hide other courses.
+  const buckets=new Map(),now=Math.floor(Date.now()/1000);
+  const value=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+  for(const id of Object.keys(globalThis.practiceTotals||{})){
+    const known=new Set(courseOverview[id].ids);
+    const prior=id==='c'?value('c-review-notes.exam.mistakes.v1'):null;
+    const old=new Set(Array.isArray(prior)?prior:[]);
+    const saved=subjectStorage.read(id,'progress')?.saved;
+    const review=new Set(Array.isArray(saved)?saved.filter(q=>known.has(q)):[]);
+    buckets.set(id,{known,old,review,due:new Set(),failed:new Set([...old].filter(q=>known.has(q))),
+      prefix:'minner:learning:v1:question:'+id+':',quiz:subjectStorage.key(id,'quiz-result:')});
+  }
+  try{
+    for(let i=0,n=localStorage.length;i<n;i++){
+      const k=localStorage.key(i);
+      if(!k)continue;
+      for(const {known,old,failed,review,due,prefix,quiz} of buckets.values()){
         if(k.startsWith(prefix)){
           const q=k.slice(prefix.length);
-          if(JSON.parse(localStorage.getItem(k))?.state?.wrong)failed.add(q);else failed.delete(q);
-        }else if(k.startsWith(subjectStorage.key(id,'quiz-result:'))){
-          for(const miss of JSON.parse(localStorage.getItem(k))?.missed||[])old.add(miss.topic+':'+miss.title);
+          if(!known.has(q))break;
+          const entry=value(k),wrong=entry?.state?.wrong;
+          if(entry?.state?.review===true)review.add(q);
+          else if(entry?.state?.review===false)review.delete(q);
+          if(Number.isSafeInteger(entry?.due_at)&&entry.due_at>0&&entry.due_at<=now)due.add(q);
+          if(wrong===true)failed.add(q);
+          else if(wrong===false)failed.delete(q);
+          break;
+        }
+        if(k.startsWith(quiz)){
+          const misses=value(k)?.missed;
+          if(Array.isArray(misses))for(const miss of misses)if(miss?.title)old.add(miss.topic+':'+miss.title);
+          break;
         }
       }
-      wrong=failed.size;
-      recent=JSON.parse(localStorage.getItem('minner:learning:v1:continue:'+id));
-      if(recent)draft=JSON.parse(localStorage.getItem('minner:learning:v1:draft:'+id+':'+recent.id));
-    }catch{}
-    const unfinished=draft&&!draft.outcome&&(draft.choice!=null||draft.text?.trim()||draft.checked);
-    return {link,amount:practiceTotals[id],resume:unfinished&&recent,wrong,previous:old.size};
+    }
+  }catch{}
+  function practice(id){
+    if(!buckets.has(id))return {};
+    const {known,old,failed,due,review}=buckets.get(id);
+    const resume=['continue','unfinished'].map(type=>value('minner:learning:v1:'+type+':'+id)).find(item=>{
+      if(!known.has(item?.id))return false;
+      const draft=value('minner:learning:v1:draft:'+id+':'+item.id);
+      return draft&&!draft.outcome&&(draft.choice!=null||typeof draft.text==='string'&&draft.text.trim()||draft.checked||typeof draft.stdin==='string'&&draft.stdin.trim());
+    });
+    return {link:'learn.html#course='+id,amount:practiceTotals[id],resume,wrong:failed.size,previous:old.size,due:due.size,review:review.size};
   }
   const cards = [...contexts.values()].map(({subject, examples, state, byId}) => {
     const link = id => hrefFor(id, subject.id);
-    const completed = examples.filter(item => state.done.includes(item.id)).length;
+    const done=new Set(state.done);
+    const completed=examples.reduce((n,item)=>n+Number(done.has(item.id)),0);
     const recent = state.recent.map(id => byId.get(id)).find(Boolean) ??
       (state.recent[0] && {id:state.recent[0],title:'返回上次阅读位置'});
     const study=practice(subject.id);
@@ -289,8 +328,12 @@ function home() {
       ['机考错题', cReviewPath + 'exam.html?view=mistakes&nav=links'],
     ],
   });
+  const queue=cards.filter(card=>card.due||card.review).map(({name,due,review,link})=>
+    `<div><strong>${safe(name)}</strong>${due?`<a href="${link}&amp;due=1">到期 ${due} 题</a>`:''}${review?`<a href="${link}&amp;review=1">待复习 ${review} 题</a>`:''}</div>`
+  ).join('');
   return `<div class="course-home">
-    <header class="course-home-heading"><h1>课程复习</h1><p>选一门课开始复习，也可以接着上次的位置往下学。</p></header>
+    <header class="course-home-heading"><h1>课程复习</h1><p>选一门课，或接着上次的进度复习。</p></header>
+    ${queue?`<section class="review-queue" aria-label="专项复习清单"><h2>专项复习</h2>${queue}</section>`:''}
     <section class="subject-grid${cReviewPath ? ' has-c-course' : ''}" aria-label="选择科目">
       ${cards.map(({id, name, summary, notes, recent, total, completed, links, amount, link, resume, wrong, previous}) => `<article class="subject-card" data-course-card="${safe(id)}">
         <div class="course-cover">
@@ -299,10 +342,10 @@ function home() {
         <div class="subject-card-body">
           <h2><a href="${safe(notes)}">${safe(name)}</a></h2>
           <p class="subject-description">${safe(summary)}</p>
-          <div class="subject-progress"><span>${amount?'专项 '+amount+' 题':''}${total?(amount?' · ':'')+'例题库 '+total+' 题'+(completed?'，已完成 '+completed+' 题':''):' · 机考题库 298 道可答'}</span>
+          <div class="subject-progress"><span>${amount?'专项 '+amount+' 题':''}${total?(amount?' · ':'')+'例题库 '+total+' 题'+(completed?'，已完成 '+completed+' 题':''):' · 机考题库 '+courseOverview.c.available+' 道可答'}</span>
             ${completed?`<progress aria-label="例题完成进度" value="${completed}" max="${total}"></progress>`:''}</div>
           <div class="subject-card-actions">
-            ${resume?`<a class="course-start resume-study" href="${link}&amp;resume=1"><span><strong>继续作答 · 第 ${Number(resume.position)} 题</strong><small>${safe(resume.title)}</small></span>→</a>`:''}
+            ${resume?`<a class="course-start resume-study" href="${link}&amp;resume=1&amp;id=${encodeURIComponent(resume.id)}"><span><strong>继续作答</strong><small>${safe(resume.title||resume.id)}</small></span>→</a>`:''}
             ${link?`<a class="course-start" href="${link}"><strong>按考点练</strong><span class="course-arrow" aria-hidden="true">→</span></a>`:''}
             ${recent?`<a class="resume-note" href="${safe(recent.href)}">续读 · ${safe(recent.title)}</a>`:''}
             <nav class="learning-path" aria-label="${safe(name)}练习入口">
@@ -480,7 +523,8 @@ function exampleList() {
   const scope = active.scopedExamples ? active.exampleSection ?? byId.get(active.exampleChapter) : null;
   const entryLink = (id, label, detail) => `<a class="library-entry" data-collection="${id}" href="#${id}"><span><strong>${label}</strong><small>${safe(detail)}</small></span><span class="library-arrow" aria-hidden="true">↗</span></a>`;
   const sourceLabels = { all:'全部题源', worked:'笔记例题', archive:'历年真题', custom:'自编题' };
-  if (examples.some(item => item.source && !item.practiceExample)) sourceLabels.explained = '真题解析';
+  if (examples.some(item => item.workbook)) sourceLabels.workbook = '教材与课件';
+  if (examples.some(item => item.source && !item.practiceExample && !item.workbook)) sourceLabels.explained = '真题解析';
   const chapters = groups.map(group => `<option value="${group.id}"${active.exampleChapter === group.id ? ' selected' : ''}>${safe(group.title)}</option>`).join('');
   const filters = `<div class="library-fields"><label>关键词<input id="example-query" type="search" value="${safe(active.exampleQuery ?? '')}" placeholder="输入题名、考点、题号或卷号"></label>
     <label>教材章节<select id="example-chapter"><option value="">全部章节</option>${chapters}</select></label>
@@ -517,7 +561,7 @@ function matches(entry, query) {
 function libraryRow(entry) {
   const isPaper = entry.id.startsWith('paper/');
   const kind = {choice:'选择题', fill:'填空题', written:'计算题', calculation:'计算题', proof:'证明题'}[entry.kind];
-  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.source ? '真题解析' : '笔记例题';
+  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.workbook ? '教材与课件' : entry.source ? '真题解析' : '笔记例题';
   const topic = byId.get(entry.topic);
   const meta = [source, kind, topic ? topicLabel(topic.title) : ''].filter(Boolean).join(' · ');
   const badges = [['saved','待复习'],['done','已完成']].filter(([key]) => state[key].includes(entry.id));
@@ -577,7 +621,8 @@ function renderExampleResults() {
   const notes = examples.filter(entry => accepts(entry) && (
     filter === 'all' || filter === 'custom' && (entry.difficulty || entry.practiceExample) ||
     filter === 'worked' && !entry.difficulty && !entry.practiceExample && !entry.source ||
-    filter === 'explained' && entry.source && !entry.practiceExample) && matches(entry, query));
+    filter === 'workbook' && entry.workbook ||
+    filter === 'explained' && !entry.workbook && entry.source && !entry.practiceExample) && matches(entry, query));
   const papers = filter === 'all' || filter === 'archive' ? examPapers.catalogQuestions(query).filter(accepts) : [];
   const items = [...notes, ...papers];
   const filtered = Boolean(query || chapter || active.exampleSection || status || filter !== 'all');
@@ -639,6 +684,10 @@ function quizView(id, filters) {
     priority: filters.get('priority') === 'missed' ? 'missed' : 'fresh',
   } : round;
   const historyLink = button('quiz-history', '历次成绩');
+  const back = '<p class="breadcrumb"><a href="#quiz">随堂测验</a></p>';
+  if(id==='quiz-small'&&reviewQuiz.conflict){
+    return heading('随堂小测','',back)+'<section class="article" role="alert"><h2>另一标签页已更新这轮小测</h2><p>本页刚才的操作未写入，已保留另一页的作答进度。</p><button class="button primary" data-quiz="reload">载入最新进度</button></section>';
+  }
   const onlineNote = reviewQuiz.storageAvailable ? '' : '<p class="feedback" role="status">浏览器暂时无法保存记录。本次结果关闭页面后可能丢失。</p>';
   const date = value => new Date(value).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
   const score = record => Math.round(record.correct / record.total * 100);
@@ -660,13 +709,12 @@ function quizView(id, filters) {
         other: '其他考点', multivariable: '多元微分', 'one-integral': '一元积分',
         'multiple-integrals': '重积分', 'vector-integrals': '曲线与曲面积分', series: '级数',
       }[id] ?? id))}</option>`).join('')}</select></label>
-    <label>抽题偏好 <select id="small-priority"><option value="fresh">优先选最近没做过的题</option>
+    <label>抽题偏好 <select id="small-priority"><option value="fresh">近期未做优先</option>
     <option value="unseen"${settingsRound?.priority === 'unseen' ? ' selected' : ''}>仅限未做题</option>
     <option value="missed"${settingsRound?.priority === 'missed' ? ' selected' : ''}>历史错题优先</option></select></label>
   </div>`;
   const setup = `<section class="quiz-setup"><h2>抽题范围</h2>${settings}
     <div class="quiz-setup-footer"><p id="quiz-selection-message" role="status"></p>${start('开始小测')}</div></section>`;
-  const back = '<p class="breadcrumb"><a href="#quiz">随堂测验</a></p>';
 
   const reviewTarget = item => item.reviewRoute ?? reviewQuiz.question(item.questionId)?.reviewRoute ?? item.examLink ?? item.topic;
   const reviewLink = item => {
@@ -848,12 +896,49 @@ const visibleRegions=new IntersectionObserver(entries=>{
 },{rootMargin:'500px'});
 const reader = createReader(main, layout);
 const routes=globalThis.courseRoutes;
+const finder=globalThis.courseFinder;
+const mathIndexes=new Map();
+const cContext={subject:{id:'c',badge:'C 语言'}};
+const otherMath=finder?new Option():null;
+if(finder){
+  const all=searchScope.querySelector('[value=all]');
+  all.textContent='全部三科';
+  searchScope.add(otherMath,all);
+  searchScope.add(new Option('C 语言','c'),all);
+}
+function searchSubjects(){
+  const scope=searchScope.value;
+  if(scope==='all')return finder?[...contexts.keys(),'c']:[...contexts.keys()];
+  return [scope==='current'?readRoute().subject:scope];
+}
 let routeTicket=0;
 function prepareRoute(id,hash){
   const ctx=contexts.get(id);
-  if(ctx.subject.pending)return loadCourse(id);
-  if(!routes)return;
+  if(!routes)return ctx.subject.pending?loadCourse(id):undefined;
   const r=routes[id], [page,target]=hash.split('/');
+  const initial=[];
+  if(ctx.subject.pending)initial.push(loadCourse(id));
+  function feature(name){
+    if(globalThis[name])return;
+    initial.push(reviewAsset(courseModules[name]).then(()=>{
+      if(typeof globalThis[name]!=='function')throw Error('模块未加载 '+name);
+    }));
+  }
+  if(page.startsWith('quiz'))feature('createReviewQuiz');
+  if(['examples','worked-examples','papers','paper','quiz-exam'].includes(page))feature('createExamPapers');
+  if(page==='quiz-exam'){
+    feature('createExamComposer');
+    feature('createExamPractice');
+  }
+  if(['study-review','example-topics','worked-library'].includes(page))feature('createStudyReview');
+  if(initial.length){
+    // Request the route's small index in parallel with the directory and the script.
+    if(page.startsWith('quiz'))initial.push(reviewAsset(r.quiz));
+    if(['examples','worked-examples','custom-examples'].includes(page))initial.push(reviewAsset(r.examples));
+    if(['papers','paper','examples','worked-examples','quiz-exam'].includes(page))initial.push(reviewAsset(r.papers));
+    if(['study-review','example-topics','worked-library'].includes(page))initial.push(reviewAsset(r.review));
+    return Promise.all(initial);
+  }
   const tasks=[];
   function need(file,apply){
     if(!file||ctx.ready.has(file))return;
@@ -961,13 +1046,16 @@ function route(resetScroll = true) {
   if(wait){
     main.setAttribute('aria-busy','true');
     main.textContent='正在载入'+contexts.get(subject).subject.name+'…';
-    wait.then(()=>{if(ticket===routeTicket)route(resetScroll);}).catch(e=>{
+    wait.then(()=>{
       if(ticket!==routeTicket)return;
+      try{route(resetScroll);}catch(e){loadError(e);}
+    },e=>{if(ticket===routeTicket)loadError(e);});
+    function loadError(e){
       main.removeAttribute('aria-busy');
       console.error(e);
       main.innerHTML='<p role="alert">载入失败，请检查离线包是否完整。</p><button class="button">重新载入</button>';
       main.querySelector('button').onclick=()=>route(resetScroll);
-    });
+    }
     return;
   }
   main.removeAttribute('aria-busy');
@@ -1041,6 +1129,7 @@ function route(resetScroll = true) {
       active.exampleSection = section === otherTopics ? undefined : section;
       if (groups.some(group => group.id === chapter)) {
         Object.assign(active, { exampleQuery: '', exampleChapter: chapter, exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
+        if (filters.get('source') === 'workbook' && active.subject.textbook?.workbook) active.exampleFilter = 'workbook';
         active.scopedExamples = true;
       } else if (active.scopedExamples) {
         Object.assign(active, { exampleQuery: '', exampleChapter: '', exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
@@ -1053,8 +1142,7 @@ function route(resetScroll = true) {
   else if (id === 'topics' || group?.sections.length) main.innerHTML = topicList(group);
   else if (id === otherTopics.id) main.innerHTML = heading(otherTopics.title, '', '<p class="breadcrumb"><a href="#topics">复习目录</a></p>') + otherTopicPanel(false);
   else if (entry) {
-    state.recent = [entry.id, ...state.recent.filter(key => key !== entry.id)].slice(0, 6);
-    persist();
+    persist('recent',entry.id);
     main.innerHTML = article(entry, id);
   }
   else { main.innerHTML = home(); drawCourseCovers(); }
@@ -1094,15 +1182,43 @@ function route(resetScroll = true) {
   }
 }
 
+// A restored page or another tab can update a queue while this page is idle.
+let homeUpdate;
+function refreshHome(){
+  if(document.hidden||!main.querySelector('.course-home'))return;
+  clearTimeout(homeUpdate);
+  homeUpdate=setTimeout(()=>{
+    if(!main.querySelector('.course-home'))return;
+    const href=main.contains(document.activeElement)&&document.activeElement.getAttribute('href');
+    for(const [id,ctx] of contexts)if(!ctx.unsaved)Object.assign(ctx.state,readProgress(id));
+    main.innerHTML=home();
+    drawCourseCovers();
+    if(href)Array.from(main.querySelectorAll('a')).find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
+  },100);
+}
+window.addEventListener('storage',e=>{
+  if(!e.key||/^(minner:learning:v1:|minner-math-review:|c-review-notes\.exam\.)/.test(e.key))refreshHome();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshHome();});
+document.addEventListener('visibilitychange',refreshHome);
+
 let searchEntries = [];
 let searchShown = 0;
 const searchMore = document.querySelector('#search-more');
 function showSearchPage() {
   const batch = searchEntries.slice(searchShown, searchShown + 16);
-  searchResults.insertAdjacentHTML('beforeend', batch.map(({entry,context}) =>
-    row(entry, (context.subject.badge??routes?.[context.subject.id].badge) + ' · ' + (context.examples.some(item=>item.id===entry.id) ? '例题' :
-      entry.id.startsWith('study-review/') ? '题型' : entry.id.startsWith('paper/') ? '历年真题' : '笔记'), context.subject.id)
-  ).join(''));
+  searchResults.insertAdjacentHTML('beforeend',batch.map(({entry,context})=>{
+    if(context===cContext){
+      const {id,title,kind}=entry;
+      const href=kind==='专项'?'learn.html#course=c&id='+encodeURIComponent(id):
+        kind==='题型'?cReviewPath+'review.html?nav=links#'+id:cReviewPath+'index.html?nav=links#'+id;
+      return `<a class="row" href="${safe(href)}"><strong>${safe(title)}</strong><span class="row-meta">C 语言 · ${kind}</span></a>`;
+    }
+    const label=context.subject.badge??routes?.[context.subject.id].badge;
+    const kind=context.examples.some(item=>item.id===entry.id)?'例题':
+      entry.id.startsWith('study-review/')?'题型':entry.id.startsWith('paper/')?'历年真题':'笔记';
+    return row(entry,label+' · '+kind,context.subject.id);
+  }).join(''));
   searchShown += batch.length;
   searchMore.hidden = searchShown >= searchEntries.length;
   document.querySelector('#search-count').textContent = !search.value.trim() ? '按章节浏览' :
@@ -1114,63 +1230,125 @@ searchMore.addEventListener('click', () => {
   showSearchPage();
   previous?.nextElementSibling?.focus();
 });
-let searchTicket=0,searchTimer,composing=false;
-async function updateSearch() {
+let searchTicket=0,searchTimer,composing=false,titleIndex,cIndex;
+const searchCount=document.querySelector('#search-count');
+function prepareTitles(data){
+  return Object.fromEntries(Object.entries(data).map(([course,rows])=>[course,rows.map(([id,title,kind,section])=>
+    ({id,title,kind,section,term:normalize(id+' '+title)}))]));
+}
+async function loadMathSearch(id){
+  if(!routes)return loadCourse(id);
+  if(!mathIndexes.has(id)){
+    const {noteBodies,...index}=await reviewAsset(routes[id].search);
+    index.notes=new Array(noteBodies.length);
+    for(const [key,title,body,rank] of noteBodies)index.notes[rank]=[key,title,normalize(key+' '+title)+body];
+    mathIndexes.set(id,index);
+  }
+  contexts.get(id).searchIndex=mathIndexes.get(id);
+}
+async function loadCSearch(){
+  if(cIndex)return;
+  const [bodies,extra]=await Promise.all([reviewAsset(finder.body),reviewAsset(finder.text)]);
+  cIndex=titleIndex.c.map(({term,section},i)=>{
+    const body=section?bodies[section[0]][section[1]]:extra[i];
+    return term+normalize((body||'').replace(/&(?:lt|gt|amp|quot|#39);/g,entity=>
+      ({'&lt;':'<','&gt;':'>','&amp;':'&','&quot;':'"','&#39;':"'"}[entity])));
+  });
+}
+function displaySearch(groups,keyword){
+  const bySubject=groups.map(({entries,context})=>entries.map(entry=>({entry,context,
+    titleMatch:keyword&&normalize(entry.id)===keyword?2:keyword&&normalize(entry.title).includes(keyword)?1:0
+  })).sort((a,b)=>b.titleMatch-a.titleMatch));
+  searchEntries=[];
+  for(let i=0;bySubject.some(items=>items.length>i);i++){
+    for(const items of bySubject)if(items[i])searchEntries.push(items[i]);
+  }
+  searchEntries.sort((a,b)=>b.titleMatch-a.titleMatch);
+  const focus=searchResults.contains(document.activeElement)&&document.activeElement.getAttribute('href');
+  const scroll=searchResults.scrollTop;
+  searchResults.replaceChildren();
+  searchShown=0;
+  showSearchPage();
+  if(focus){
+    const match=Array.from(searchResults.querySelectorAll('a')).find(a=>a.getAttribute('href')===focus);
+    (match||search).focus({preventScroll:true});
+    if(match)searchResults.scrollTop=scroll;
+  }
+}
+async function updateSearch(){
   clearTimeout(searchTimer);
   const ticket=++searchTicket;
-  const ids=searchScope.value==='all'?[...contexts.keys()]:[readRoute().subject];
-  const query=search.value.trim(),keyword=normalize(query);
+  const subjects=searchSubjects();
+  const ids=subjects.filter(id=>id!=='c');
+  const includeC=subjects.includes('c');
+  const query=search.value.trim(),keyword=normalize(query),tokens=query.split(/\s+/).map(normalize);
+  const matchesAll=text=>tokens.every(t=>text.includes(t));
+  const groups=[];
+  const errors=[];
   searchEntries=[];
   searchResults.replaceChildren();
   searchMore.hidden=true;
-  document.querySelector('#search-count').textContent='';
-
-  try{
-    await Promise.all(ids.map(async id=>{
-      if(!routes)return loadCourse(id);
-      if(query){
-        const index=await reviewAsset(routes[id].search);
-        contexts.get(id).searchIndex=index;
-      }
-    }));
-  }catch{
-    if(ticket===searchTicket){
-      searchResults.innerHTML='<p>搜索索引加载失败。</p><button class="button">重试</button>';
-      searchResults.querySelector('button').onclick=updateSearch;
+  searchCount.textContent=query?'正在检索…':'';
+  if(!query){
+    for(const id of ids){
+      const context=contexts.get(id);
+      groups.push({context,entries:context.subject.pending?routes?.[id]?.shortcuts||[]:context.groups.slice(0,3)});
     }
+    if(includeC)groups.push({context:cContext,entries:[{id:'home/course-guide',title:'C 语言复习目录',kind:'讲义'}]});
+    displaySearch(groups,'');
     return;
   }
+  // Show a cheap first pass before loading the full indexes. No query leaves this page.
+  if(includeC&&(!cIndex||ids.some(id=>!mathIndexes.has(id)))){
+    try{
+      if(!titleIndex)titleIndex=prepareTitles(await reviewAsset(finder.titles));
+      if(ticket!==searchTicket)return;
+      const early=[...ids,'c'].map(id=>({context:id==='c'?cContext:contexts.get(id),
+        entries:titleIndex[id].filter(row=>matchesAll(row.term))}));
+      displaySearch(early,keyword);
+      searchMore.hidden=true;
+      searchCount.textContent=searchShown?'先显示标题匹配，正在检索正文…':'正在检索正文…';
+    }catch{if(ticket!==searchTicket)return;}
+  }
+  const select=items=>items.filter(([, ,text])=>matchesAll(text)).map(([id,title])=>({id,title}));
+  const results=await Promise.allSettled([...ids.map(loadMathSearch),...(includeC?[titleIndex?loadCSearch():Promise.reject(Error('titles'))]:[])]);
   if(ticket!==searchTicket)return;
-  const tokens=query.split(/\s+/).map(normalize);
-  const select=items=>items.filter(([, ,text])=>tokens.every(t=>text.includes(t))).map(([id,title])=>({id,title}));
-  const bySubject = ids.map(id => {
-    const context=contexts.get(id),index=context.searchIndex;
-    const entries=!query?(context.subject.pending?routes[id].shortcuts.slice():context.groups.slice(0,3)):index?[
-      ...select(index.types),...index.notes.filter(([, ,text])=>text.includes(keyword)).map(([id,title])=>({id,title})),
-      ...select(index.papers)
-    ]:[
-      ...context.flow.search(query),
-      ...context.notes.filter(item=>!item.legacy&&item.id!=='study-navigation'&&normalize(item.id+' '+item.title+' '+item.text).includes(keyword)),
-      ...context.papers.findQuestions(query)
-    ];
-    if (query && context.otherTopics.points.length && normalize(context.otherTopics.title).includes(normalize(query.replace('其他','其它')))) {
+  for(const [i,id] of ids.entries()){
+    const context=contexts.get(id),index=mathIndexes.get(id);
+    if(results[i].status==='rejected')errors.push(context.subject.name);
+    const entries=index?[...select(index.types),...select(index.notes),...select(index.papers)]:
+      results[i].status==='rejected'?(titleIndex?.[id]||[]).filter(row=>matchesAll(row.term)):[
+        ...context.flow.search(query),
+        ...context.notes.filter(item=>!item.legacy&&item.id!=='study-navigation'&&matchesAll(normalize(item.id+' '+item.title+' '+item.text))),
+        ...context.papers.findQuestions(query)
+      ];
+    if(context.otherTopics.points.length&&normalize(context.otherTopics.title).includes(normalize(query.replace('其他','其它')))){
       entries.unshift(context.otherTopics);
     }
-    return entries.map(entry => ({entry, context,
-      titleMatch: keyword && normalize(entry.id) === keyword ? 2 :
-        keyword && normalize(entry.title).includes(keyword) ? 1 : 0})).sort((a,b) => b.titleMatch - a.titleMatch);
-  });
-  searchEntries = [];
-  for (let i = 0; bySubject.some(items => items.length > i); i++) {
-    for (const items of bySubject) if (items[i]) searchEntries.push(items[i]);
+    groups.push({context,entries});
   }
-  searchEntries.sort((a,b) => b.titleMatch - a.titleMatch);
-  searchResults.replaceChildren();
-  searchShown = 0;
-  showSearchPage();
+  if(includeC){
+    if(results.at(-1).status==='rejected')errors.push('C 语言');
+    groups.push({context:cContext,entries:(titleIndex?.c||[]).filter((row,i)=>matchesAll(cIndex?.[i]??row.term))});
+  }
+  displaySearch(groups,keyword);
+  if(errors.length){
+    searchCount.textContent=errors.join('、')+'的部分索引载入失败。已保留可用结果。';
+    const retry=document.createElement('button');
+    retry.className='button';retry.textContent='重试';retry.onclick=updateSearch;
+    searchCount.append(retry);
+  }
 }
 
 function openSearch() {
+  const activeId=readRoute().subject;
+  searchScope.options[0].textContent=contexts.get(activeId).subject.name;
+  if(otherMath){
+    const other=[...contexts.keys()].find(id=>id!==activeId);
+    if(otherMath.selected&&otherMath.value===activeId)searchScope.value='current';
+    otherMath.value=other;
+    otherMath.textContent=contexts.get(other).subject.name;
+  }
   updateSearch();
   dialog.showModal();
   search.focus();
@@ -1193,6 +1371,13 @@ function renderSidebars() {
   scopeLinks(sidebar);
 }
 
+dialog.addEventListener('close',()=>{clearTimeout(searchTimer);++searchTicket;composing=false;});
+searchResults.addEventListener('keydown',event=>{
+  if(!event.target.matches('a')||!['ArrowDown','ArrowUp'].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==='ArrowDown'?event.target.nextElementSibling||(!searchMore.hidden&&searchMore):event.target.previousElementSibling||search;
+  if(next)next.focus();
+});
 searchScope.addEventListener('change', updateSearch);
 document.querySelector('#skip-main').addEventListener('click', event => {
   event.preventDefault(); main.focus();
@@ -1207,15 +1392,29 @@ search.addEventListener('input',event=>{
   clearTimeout(searchTimer);
   searchResults.replaceChildren();
   searchMore.hidden=true;
+  searchCount.textContent='';
   if(!composing&&!event.isComposing){
     if(search.value.trim())searchTimer=setTimeout(updateSearch,90);
     else updateSearch();
   }
 });
 search.addEventListener('keydown', event => {
-  if (event.isComposing || event.keyCode === 229) return;
+  if (composing || event.isComposing || event.keyCode === 229) return;
   if (event.key === 'Enter'){
     event.preventDefault();
+    // A complete exercise ID is already available in the small course manifest.
+    if(finder){
+      const query=normalize(search.value);
+      for(const subject of searchSubjects()){
+        const id=courseOverview[subject].ids.find(value=>normalize(value)===query);
+        if(!id)continue;
+        clearTimeout(searchTimer);
+        searchTicket++;
+        dialog.close();
+        location.href=subject==='c'?'learn.html#course=c&id='+encodeURIComponent(id):hrefFor(id,subject);
+        return;
+      }
+    }
     const pending=updateSearch(),ticket=searchTicket;
     pending.then(()=>{if(ticket===searchTicket&&dialog.open)searchResults.querySelector('a')?.click();});
   }
@@ -1321,21 +1520,23 @@ main.addEventListener('click', event => {
   if (toggle) {
     const id = readRoute().route;
     const present = state[toggle].includes(id);
-    state[toggle] = present ? state[toggle].filter(key => key !== id) : [...state[toggle], id];
+    persist(toggle,id,!present);
     target.setAttribute('aria-pressed', String(!present));
     target.textContent = toggle === 'done' ? present ? '标记完成' : '已完成' : present ? '加入待复习' : '已加入待复习';
-    persist();
+    if(active.unsaved&&!main.querySelector('.storage-note'))main.insertAdjacentHTML('beforeend','<p role="alert" class="storage-note">标记暂时只保存在当前页面，请检查浏览器存储空间。</p>');
   }
   if (option !== undefined) {
     reviewQuiz.answer(Number(option));
     route(false);
-    main.querySelector('[data-quiz="next"], [data-quiz="submit"]')?.focus();
+    main.querySelector('[data-quiz="next"], [data-quiz="submit"], [data-quiz="reload"]')?.focus();
   }
   if (action) {
+    if(action==='reload'){location.reload();return;}
     if (action === 'start') {
       const selected = [main.querySelector('#small-source').value, Number(main.querySelector('#small-level').value),
         main.querySelector('#small-topic').value, main.querySelector('#small-priority').value, main.querySelector('#small-chapter')?.value ?? ''];
       if (!reviewQuiz.start(...selected)) {
+        if(reviewQuiz.conflict){route();main.querySelector('[data-quiz="reload"]')?.focus();return;}
         syncSmallQuizTopics();
         return;
       }
@@ -1392,3 +1593,8 @@ function bindCourse(context){
 }
 contexts.forEach(bindCourse);
 route();
+if(finder&&readRoute().filters.get('search')==='all'){
+  searchScope.value='all';
+  history.replaceState(null,'','#home');
+  openSearch();
+}

@@ -33,25 +33,51 @@ function createReviewQuiz(subject, chapterByTopic) {
   const recordPrefix = subjectStorage.key(subject.id, 'quiz-result:');
   const records = new Map();
   let storageAvailable = true;
-  let round;
+  let round, snapshot=null, conflict=false;
+  function validRound(saved){
+    if(!saved||!Array.isArray(saved.items)||!saved.items.length||saved.items.length>size||
+      !Number.isInteger(saved.index)||saved.index<0||saved.index>=saved.items.length||
+      typeof saved.id!=='string'||!/^[\w-]+$/.test(saved.id)||typeof saved.complete!=='boolean')return false;
+    if(saved.complete&&!records.has(saved.id))return false;
+    return saved.items.every((item,index)=>{
+      const n=questions.get(item?.questionId)?.options?.length;
+      return n&&Array.isArray(item.order)&&item.order.length===n&&new Set(item.order).size===n&&
+        item.order.every(i=>Number.isInteger(i)&&i>=0&&i<n)&&
+        (item.choice===null?!saved.complete&&index>=saved.index:Number.isInteger(item.choice)&&item.choice>=0&&item.choice<n);
+    });
+  }
+  function addRecord(raw){
+    const record=subjectStorage.parse(raw);
+    if(!record||typeof record.id!=='string'||!/^[\w-]+$/.test(record.id)||!Number.isFinite(record.time)||
+      !Number.isInteger(record.total)||record.total<1||!Number.isInteger(record.correct)||
+      record.correct<0||record.correct>record.total||!Array.isArray(record.missed)||
+      !record.missed.every(item=>item&&typeof item.title==='string'))return;
+    records.set(record.id,record);
+  }
+  // Check the persisted snapshot immediately before changing an attempt, even after bfcache restore.
+  function writable(){
+    try{conflict=localStorage.getItem(draftKey)!==snapshot;}catch{storageAvailable=false;}
+    return !conflict;
+  }
 
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key?.startsWith(recordPrefix)) continue;
-      const record = subjectStorage.parse(localStorage.getItem(key));
-      if (record?.id && Array.isArray(record.missed)) records.set(record.id, record);
+      addRecord(localStorage.getItem(key));
     }
-    const saved = subjectStorage.parse(localStorage.getItem(draftKey));
-    if (saved?.items?.length > 0 && saved.items.length <= size &&
-        saved.items.every(item => questions.has(item.questionId))) round = saved;
+    snapshot=localStorage.getItem(draftKey);
+    const saved=subjectStorage.parse(snapshot);
+    if(validRound(saved))round=saved;
   } catch {
     storageAvailable = false;
   }
 
   function save(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      const raw=JSON.stringify(value);
+      localStorage.setItem(key,raw);
+      if(key===draftKey)snapshot=raw;
     } catch {
       storageAvailable = false;
     }
@@ -68,14 +94,16 @@ function createReviewQuiz(subject, chapterByTopic) {
 
   function candidates(source = 'mixed', level = 0, topic = '', priority = 'fresh', chapter = '') {
     const previous = new Set(round?.items.map(item => item.questionId));
-    const recent = new Set(history().slice(0, 5).flatMap(record => record.questionIds ?? []));
+    const attempts = history();
+    const recent = new Set(attempts.slice(0, 5).flatMap(record => record.questionIds ?? []));
     for (const id of previous) recent.add(id);
-    const missed = new Set(history().flatMap(record => record.missed.map(item => item.questionId ?? item.reviewRoute)));
-    const done = new Set(history().flatMap(record => record.questionIds ?? []));
+    const missed = new Set(attempts.flatMap(record => (record.missed ?? []).map(item => item.questionId ?? item.reviewRoute)));
+    const done = new Set(attempts.flatMap(record => record.questionIds ?? []));
     const exams = subjectStorage.read(subject.id, 'exam-practice')?.results ?? [];
-    for (const result of exams) {
-      for (const id of result.questionIds ?? []) done.add(id);
-      for (const id of result.missedQuestionIds ?? []) missed.add(id);
+    for (const result of Array.isArray(exams)?exams:[]) {
+      if(!result)continue;
+      for (const id of Array.isArray(result.questionIds)?result.questionIds:[]) done.add(id);
+      for (const id of Array.isArray(result.missedQuestionIds)?result.missedQuestionIds:[]) missed.add(id);
     }
     for (const id of missed) done.add(id);
     const rank = item => (priority === 'missed' && missed.has(item.id) ? -2 : 0) + Number(recent.has(item.id));
@@ -103,7 +131,7 @@ function createReviewQuiz(subject, chapterByTopic) {
       [...archive, ...custom, ...practicePool].filter(item => !mixed.includes(item)),
       size - mixed.length,
     ) : [];
-    if (!mixed.length) return false;
+    if (!mixed.length||!writable()) return false;
     const items = shuffle([...mixed, ...fallback]).map(item => {
       const order = item.options.map((_, index) => index);
       // The letters are printed in the original image, so preserve their order.
@@ -118,6 +146,7 @@ function createReviewQuiz(subject, chapterByTopic) {
   function answer(choice) {
     const entry = round?.items[round.index];
     if (!entry || round.complete || entry.choice !== null || !Number.isInteger(choice) || choice < 0 || choice >= entry.order.length) return;
+    if(!writable())return;
     entry.choice = choice;
     save(draftKey, round);
   }
@@ -126,12 +155,14 @@ function createReviewQuiz(subject, chapterByTopic) {
     if (!round || round.complete) return;
     const next = round.index + offset;
     if (next < 0 || next >= round.items.length || (offset > 0 && round.items[round.index].choice === null)) return;
+    if(!writable())return;
     round.index = next;
     save(draftKey, round);
   }
 
   function submit() {
     if (!round || round.complete || round.items.some(item => item.choice === null)) return;
+    if(!writable())return;
     if (!records.has(round.id)) {
       const missed = round.items.flatMap((item, index) => {
         const question = questions.get(item.questionId);
@@ -162,9 +193,10 @@ function createReviewQuiz(subject, chapterByTopic) {
   }
 
   window.addEventListener('storage', event => {
-    if (!event.key?.startsWith(recordPrefix) || !event.newValue) return;
-    const record = subjectStorage.parse(event.newValue);
-    if (record?.id && Array.isArray(record.missed)) records.set(record.id, record);
+    if(event.key===null){records.clear();return;}
+    if(!event.key.startsWith(recordPrefix))return;
+    if(!event.newValue)records.delete(event.key.slice(recordPrefix.length));
+    else addRecord(event.newValue);
   });
 
   function history() {
@@ -180,6 +212,7 @@ function createReviewQuiz(subject, chapterByTopic) {
     hasPractice: subject.reviewQuestionBank.length > 0,
     hasCustom: currentChoices.length > 0,
     get round() { return round; },
+    get conflict(){return conflict;},
     get storageAvailable() { return storageAvailable; },
     get history() { return history(); },
     question(id) { return questions.get(id); },

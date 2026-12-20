@@ -57,7 +57,7 @@ const newExamQuestions = [
   ['architecture', 'ee', 'choice', '下列哪个描述体现了存储程序思想？', ['运算器把十进制写成二进制', '内存只存数据，指令由接线指定', '指令和数据都存入存储器', '输出设备负责译码'], '控制器可从存储器取出指令并译码。更换程序可以通过更换所存指令完成。', 2],
   ['row-pointer', 'cs', 'choice', '给定 int a[3][4]，哪条语句让 p 指向第一行？', ['int **p = a;', 'int (*p)[4] = a;', 'int (*p)[3] = a;', 'int *p[4] = a;'], '首个元素是一整行，类型为 int[4]。指向这个元素的声明写成 int (*p)[4]。', 1],
   ['string-terminator', 'cs', 'choice', '哪条初始化可以保证 s 能安全传给 strlen？', ['char s[3] = "map";', 'char s[3] = {\'m\', \'a\', \'p\'};', 'char s[4] = "map";', 'char s[4];（普通局部变量）'], '前三个字节存字母，第四个字节存结束符。前两项的数组容量只有 3。', 2],
-  ['struct-equality', 'cs', 'choice', '给定两个已初始化且同类型的结构体变量 left 和 right，哪种操作在 C11 中合法？', ['left == right', 'left = right', 'left + right', 'left > right'], '可以把同类型的结构体整体赋值。判断相等要按所需语义逐成员比较。', 1],
+  ['struct-equality', 'cs', 'choice', '给定两个已初始化、类型相同的结构体变量 left 和 right，且 left 是可修改左值，哪种操作在 C11 中合法？', ['left == right', 'left = right', 'left + right', 'left > right'], 'C11 允许向可修改左值整体赋值，左右结构体类型须兼容。若含 const 成员，即使类型相同，left 也不能整体赋值。结构体不能直接做 ==、> 或加法，应按语义逐成员比较。', 1],
   ['void-pointer', 'cs', 'choice', 'C11 中，void *p 已指向一块有效内存。为什么不应写 p++？', ['void * 的值一定是 NULL', 'void * 指针本身没有大小', 'void 没有完整对象类型所需的大小', 'p 只能用于函数指针'], '步长取决于所指对象的大小。需要按字节移动时，用指向 unsigned char 的指针遍历该对象的字节表示。', 2],
   ['static-duration', 'cs', 'blank', '函数体是 static int k = 4; return k += 3;。连续调用两次，第二次返回多少？', ['10'], '第一次加到 7，第二次从 7 继续，加到 10。'],
   ['pool-negative', 'cs', 'blank', '一个 2×2 窗口的四个值是 −9、−4、−12、−6。窗口最大值是多少？', ['-4'], '用窗口内第一个值初始化最大值，就能处理全负数。'],
@@ -110,26 +110,27 @@ const codingExercises = [
 #include <stdio.h>
 
 static int palindrome(long n) {
-    long rest = n, reversed = 0;
+    long rest = n, rev = 0;
     while (rest > 0) {
-        reversed = reversed * 10 + rest % 10;
+        rev = rev * 10 + rest % 10;
         rest /= 10;
     }
-    return reversed == n;
+    return rev == n;
 }
 
 static int valid_pair(long a, long b) {
     return palindrome(a) && palindrome(b) && palindrome(a + b);
 }
 
-int main(void) {
+int main() {
     int t;
     scanf("%d", &t);
-    for (int i = 0; i < t; ++i) {
+    for (int i = 0; i < t; i++) {
         long a, b;
         scanf("%ld%ld", &a, &b);
         puts(valid_pair(a, b) ? "OK" : "NO");
     }
+
     return 0;
 }`
   },
@@ -141,7 +142,13 @@ int main(void) {
     cases: [['36', '10'], ['49', '14'], ['202', '4']],
     hint: '先写求数位和的函数。某个 d 整除 n 时，除完后继续检查同一个 d。',
     steps: ['从 2 开始试除，合数作为候选时，其更小的质因数已经除尽。', '当 d 超过剩余值的平方根时，若剩余值大于 1，它就是最后一个质因数。'],
-    driver: String.raw`int main(void) { int n; scanf("%d", &n); printf("%d\n", factor_score(n)); }`,
+    driver: String.raw`int main() {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", factor_score(n));
+
+    return 0;
+}`,
     code: String.raw`
 static int digit_sum(int n) {
     int sum = 0;
@@ -154,13 +161,15 @@ static int digit_sum(int n) {
 
 int factor_score(int n) {
     int score = 0;
-    for (int d = 2; d <= n / d; ++d) {
+    for (int d = 2; d <= n / d; d++) {
         while (n % d == 0) {
             score += digit_sum(d);
             n /= d;
         }
     }
-    if (n > 1) score += digit_sum(n);
+    if (n > 1) {
+        score += digit_sum(n);
+    }
     return score;
 }`
   },
@@ -173,22 +182,37 @@ int factor_score(int n) {
     hint: '为了避免整数除法截断，比较 values[i] * n 与总和。',
     steps: ['第一遍累加总和。', '第二遍按输入顺序扫描，每发现一个就写到 out[count]，再增加 count。'],
     driver: String.raw`
-int main(void) {
+int main() {
     int n, values[1000], out[1000];
     scanf("%d", &n);
-    for (int i = 0; i < n; ++i) scanf("%d", &values[i]);
-    int count = above_mean(values, n, out);
-    if (count == 0) puts("EMPTY");
-    for (int i = 0; i < count; ++i)
-        printf("%d%c", out[i], i + 1 == count ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &values[i]);
+    }
+    int cnt = above_mean(values, n, out);
+    if (cnt == 0) {
+        puts("EMPTY");
+        return 0;
+    }
+
+    for (int i = 0; i < cnt; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%d", out[i]);
+    }
+    printf("\n");
+
+    return 0;
 }`,
     code: String.raw`
 int above_mean(const int values[], int n, int out[]) {
     long sum = 0;
-    for (int i = 0; i < n; ++i) sum += values[i];
+    for (int i = 0; i < n; i++) {
+        sum += values[i];
+    }
 
     int count = 0;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         if ((long)values[i] * n > sum) {
             out[count++] = values[i];
         }
@@ -207,19 +231,21 @@ int above_mean(const int values[], int n, int out[]) {
     driver: String.raw`
 #include <string.h>
 
-int main(void) {
+int main() {
     char s[82];
     if (fgets(s, sizeof s, stdin)) {
         s[strcspn(s, "\r\n")] = '\0';
         keep_first(s);
         puts(s);
     }
+
+    return 0;
 }`,
     code: String.raw`
 void keep_first(char s[]) {
     int seen[26] = {0};
     int write = 0;
-    for (int read = 0; s[read] != '\0'; ++read) {
+    for (int read = 0; s[read] != '\0'; read++) {
         int letter = s[read] - 'a';
         if (!seen[letter]) {
             seen[letter] = 1;
@@ -239,23 +265,33 @@ void keep_first(char s[]) {
     code: String.raw`
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a[20][20], r, c;
     scanf("%d%d", &r, &c);
-    for (int i = 0; i < r; ++i)
-        for (int j = 0; j < c; ++j)
+    for (int i = 0; i < r; i++) {
+        for (int j = 0; j < c; j++) {
             scanf("%d", &a[i][j]);
+        }
+    }
 
     for (int i = 0; i < r; i += 2) {
         for (int j = 0; j < c; j += 2) {
             int best = a[i][j];
-            for (int dx = 0; dx < 2; ++dx)
-                for (int dy = 0; dy < 2; ++dy)
-                    if (a[i + dx][j + dy] > best)
+            for (int dx = 0; dx < 2; dx++) {
+                for (int dy = 0; dy < 2; dy++) {
+                    if (a[i + dx][j + dy] > best) {
                         best = a[i + dx][j + dy];
-            printf("%d%c", best, j + 2 == c ? '\n' : ' ');
+                    }
+                }
+            }
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%d", best);
         }
+        printf("\n");
     }
+
     return 0;
 }`
   },
@@ -269,19 +305,23 @@ int main(void) {
     code: String.raw`
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
     long long total = 0;
     scanf("%d", &n);
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         long long quantity, price;
         scanf("%lld%lld", &quantity, &price);
         total += quantity * price;
     }
-    if (total >= 160) total -= 35;
-    else if (total >= 80) total -= 10;
+    if (total >= 160) {
+        total -= 35;
+    } else if (total >= 80) {
+        total -= 10;
+    }
 
     printf("%lld\n", total);
+
     return 0;
 }`
   },
@@ -296,15 +336,21 @@ int main(void) {
 #include <ctype.h>
 #include <stdio.h>
 
-int main(void) {
+int main() {
     char line[103];
-    if (!fgets(line, sizeof line, stdin)) return 0;
-    for (int i = 0; line[i] != '\0'; ++i) {
+    if (!fgets(line, sizeof line, stdin)) {
+        return 0;
+    }
+    for (int i = 0; line[i] != '\0'; i++) {
         unsigned char ch = (unsigned char)line[i];
-        if (islower(ch)) line[i] = (char)toupper(ch);
-        else if (isupper(ch)) line[i] = (char)tolower(ch);
+        if (islower(ch)) {
+            line[i] = (char)toupper(ch);
+        } else if (isupper(ch)) {
+            line[i] = (char)tolower(ch);
+        }
     }
     fputs(line, stdout);
+
     return 0;
 }`
   },
@@ -319,18 +365,26 @@ int main(void) {
 #include <stdio.h>
 
 static int prime(int n) {
-    if (n < 2) return 0;
-    for (int d = 2; d <= n / d; ++d)
-        if (n % d == 0) return 0;
+    if (n < 2) {
+        return 0;
+    }
+    for (int d = 2; d <= n / d; d++) {
+        if (n % d == 0) {
+            return 0;
+        }
+    }
     return 1;
 }
 
-int main(void) {
+int main() {
     int n;
     scanf("%d", &n);
-    for (int p = 2; p <= n / 2; ++p)
-        if (prime(p) && prime(n - p))
+    for (int p = 2; p <= n / 2; p++) {
+        if (prime(p) && prime(n - p)) {
             printf("%d %d\n", p, n - p);
+        }
+    }
+
     return 0;
 }`
   },
@@ -349,28 +403,36 @@ typedef struct {
 } Team;
 
 static int precedes(Team a, Team b) {
-    if (a.wins != b.wins) return a.wins > b.wins;
-    if (a.points != b.points) return a.points > b.points;
+    if (a.wins != b.wins) {
+        return a.wins > b.wins;
+    }
+    if (a.points != b.points) {
+        return a.points > b.points;
+    }
     return a.id < b.id;
 }
 
-int main(void) {
+int main() {
     int n;
     Team teams[100];
     scanf("%d", &n);
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; i++) {
         scanf("%d%d%d", &teams[i].id, &teams[i].wins, &teams[i].points);
-
-    for (int i = 1; i < n; ++i) {
-        Team current = teams[i];
-        int j = i;
-        while (j > 0 && precedes(current, teams[j - 1])) {
-            teams[j] = teams[j - 1];
-            --j;
-        }
-        teams[j] = current;
     }
-    for (int i = 0; i < n; ++i) printf("%d\n", teams[i].id);
+
+    for (int i = 1; i < n; i++) {
+        Team cur = teams[i];
+        int j = i;
+        while (j > 0 && precedes(cur, teams[j - 1])) {
+            teams[j] = teams[j - 1];
+            j--;
+        }
+        teams[j] = cur;
+    }
+    for (int i = 0; i < n; i++) {
+        printf("%d\n", teams[i].id);
+    }
+
     return 0;
 }`
   },
@@ -378,26 +440,41 @@ int main(void) {
     id: 'closest-ceiling', source: 'cs', type: '函数题',
     title: '上限内的双计分选择',
     signature: 'int best_score(const int base[], int n, int flexible, int limit);',
-    prompt: '先把 n 项基础分相加，基础分可由 n 个 0 到 100 的整数给出，n 最大为 20。另有 flexible 个加分项（0 到 5），每项可以取 2 分或 7 分。在不超过 limit 的前提下返回最高总分，无解返回 −1。样例中首行是 n、flexible、limit，第二行是 n 个基础分。',
+    prompt: '先把 n 项基础分相加，基础分可由 n 个 0 到 100 的整数给出，1 ≤ n ≤ 20。另有 flexible 个加分项（0 到 5），每项可以取 2 分或 7 分。在不超过 limit 的前提下返回最高总分，无解返回 −1。样例中首行是 n、flexible、limit，第二行是 n 个基础分。',
     cases: [['3 2 21\n4 5 3', '21'], ['1 2 4\n1', '-1'], ['2 0 10\n2 3', '5']],
     hint: '让所有加分项先按 2 分计算。每把一项改成 7 分，总分就增加 5 分。',
     steps: ['最低总分超过上限时，无解。', '用剩余空间除以 5，得到可升级的数量上限，再和 flexible 取较小值。'],
     driver: String.raw`
-int main(void) {
+int main() {
     int n, flexible, limit, base[20];
-    scanf("%d%d%d", &n, &flexible, &limit);
-    for (int i = 0; i < n; ++i) scanf("%d", &base[i]);
+    if (scanf("%d%d%d", &n, &flexible, &limit) != 3 || n < 1 || n > 20 || flexible < 0 ||
+        flexible > 5) {
+        return 1;
+    }
+    for (int i = 0; i < n; i++) {
+        if (scanf("%d", &base[i]) != 1 || base[i] < 0 || base[i] > 100) {
+            return 1;
+        }
+    }
     printf("%d\n", best_score(base, n, flexible, limit));
+
+    return 0;
 }`,
     code: String.raw`
 int best_score(const int base[], int n, int flexible, int limit) {
     int total = 2 * flexible;
-    for (int i = 0; i < n; ++i) total += base[i];
-    if (total > limit) return -1;
+    for (int i = 0; i < n; i++) {
+        total += base[i];
+    }
+    if (total > limit) {
+        return -1;
+    }
 
-    long long upgrades = ((long long)limit - total) / 5;
-    if (upgrades > flexible) upgrades = flexible;
-    return total + 5 * (int)upgrades;
+    long long add = ((long long)limit - total) / 5;
+    if (add > flexible) {
+        add = flexible;
+    }
+    return total + 5 * (int)add;
 }`
   }
 ];

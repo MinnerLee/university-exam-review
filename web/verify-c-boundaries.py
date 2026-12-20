@@ -1,0 +1,71 @@
+"""Compile only repository-authored reference programs from a trusted local build."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+site = Path(__file__).resolve().parent / "site"
+data = (site / "learn-c.js").read_text(encoding="utf8").split("reviewData.c=", 1)[1]
+programs = json.JSONDecoder().raw_decode(data)[0]
+cc = os.environ.get("CC", "gcc")
+
+
+def compile_c(source, *args):
+    return subprocess.run([cc, "-x", "c", "-std=c11", *args, "-"], input=source,
+                          text=True, capture_output=True, timeout=20)
+
+
+with tempfile.TemporaryDirectory() as folder:
+    for key, item in programs.items():
+        if not item.get("judge"):
+            continue
+        source = item["code"]
+        if "main(" not in source:
+            source = item["judge"] + "\n" + source
+        binary = str(Path(folder) / (key + ".exe"))
+        result = compile_c(source, "-o", binary)
+        assert result.returncode == 0, (key, result.stderr)
+        if key != "exercise-closest-ceiling":
+            continue
+        cases = [("0 1 7", None), ("1 0 5\n5", "5"), ("1 5 12\n3", "-1"),
+                 ("20 5 55\n" + "1 " * 20, "55"), ("21 0 10", None),
+                 ("1 6 20\n1", None), ("1 0 200\n101", None)]
+        for stdin, expected in cases:
+            run = subprocess.run([binary], input=stdin, text=True, capture_output=True, timeout=5)
+            if expected is None:
+                assert run.returncode == 1 and not run.stdout, stdin
+            else:
+                assert run.returncode == 0 and run.stdout.strip() == expected, stdin
+        print("best_score boundary checks passed", len(cases))
+
+# These six recalled paper questions have reference solutions in the original
+# exam view, but are outside the lab's public sample suite.
+paper = (site / "c/assets/generated/exam-bank.js").read_text(encoding="utf8")
+questions = json.JSONDecoder().raw_decode(paper.split("const compiledExamBank = ", 1)[1])[0]
+solutions = {q["id"]: q["referenceCode"] for q in questions if q.get("referenceCode")}
+paper_cases = {
+    "byr25cs-dedup": [("abacba\n", "3\nabc\n"), ("xx\n", "1\nx\n")],
+    "byr25cs-blackjack": [("3\nA1B3C1\n", "15\n"), ("4\nB2B3B4B5\n", "19\n")],
+    "byr25cs-votes": [("3\n1 1\n2 0 2\n0\n", "1\n2\n0\n2\n1\n0\n")],
+    "byr25cs-total": [("3\n2 5 1\n6 3 9\n", "36\n")],
+    "byr25cs-pool": [("2\n-4 -2\n-3 -9\n", "-2\n"),
+                     ("4\n1 2 3 4\n5 4 3 2\n0 -1 -2 -3\n-5 -6 -7 -8\n", "5 4\n0 -2\n")],
+    # The sample main checks a zero-initialized class record via its exit code.
+    "byr25cs-chat": [("", "")],
+}
+with tempfile.TemporaryDirectory() as folder:
+    for key, inputs in paper_cases.items():
+        binary = str(Path(folder) / (key + ".exe"))
+        result = compile_c(solutions[key], "-o", binary)
+        assert result.returncode == 0, (key, result.stderr)
+        for stdin, expected in inputs:
+            run = subprocess.run([binary], input=stdin, text=True, capture_output=True, timeout=5)
+            assert run.returncode == 0 and run.stdout == expected, (key, run.stdout, run.stderr)
+    print("Recalled paper programs passed", len(paper_cases), "programs",
+          sum(map(len, paper_cases.values())), "cases")
+
+for qualifier in ("", "const "):
+    code = "struct T{" + qualifier + "int n;}; void test(void){struct T a={1},b={2}; a=b;}"
+    assert (compile_c(code, "-fsyntax-only").returncode == 0) == (not qualifier)
+print("C11 struct assignment controls passed")

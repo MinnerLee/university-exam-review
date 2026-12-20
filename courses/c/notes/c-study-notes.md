@@ -172,13 +172,15 @@ int main() {
     while (fgets(s, sizeof s, stdin) != NULL) {
         putchar('[');
         for (int i = 0; s[i] != '\0'; i++) {
-            if (s[i] == '\n')
+            if (s[i] == '\n') {
                 fputs("\\n", stdout);
-            else
+            } else {
                 putchar(s[i]);
+            }
         }
         puts("]");
     }
+
     return 0;
 }
 ```
@@ -206,15 +208,17 @@ int main() {
     int n;
     char line[128];
 
-    if (scanf("%d", &n) != 1)
+    if (scanf("%d", &n) != 1) {
         return 1;
+    }
 
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF) {
     }
 
-    if (fgets(line, sizeof line, stdin) == NULL)
+    if (fgets(line, sizeof line, stdin) == NULL) {
         return 1;
+    }
 
     line[strcspn(line, "\r\n")] = '\0';
     printf("%d [%s]\n", n, line);
@@ -252,16 +256,18 @@ int main() {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int ch;
 
     while ((ch = getchar()) != EOF) {
-        if (putchar(ch) == EOF)
+        if (putchar(ch) == EOF) {
             return 1;
+        }
     }
 
-    if (ferror(stdin))
+    if (ferror(stdin)) {
         return 1;
+    }
     return fflush(stdout) == EOF;
 }
 ```
@@ -288,7 +294,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int ch;
     char line[128];
 
@@ -296,15 +302,19 @@ int main(void) {
         ch = getchar();
     } while (ch == ' ' || ch == '\t');
 
-    if (ch == EOF)
+    if (ch == EOF) {
         return ferror(stdin) != 0;
-    if (ungetc(ch, stdin) == EOF)
+    }
+    if (ungetc(ch, stdin) == EOF) {
         return 1;
-    if (fgets(line, sizeof line, stdin) == NULL)
+    }
+    if (fgets(line, sizeof line, stdin) == NULL) {
         return 1;
+    }
 
-    if (fputs(line, stdout) == EOF)
+    if (fputs(line, stdout) == EOF) {
         return 1;
+    }
     return fflush(stdout) == EOF;
 }
 ```
@@ -317,9 +327,13 @@ int main(void) {
 
 ```c
 int isprime(int num) {
-    if (num < 2) return 0;
+    if (num < 2) {
+        return 0;
+    }
     for (int i = 2; i <= num / i; i++) {
-        if (num % i == 0) return 0;
+        if (num % i == 0) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -352,11 +366,13 @@ int main() {
 
     composite[0] = composite[1] = 1;
     for (int p = 2; p * p <= n; p++) {
-        if (composite[p])
+        if (composite[p]) {
             continue;
+        }
 
-        for (int multiple = p * p; multiple <= n; multiple += p)
+        for (int multiple = p * p; multiple <= n; multiple += p) {
             composite[multiple] = 1;
+        }
     }
 
     for (int even = 4; even <= n; even += 2) {
@@ -391,14 +407,17 @@ int main() {
 #include <stdio.h>
 
 int isprime(int x) {
-    if (x <= 3)
+    if (x <= 3) {
         return x >= 2;
-    if (x % 2 == 0 || x % 3 == 0)
+    }
+    if (x % 2 == 0 || x % 3 == 0) {
         return 0;
+    }
 
     for (int d = 5; d * d <= x; d += 6) {
-        if (x % d == 0 || x % (d + 2) == 0)
+        if (x % d == 0 || x % (d + 2) == 0) {
             return 0;
+        }
     }
 
     return 1;
@@ -469,8 +488,7 @@ void sort(int a[], int count) {
 
 ```c
 int isLetter(char c) {
-    return (c >= 'a' && c <= 'z') ||
-           (c >= 'A' && c <= 'Z');
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 ```
 
@@ -524,7 +542,9 @@ int sum(int a, int b, int c) {
 
 ```c
 float *list = malloc(n * sizeof(float));
-if (list == NULL) return 1;
+if (list == NULL) {
+    return 1;
+}
 /* 使用 list[0] 到 list[n - 1] */
 free(list);
 ```
@@ -568,7 +588,7 @@ free(list);
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n, a[100];
     if (scanf("%d", &n) != 1) {
         return 0;
@@ -594,6 +614,7 @@ int main(void) {
         ans += a[i] / 2;
     }
     printf("%d\n", ans);
+
     return 0;
 }
 ```
@@ -650,7 +671,7 @@ A、B 都以 −1 结束，−1 不存入数组。n、m 分别记录两个序列
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a[1000], b[1000];
     int n = 0, m = 0, x;
 
@@ -678,6 +699,7 @@ int main(void) {
     } else {
         printf("ListB is not the sub sequence of ListA.\n");
     }
+
     return 0;
 }
 ```
@@ -699,7 +721,7 @@ i 是在 A 中尝试的起点，j 是已经连续匹配的数量。每换一个�
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
     int money[7] = {100, 50, 20, 10, 5, 2, 1};
 
@@ -713,6 +735,7 @@ int main(void) {
             printf("%d:%d\n", money[i], count);
         }
     }
+
     return 0;
 }
 ```
@@ -738,7 +761,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int direction, a[4][4];
     int b[4][4] = {0};
 
@@ -782,6 +805,7 @@ int main(void) {
         }
         printf("\n");
     }
+
     return 0;
 }
 ```
@@ -831,7 +855,7 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n, a[100];
 
     if (scanf("%d", &n) != 1) {
@@ -849,6 +873,7 @@ int main(void) {
     }
     double average = (double)sum / n;
     printf("%.2f\n", average);
+
     return 0;
 }
 ```
@@ -876,25 +901,28 @@ int main() {
     int n, m, a[1000];
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
 
     scanf("%d", &m);
     while (m--) {
         int x, i = 0;
         scanf("%d", &x);
 
-        while (i < n && a[i] != x)
+        while (i < n && a[i] != x) {
             i++;
+        }
 
-        if (i == n || n == 1)
+        if (i == n || n == 1) {
             puts("NULL");
-        else if (i == 0)
+        } else if (i == 0) {
             printf("%d\n", a[1]);
-        else if (i == n - 1)
+        } else if (i == n - 1) {
             printf("%d\n", a[n - 2]);
-        else
+        } else {
             printf("%d %d\n", a[i - 1], a[i + 1]);
+        }
     }
 
     return 0;
@@ -953,22 +981,28 @@ int main() {
     int n, a[200], b[200];
     scanf("%d", &n);
 
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
 
     int k = 0;
 
-    for (int i = 0; i < n; i++)
-        if (a[i] % 2 == 0)
+    for (int i = 0; i < n; i++) {
+        if (a[i] % 2 == 0) {
             b[k++] = a[i];
+        }
+    }
 
-    for (int i = 0; i < n; i++)
-        if (a[i] % 2 != 0)
+    for (int i = 0; i < n; i++) {
+        if (a[i] % 2 != 0) {
             b[k++] = a[i];
+        }
+    }
 
     printf("%d", b[0]);
-    for (int i = 1; i < n; i++)
+    for (int i = 1; i < n; i++) {
         printf(" %d", b[i]);
+    }
     putchar('\n');
 
     return 0;
@@ -1001,22 +1035,26 @@ int main() {
     int n, a[1000];
     scanf("%d", &n);
 
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
 
     int len = 1, ans = 1;
 
     for (int i = 1; i < n; i++) {
-        if (a[i] == a[i - 1])
+        if (a[i] == a[i - 1]) {
             len++;
-        else
+        } else {
             len = 1;
+        }
 
-        if (len > ans)
+        if (len > ans) {
             ans = len;
+        }
     }
 
     printf("%d\n", ans);
+
     return 0;
 }
 ```
@@ -1058,8 +1096,9 @@ struct Student {
 
 void skip_line() {
     int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF)
+    while ((ch = getchar()) != '\n' && ch != EOF) {
         continue;
+    }
 }
 
 int main() {
@@ -1085,10 +1124,16 @@ int main() {
         printf("Name:%s\n", students[i].name);
         printf("ID:%s\n", students[i].id);
         printf("Score:");
-        for (int j = 0; j < 5; j++)
-            printf("%d%c", students[i].scores[j], j == 4 ? '\n' : ' ');
+        for (int j = 0; j < 5; j++) {
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%d", students[i].scores[j]);
+        }
+        printf("\n");
         printf("average:%.2f total:%d\n\n", students[i].average, students[i].total);
     }
+
     return 0;
 }
 ```
@@ -1097,7 +1142,7 @@ int main() {
 - **姓名按整行读，学号按字符串读。** 每人读姓名前，`skip_line()` 消费数值输入那一行的剩余内容。第一次清理的是 `n` 所在行，以后清理的是上一人的成绩行。姓名数组留 23 格，能容纳 20 个正文字符、`\r\n` 和 `'\0'`。`strcspn` 用来去掉行结束符，姓名中的空格保留。`%20s` 把学号的前导零原样读入。
 - **每人独立累加。** 读 5 门成绩前把这一人的 `total` 置零。总分只用 `int`，平均分用 `total / 5.0` 做浮点除法，再用 `%.2f` 显示两位小数。比如总分 401 时，平均分为 `80.20`。
 - **按输出样例写标签。** 四行分别以 `Name:`、`ID:`、`Score:`、`average:` 开头。冒号后立即接数据，最后一行的平均值与 `total:` 之间有一个空格。`Score:` 每名学生只打印一次，放在成绩循环前。
-- **最后一门成绩后换行。** `printf("%d%c", ..., j == 4 ? '\n' : ' ')` 在前四门成绩后输出空格，第五门后输出换行。平均分和总分之后的 `\n\n` 先结束当前行，再留一个空行。最后一名学生后也照样留空行。
+- **最后一门成绩后换行。** 第一门成绩紧跟 `Score:`。从第二门起，`j > 0` 成立，先输出一个空格，再输出成绩。循环结束后只换一次行。平均分和总分之后的 `\n\n` 先结束当前行，再留一个空行。最后一名学生后也照样留空行。
 
 <a name="pta-struct-sort"></a>
 
@@ -1121,10 +1166,12 @@ int cmp(const void *p, const void *q) {
     const struct Student *a = p;
     const struct Student *b = q;
 
-    if (a->total > b->total)
+    if (a->total > b->total) {
         return -1;
-    if (a->total < b->total)
+    }
+    if (a->total < b->total) {
         return 1;
+    }
     return strcmp(a->name, b->name);
 }
 
@@ -1133,13 +1180,15 @@ int main() {
     struct Student students[100];
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%20s%d", students[i].name, &students[i].total);
+    }
 
     qsort(students, n, sizeof students[0], cmp);
 
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         printf("Name:%s\ntotal:%d\n\n", students[i].name, students[i].total);
+    }
 
     return 0;
 }
@@ -1166,15 +1215,19 @@ int main() {
     int sum = 0;
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
-    for (int i = 0; i < n; i++)
+    }
+    for (int i = 0; i < n; i++) {
         scanf("%d", &b[i]);
+    }
 
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         sum += a[i] * b[i];
+    }
 
     printf("%d\n", sum);
+
     return 0;
 }
 ```
@@ -1210,18 +1263,21 @@ int main() {
 
     int first = 1;
     for (int exponent = 1000; exponent >= 0; exponent--) {
-        if (coef[exponent] == 0)
+        if (coef[exponent] == 0) {
             continue;
-        if (!first)
+        }
+        if (!first) {
             putchar(' ');
+        }
         printf("%d %lld", exponent, coef[exponent]);
         first = 0;
     }
 
-    if (first)
+    if (first) {
         puts("0 0");
-    else
+    } else {
         putchar('\n');
+    }
 
     return 0;
 }
@@ -1251,9 +1307,9 @@ int main() {
     scanf("%d%lld", &n, &current);
     for (int i = 1; i < n; i++) {
         scanf("%lld", &x);
-        if (x == current)
+        if (x == current) {
             count++;
-        else {
+        } else {
             printf("%lld %d ", current, count);
             current = x;
             count = 1;
@@ -1261,6 +1317,7 @@ int main() {
     }
 
     printf("%lld %d\n", current, count);
+
     return 0;
 }
 ```
@@ -1286,25 +1343,30 @@ int main() {
     long long a[100], b[100];
 
     scanf("%d%d", &n, &m);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%lld", &a[i]);
-    for (int i = 0; i < m; i++)
+    }
+    for (int i = 0; i < m; i++) {
         scanf("%lld", &b[i]);
+    }
 
     int printed = 0;
     for (int i = 0; i < n; i++) {
         int j = 0;
-        while (j < m && b[j] != a[i])
+        while (j < m && b[j] != a[i]) {
             j++;
+        }
 
         if (j == m) {
-            if (printed)
+            if (printed) {
                 putchar(' ');
+            }
             printf("%lld", a[i]);
             printed = 1;
         }
     }
     putchar('\n');
+
     return 0;
 }
 ```
@@ -1327,8 +1389,9 @@ int main() {
 
 int floor_div(long long sum, int count) {
     long long quotient = sum / count;
-    if (sum % count < 0)
+    if (sum % count < 0) {
         quotient--;
+    }
     return (int)quotient;
 }
 
@@ -1336,16 +1399,23 @@ int main() {
     int n, a[1000], b[1000];
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
 
     b[0] = floor_div((long long)a[0] + a[1], 2);
-    for (int i = 1; i < n - 1; i++)
+    for (int i = 1; i < n - 1; i++) {
         b[i] = floor_div((long long)a[i - 1] + a[i] + a[i + 1], 3);
+    }
     b[n - 1] = floor_div((long long)a[n - 2] + a[n - 1], 2);
 
-    for (int i = 0; i < n; i++)
-        printf("%d%c", b[i], i == n - 1 ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%d", b[i]);
+    }
+    printf("\n");
 
     return 0;
 }
@@ -1371,8 +1441,9 @@ int main() {
     int n, a[101] = {0};
 
     scanf("%d", &n);
-    for (int i = 1; i <= n; i++)
+    for (int i = 1; i <= n; i++) {
         scanf("%d", &a[i]);
+    }
 
     int i = n;
     while (i > 0 && a[i] == 9) {
@@ -1382,8 +1453,13 @@ int main() {
     a[i]++;
 
     int start = a[0] == 0 ? 1 : 0;
-    for (int j = start; j <= n; j++)
-        printf("%d%c", a[j], j == n ? '\n' : ' ');
+    for (int j = start; j <= n; j++) {
+        if (j > start) {
+            printf(" ");
+        }
+        printf("%d", a[j]);
+    }
+    printf("\n");
 
     return 0;
 }
@@ -1413,21 +1489,28 @@ void move_zeros(int a[], int n) {
         }
     }
 
-    for (int i = write; i < n; i++)
+    for (int i = write; i < n; i++) {
         a[i] = 0;
+    }
 }
 
 int main() {
     int n, a[1000];
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
 
     move_zeros(a, n);
 
-    for (int i = 0; i < n; i++)
-        printf("%d%c", a[i], i == n - 1 ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%d", a[i]);
+    }
+    printf("\n");
 
     return 0;
 }
@@ -1468,6 +1551,7 @@ int main() {
     }
 
     printf("-1\n");
+
     return 0;
 }
 ```
@@ -1492,8 +1576,9 @@ int main() {
     int n, x, a[101];
 
     scanf("%d", &n);
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         scanf("%d", &a[i]);
+    }
     scanf("%d", &x);
 
     int pos = n;
@@ -1503,8 +1588,13 @@ int main() {
     }
     a[pos] = x;
 
-    for (int i = 0; i <= n; i++)
-        printf("%d%c", a[i], i == n ? '\n' : ' ');
+    for (int i = 0; i <= n; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%d", a[i]);
+    }
+    printf("\n");
 
     return 0;
 }
@@ -1659,8 +1749,12 @@ char text[] = "hello world";
 char *p = strchr(text, 'o');
 char *q = strstr(text, "world");
 
-if (p != NULL) printf("首次出现的下标：%td\n", p - text);
-if (q != NULL) printf("找到：%s\n", q);
+if (p != NULL) {
+    printf("首次出现的下标：%td\n", p - text);
+}
+if (q != NULL) {
+    printf("找到：%s\n", q);
+}
 ```
 
 `strchr` 查找字符第一次出现的位置；`strrchr` 查找最后一次；`strstr` 查找子串。找不到时返回 `NULL`，不要在检查前解引用结果。
@@ -1739,7 +1833,7 @@ void reverse(char *s) {
 #include <stdio.h>
 #include <string.h>
 
-int main(void) {
+int main() {
     char str[21][10], temp[10];
     int n = 0;
 
@@ -1757,7 +1851,10 @@ int main(void) {
         }
     }
 
-    for (int i = 0; i < n; i++) printf("%s ", str[i]);
+    for (int i = 0; i < n; i++) {
+        printf("%s ", str[i]);
+    }
+
     return 0;
 }
 ```
@@ -1796,12 +1893,15 @@ int main() {
     int cnt[26] = {0};
 
     scanf("%100000s", s);
-    for (int i = 0; s[i] != '\0'; i++)
+    for (int i = 0; s[i] != '\0'; i++) {
         cnt[s[i] - 'a']++;
+    }
 
-    for (int i = 0; i < 26; i++)
-        if (cnt[i] > 0)
+    for (int i = 0; i < 26; i++) {
+        if (cnt[i] > 0) {
             printf("%c:%d\n", 'a' + i, cnt[i]);
+        }
+    }
 
     return 0;
 }
@@ -1834,8 +1934,9 @@ int main() {
         scanf("%18s", s);
 
         int sum = 0;
-        for (int i = 0; i < 17; i++)
+        for (int i = 0; i < 17; i++) {
             sum += (s[i] - '0') * w[i];
+        }
 
         puts(s[17] == check[sum % 11] ? "right" : "wrong");
     }
@@ -1868,16 +1969,19 @@ int main() {
 
     scanf("%100s", s);
     for (int i = 0; s[i] != '\0'; i++) {
-        if (s[i] == '(')
+        if (s[i] == '(') {
             balance++;
-        else if (s[i] == ')')
+        } else if (s[i] == ')') {
             balance--;
+        }
 
-        if (balance < 0)
+        if (balance < 0) {
             break;
+        }
     }
 
     puts(balance == 0 ? "parentheses match!" : "parentheses do not match!");
+
     return 0;
 }
 ```
@@ -1912,13 +2016,16 @@ int main() {
     scanf("%100s", s);
     for (int i = 0; s[i] != '\0'; i++) {
         int ch = s[i];
-        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z'))
+        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
             cnt[ch]++;
+        }
     }
 
-    for (int ch = 'A'; ch <= 'z'; ch++)
-        if (cnt[ch] > 0)
+    for (int ch = 'A'; ch <= 'z'; ch++) {
+        if (cnt[ch] > 0) {
             printf("The character %c has presented %d times.\n", ch, cnt[ch]);
+        }
+    }
 
     return 0;
 }
@@ -1947,13 +2054,15 @@ int main() {
 
     for (int i = 0; s[i] != '\0'; i++) {
         char ch = s[i];
-        if (ch >= 'A' && ch <= 'Z')
+        if (ch >= 'A' && ch <= 'Z') {
             s[i] = upper[(ch - 'A' + 1) % 26];
-        else
+        } else {
             s[i] = lower[(ch - 'a' + 1) % 26];
+        }
     }
 
     puts(s);
+
     return 0;
 }
 ```
@@ -1986,8 +2095,9 @@ int main() {
 
 static void skip_line(void) {
     int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF)
+    while ((ch = getchar()) != '\n' && ch != EOF) {
         continue;
+    }
 }
 
 static int cmp(const void *p, const void *q) {
@@ -1998,44 +2108,53 @@ static int cmp(const void *p, const void *q) {
     return strcmp(x, y);
 }
 
-int main(void) {
+int main() {
     int input_n;
-    if (scanf("%d", &input_n) != 1 || input_n <= 0)
+    if (scanf("%d", &input_n) != 1 || input_n <= 0) {
         return 0;
+    }
     skip_line();
 
     size_t n = (size_t)input_n;
-    if (n > SIZE_MAX / sizeof(char *))
+    if (n > SIZE_MAX / sizeof(char *)) {
         return 0;
-    char **a = malloc(n * sizeof *a);
-    if (a == NULL)
+    }
+    char **a = (char **)malloc(sizeof(char *) * n);
+    if (a == NULL) {
         return 0;
+    }
 
     char buf[1000];
     size_t count = 0;
     for (; count < n; count++) {
-        if (fgets(buf, sizeof buf, stdin) == NULL)
+        if (fgets(buf, sizeof buf, stdin) == NULL) {
             break;
-        if (strchr(buf, '\n') == NULL)
+        }
+        if (strchr(buf, '\n') == NULL) {
             skip_line();
+        }
 
         size_t len = strcspn(buf, "\r\n");
         buf[len] = '\0';
-        a[count] = malloc(len + 1);
-        if (a[count] == NULL)
+        a[count] = (char *)malloc(sizeof(char) * (len + 1));
+        if (a[count] == NULL) {
             break;
+        }
         memcpy(a[count], buf, len + 1);
     }
 
     if (count == n) {
         qsort(a, n, sizeof *a, cmp);
-        for (size_t i = 0; i < n; i++)
+        for (size_t i = 0; i < n; i++) {
             puts(a[i]);
+        }
     }
 
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < count; i++) {
         free(a[i]);
+    }
     free(a);
+
     return 0;
 }
 ```
@@ -2097,7 +2216,7 @@ a
 
 #### 4. 两次分配、一次复制
 
-`malloc(n * sizeof *a)` 分配第一层的所有指针格。`malloc(len + 1)` 每次分配一行字符空间。C 中 `malloc` 的 `void *` 返回值可以直接赋给对象指针，空间分配失败会返回 `NULL`，成功的内存初始内容未指定。`size_t` 是表示对象大小的无符号类型，程序先检查输入的 `int` 为正，再转换成 `size_t`。`n > SIZE_MAX / sizeof(char *)` 在乘法前检查是否会超出 `size_t` 可表示的范围。
+`malloc(sizeof(char *) * n)` 给第一层的 `n` 个指针格分配空间。`malloc(sizeof(char) * (len + 1))` 给一行字符和末尾的 `\0` 分配空间。代码用 `(char **)` 和 `(char *)` 标出两层指针的类型。C 语言允许把 `malloc` 返回的 `void *` 直接赋给对象指针，所以这两处强制转换也可以省略。空间分配失败会返回 `NULL`，成功的内存初始内容未指定。`size_t` 是表示对象大小的无符号类型，程序先检查输入的 `int` 为正，再转换成 `size_t`。`n > SIZE_MAX / sizeof(char *)` 在乘法前检查是否会超出 `size_t` 可表示的范围。
 
 对 `"Bb b"`，正文是 4 个字符，所以申请 5 字节。`memcpy(a[count], buf, len + 1)` 按字节数复制，它会照样复制 `'\0'`，但要由调用者把它计入长度。这里源缓冲区和目标块彼此独立，满足 `memcpy` 要求的不重叠条件。也可以在目标空间足够时用 `strcpy(a[count], buf)`，它会自行复制到结束符。
 
@@ -2188,7 +2307,7 @@ const char *text = *slot;
 | `a[count]`、`buf[len]` | 表达式中的 `[]` 取数组元素，下标从 0 开始 |
 | `sizeof *a` | `*a` 的类型是 `char *`，`sizeof` 计算这种类型需要多少字节。在这里不会真正访问 `a` 指向的格子 |
 | `sizeof buf` 与 `sizeof(char *)` | 前者对实际数组取总大小，结果是 1000。后者对一个类型取大小，写类型时加括号 |
-| `n * sizeof *a` | 中间的第一个 `*` 是乘法，后面的 `*a` 是解引用写法 |
+| `n * sizeof *a` | 与程序中的 `sizeof(char *) * n` 等价。第一个 `*` 是乘法，后面的 `*a` 是解引用写法 |
 | `(size_t)input_n` | 强制把已验证为正的 `int` 转换成表示大小的无符号类型 `size_t` |
 | `(char *const *)p` | 把通用地址 `p` 转成指针格的地址。格子类型是 `char *`，通过这个转换后的指针只读这个格子 |
 | `*(char *const *)p` | 最前面的 `*` 解引用，取出格子里保存的字符串首地址 |
@@ -2199,7 +2318,7 @@ const char *text = *slot;
 
 ##### 读入循环、排序与清理
 
-- `size_t count = 0;` 是定义变量并初始化。`a[count] = malloc(len + 1);` 是给已经存在的格子赋值。`=` 表示初始化或赋值的写法，条件里判断相等用 `==`。
+- `size_t count = 0;` 是定义变量并初始化。`a[count] = (char *)malloc(sizeof(char) * (len + 1));` 是给已经存在的格子赋值。`=` 表示初始化或赋值的写法，条件里判断相等用 `==`。
 - `for (初始化; 条件; 更新)` 的三个位置分别负责进入循环前的准备、每轮开始的检查、一轮正常结束后的更新。`for (; count < n; count++)` 在外部已初始化 `count`，第一个位置留空但分号保留。`count++` 让计数加一，遇到 `break` 的那轮会跳过更新。
 - `fgets(buf, sizeof buf, stdin) == NULL` 比较函数调用的返回值。`stdin` 是标准输入流，`buf` 在这个调用里转换成首元素指针。所以直接写 `buf`。前面的 `scanf` 需要写 `&input_n`，因为它接收的是普通整数变量的地址。
 - `buf[len] = '\0';` 会修改缓冲区的一个字符，写入位置之后的旧字节不必清零。接下来的 `memcpy(..., len + 1)` 按指定字节数把正文和刚写进去的结束符复制过去。
@@ -2282,7 +2401,7 @@ const char *x = ________;
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a = 12;
     int *p = &a;
 
@@ -2293,6 +2412,7 @@ int main(void) {
 
     printf("a = %d\n", a);
     printf("*p = %d\n", *p);
+
     return 0;
 }
 ```
@@ -2478,7 +2598,7 @@ double *q = &b;
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a = 12;
     int *p = &a;
 
@@ -2486,6 +2606,7 @@ int main(void) {
     printf("sizeof(char) = %zu\n", sizeof(char));
     printf("sizeof(p) = %zu\n", sizeof(p));
     printf("sizeof(*p) = %zu\n", sizeof(*p));
+
     return 0;
 }
 ```
@@ -2531,7 +2652,7 @@ int *p = NULL;
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int *p = NULL;
 
     if (p != NULL) {
@@ -2539,6 +2660,7 @@ int main(void) {
     } else {
         puts("no target");
     }
+
     return 0;
 }
 ```
@@ -2585,7 +2707,7 @@ void change_target(int *p) {
     *p = 99;
 }
 
-int main(void) {
+int main() {
     int a = 12;
 
     change_value(a);
@@ -2593,6 +2715,7 @@ int main(void) {
 
     change_target(&a);
     printf("after pointer: %d\n", a);
+
     return 0;
 }
 ```
@@ -2633,12 +2756,13 @@ void swap(int *pa, int *pb) {
     *pb = temp;
 }
 
-int main(void) {
+int main() {
     int a = 3;
     int b = 8;
 
     swap(&a, &b);
     printf("%d %d\n", a, b);
+
     return 0;
 }
 ```
@@ -2680,7 +2804,7 @@ if (scanf("%19s", name) == 1) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int arr[4] = {6, 12, 18, 24};
     int *p = &arr[0];
 
@@ -2689,6 +2813,7 @@ int main(void) {
 
     p++;
     printf("%d\n", *p);
+
     return 0;
 }
 ```
@@ -2808,7 +2933,7 @@ void add_one(int arr[], size_t n) {
     }
 }
 
-int main(void) {
+int main() {
     int arr[] = {7, 14, 21};
     size_t n = sizeof(arr) / sizeof(arr[0]);
 
@@ -2818,6 +2943,7 @@ int main(void) {
         printf("%d ", arr[i]);
     }
     putchar('\n');
+
     return 0;
 }
 ```
@@ -2872,7 +2998,7 @@ whole ─────→ 整个 a，从同一个起点覆盖这三个元素
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a[3] = {10, 20, 30};
     int *p = a;
     int (*whole)[3] = &a;
@@ -2919,7 +3045,7 @@ int *slots[3];
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a = 4;
     int b = 9;
     int c = 16;
@@ -2929,6 +3055,7 @@ int main(void) {
 
     *slots[1] = 25;
     printf("%d\n", b);
+
     return 0;
 }
 ```
@@ -2972,11 +3099,12 @@ int (*p)[3];
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int arr[3] = {4, 9, 16};
     int (*p)[3] = &arr;
 
     printf("%d\n", (*p)[1]);
+
     return 0;
 }
 ```
@@ -2995,17 +3123,15 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
-    int grid[2][3] = {
-        {1, 2, 3},
-        {4, 5, 6}
-    };
+int main() {
+    int grid[2][3] = {{1, 2, 3}, {4, 5, 6}};
 
     int (*row)[3] = grid;
 
     printf("%d\n", row[0][2]);
     printf("%d\n", row[1][0]);
     printf("%d\n", *(*(row + 1) + 2));
+
     return 0;
 }
 ```
@@ -3073,7 +3199,7 @@ void process(int (*grid)[3], size_t rows);
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int a = 7;
     int *p = &a;
     int **pp = &p;
@@ -3081,6 +3207,7 @@ int main(void) {
     **pp = 28;
 
     printf("%d %d %d\n", a, *p, **pp);
+
     return 0;
 }
 ```
@@ -3113,7 +3240,7 @@ void point_to(int **out, int *target) {
     *out = target;
 }
 
-int main(void) {
+int main() {
     int a = 7;
     int b = 28;
     int *p = &a;
@@ -3122,6 +3249,7 @@ int main(void) {
 
     printf("%d\n", *p);
     printf("%d\n", a);
+
     return 0;
 }
 ```
@@ -3193,7 +3321,7 @@ int *bad(void) {
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
+int main() {
     int *p = malloc(sizeof *p);
 
     if (p == NULL) {
@@ -3206,6 +3334,7 @@ int main(void) {
 
     free(p);
     p = NULL;
+
     return 0;
 }
 ```
@@ -3430,14 +3559,17 @@ Linux 或 macOS 下运行：
 先看普通参数：
 
 ```c
-void g(int x){
+#include <stdio.h>
+
+void g(int x) {
     x = 10;
 }
 
-int main(void){
+int main() {
     int a = 3;
     g(a);
-    printf("%d\n", a);  // 仍然是 3
+    printf("%d\n", a); // 仍然是 3
+
     return 0;
 }
 ```
@@ -3447,14 +3579,17 @@ int main(void){
 要修改原变量，可以把它的地址传进去：
 
 ```c
-void g(int *p){
+#include <stdio.h>
+
+void g(int *p) {
     *p = 10;
 }
 
-int main(void){
+int main() {
     int a = 3;
     g(&a);
-    printf("%d\n", a);  // 现在是 10
+    printf("%d\n", a); // 现在是 10
+
     return 0;
 }
 ```
@@ -3572,7 +3707,9 @@ double avg = (double)sum / n;
 本题也可以直接使用等价条件，完全不计算浮点平均值：
 
 ```c
-if((long long)a[i] * n > sum) (*cnt)++;
+if ((long long)a[i] * n > sum) {
+    (*cnt)++;
+}
 ```
 
 因为 `n > 0`，所以 `a[i] > sum / n` 在数学上等价于 `a[i] * n > sum`。这里转换成 `long long` 后再乘，避免先用 `int` 乘法溢出。初学时可先理解正文中的平均值写法。
@@ -3650,7 +3787,7 @@ double ans = 1;  // 连乘积的累积变量
 分母从 `n` 乘到 `2n-1`，两端都包含：
 
 ```c
-for(int i = n; i <= 2 * n - 1; i++){
+for (int i = n; i <= 2 * n - 1; i++) {
     ans *= i;
 }
 ```
@@ -4009,9 +4146,10 @@ void print_reverse(void) {
     putchar(ch);
 }
 
-int main(void) {
+int main() {
     print_reverse();
     putchar('\n');
+
     return 0;
 }
 ```
@@ -4053,7 +4191,7 @@ void print_base(long long x, int n) {
     }
 }
 
-int main(void) {
+int main() {
     long long x;
     int n;
 
@@ -4062,6 +4200,7 @@ int main(void) {
     }
     print_base(x, n);
     putchar('\n');
+
     return 0;
 }
 ```
@@ -4096,9 +4235,10 @@ void transform(void) {
     putchar(ch ^ ((1 << 4) - 1));
 }
 
-int main(void) {
+int main() {
     transform();
     putchar('\n');
+
     return 0;
 }
 ```
@@ -4161,12 +4301,13 @@ void hanoi(int n, char from, char spare, char to) {
     hanoi(n - 1, spare, from, to);
 }
 
-int main(void) {
+int main() {
     int n;
     if (scanf("%d", &n) != 1 || n < 1) {
         return 0;
     }
     hanoi(n, 'A', 'B', 'C');
+
     return 0;
 }
 ```
@@ -4248,7 +4389,7 @@ B->C
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     const unsigned int read_mask = 1u << 0;
     const unsigned int write_mask = 1u << 1;
     const unsigned int save_mask = 1u << 2;
@@ -4298,9 +4439,10 @@ unsigned int count_ones(unsigned int x) {
     return count;
 }
 
-int main(void) {
+int main() {
     printf("%u\n", count_ones(13u));
     printf("%u\n", count_ones(0u));
+
     return 0;
 }
 ```
@@ -4372,7 +4514,7 @@ void dfs(int i, int j) {
     }
 }
 
-int main(void) {
+int main() {
     while (scanf("%d%d", &n, &m) == 2) {
         for (int i = 0; i < n; i++) {
             if (scanf("%50s", grid[i]) != 1) {
@@ -4391,6 +4533,7 @@ int main(void) {
         }
         printf("%d\n", ans);
     }
+
     return 0;
 }
 ```
@@ -4433,7 +4576,7 @@ int dfs(int row, int col, char color) {
     return count;
 }
 
-int main(void) {
+int main() {
     for (int row = 0; row < 10; row++) {
         if (scanf("%10s", grid[row]) != 1) {
             return 0;
@@ -4457,6 +4600,7 @@ int main(void) {
         }
     }
     printf("%d\n", best);
+
     return 0;
 }
 ```
@@ -4648,15 +4792,23 @@ dfs(0, 0, 'A') 标记本格，count = 1
 #include <stdio.h>
 
 int isPrime(int n) {
-    if (n < 2) return 0;
-    for (int i = 2; i <= n / i; i++)
-        if (n % i == 0) return 0;
+    if (n < 2) {
+        return 0;
+    }
+    for (int i = 2; i <= n / i; i++) {
+        if (n % i == 0) {
+            return 0;
+        }
+    }
     return 1;
 }
 
 int isDesc(int n) {
-    for (int i = 2; i <= n / i; i++)
-        if (n % i == 0 && isPrime(i) && isPrime(n / i)) return 1;
+    for (int i = 2; i <= n / i; i++) {
+        if (n % i == 0 && isPrime(i) && isPrime(n / i)) {
+            return 1;
+        }
+    }
     return 0;
 }
 
@@ -4667,6 +4819,7 @@ int main() {
         scanf("%d", &n);
         puts(isDesc(n) ? "Yes" : "No");
     }
+
     return 0;
 }
 ```
@@ -4910,10 +5063,11 @@ static void swap(int *pa, int *pb) {
     *pa = *pb;
     *pb = t;
 }
-int main(void) {
+int main() {
     int a = 6, b = 9;
     swap(&a, &b);
     printf("%d %d\n", a, b);
+
     return 0;
 }
 ```
@@ -4958,8 +5112,9 @@ int main(void) {
 **解析** 第 i 对的下标之和为 `n-1`。十项有五对，左下标依次为 0、1、2、3、4。奇数项中间一格无需移动。若 n 是 `size_t` 且 n 小于 2，`n/2 - 1` 还会发生无符号回绕。
 
 ```c
-for (size_t i = 0; i < n/2; ++i)
+for (size_t i = 0; i < n / 2; i++) {
     swap(a + i, a + (n - 1 - i));
+}
 ```
 
 若改用首尾指针，先在 `n < 2` 时返回，再构造 `a + n - 1`，避免空数组时构造越界地址。
@@ -5014,9 +5169,9 @@ puts(ps);
 ```c
 #include <stdio.h>
 static void flip(int *img, size_t rows, size_t cols) {
-    for (size_t i = 0; i < rows; ++i) {
+    for (size_t i = 0; i < rows; i++) {
         int *row = img + i * cols;
-        for (size_t j = 0; j < cols / 2; ++j) {
+        for (size_t j = 0; j < cols / 2; j++) {
             size_t k = cols - 1 - j;
             int t = row[j];
             row[j] = row[k];
@@ -5024,11 +5179,20 @@ static void flip(int *img, size_t rows, size_t cols) {
         }
     }
 }
-int main(void) {
+int main() {
     int img[] = {1, 2, 3, 4, 5, 6};
     flip(img, 2, 3);
-    for (int i = 0; i < 6; ++i)
-        printf("%d%c", img[i], i % 3 == 2 ? '\n' : ' ');
+
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (j > 0) {
+                printf(" ");
+            }
+            printf("%d", img[i * 3 + j]);
+        }
+        printf("\n");
+    }
+
     return 0;
 }
 ```
@@ -5114,10 +5278,14 @@ const int *const fixed = scores + 1;
 
 static int append(int **data, size_t *len, size_t *cap, int value) {
     if (*len == *cap) {
-        if (*cap > SIZE_MAX / sizeof **data / 2) return 0;
+        if (*cap > SIZE_MAX / sizeof **data / 2) {
+            return 0;
+        }
         size_t next = *cap ? 2 * *cap : 2;
         int *tmp = realloc(*data, next * sizeof **data);
-        if (!tmp) return 0;
+        if (!tmp) {
+            return 0;
+        }
         *data = tmp;
         *cap = next;
     }
@@ -5125,11 +5293,11 @@ static int append(int **data, size_t *len, size_t *cap, int value) {
     ++*len;
     return 1;
 }
-int main(void) {
+int main() {
     int *scores = NULL;
     size_t len = 0, cap = 0;
     int input[] = {72, 91, 85};
-    for (size_t i = 0; i < 3; ++i) {
+    for (size_t i = 0; i < 3; i++) {
         if (!append(&scores, &len, &cap, input[i])) {
             free(scores);
             return 1;
@@ -5137,6 +5305,7 @@ int main(void) {
     }
     printf("%zu %zu %d\n", len, cap, scores[2]);
     free(scores);
+
     return 0;
 }
 ```
@@ -5163,8 +5332,12 @@ printf("%d\n", s[0]);
 
 ```c
 int *s = malloc(2 * sizeof *s);
-if (!s) return 1;
-for (int i = 0; i < 2; ++i) s[i] = 72;
+if (!s) {
+    return 1;
+}
+for (int i = 0; i < 2; i++) {
+    s[i] = 72;
+}
 printf("%d\n", s[0]);
 free(s);
 s = NULL;
@@ -5194,10 +5367,13 @@ s = NULL;
 
 ```c
 const char *books[] = {"Zoo", "Art", "Map"};
-for (size_t i = 0; i < 3; ++i) {
+for (size_t i = 0; i < 3; i++) {
     size_t best = i;
-    for (size_t j = i + 1; j < 3; ++j)
-        if (strcmp(books[j], books[best]) < 0) best = j;
+    for (size_t j = i + 1; j < 3; j++) {
+        if (strcmp(books[j], books[best]) < 0) {
+            best = j;
+        }
+    }
     const char *t = books[i];
     books[i] = books[best];
     books[best] = t;
@@ -5236,8 +5412,9 @@ for (size_t i = 0; i < 3; ++i) {
 
 ```c
 char s[10];
-if (scanf("%9s", s) == 1 && strcmp(s, "Hello") == 0)
+if (scanf("%9s", s) == 1 && strcmp(s, "Hello") == 0) {
     puts("match");
+}
 ```
 
 **解析** 9 个输入字符外还需一个结束符，`%9s` 限制本次读取的字符数。`&&` 短路保证读取失败后不比较。超长单词剩余部分仍留在输入流。如果题目要求整行、允许空格或必须拒绝过长输入，改用带长度检查的 `fgets`。数组定义后不能用 `s = "Hello"` 赋值，可在容量足够时复制内容。
@@ -5277,14 +5454,18 @@ static int by_title(const void *x, const void *y) {
     const char *const *b = y;
     return strcmp(*a, *b);
 }
-int main(void) {
+int main() {
     const char *books[] = {"Zoo", "Art", "Map"};
     size_t n = sizeof books / sizeof books[0];
     qsort(books, n, sizeof books[0], by_title);
     const char *key = "Map";
     const char **hit = bsearch(&key, books, n, sizeof books[0], by_title);
-    if (hit) printf("%td %s\n", hit - books, *hit);
-    else puts("not found");
+    if (hit) {
+        printf("%td %s\n", hit - books, *hit);
+    } else {
+        puts("not found");
+    }
+
     return 0;
 }
 ```
@@ -5302,22 +5483,34 @@ int main(void) {
 ```c
 #include <stdio.h>
 typedef double (*Op)(double, double);
-static double add(double a, double b) { return a + b; }
-static double sub(double a, double b) { return a - b; }
-static double mul(double a, double b) { return a * b; }
-static double divide(double a, double b) { return a / b; }
+static double add(double a, double b) {
+    return a + b;
+}
+static double sub(double a, double b) {
+    return a - b;
+}
+static double mul(double a, double b) {
+    return a * b;
+}
+static double divide(double a, double b) {
+    return a / b;
+}
 
-int main(void) {
+int main() {
     Op ops[] = {add, sub, mul, divide};
     int k;
     double a, b;
-    if (scanf("%d%lf%lf", &k, &a, &b) != 3) return 1;
-    if (k < 0 || (size_t)k >= sizeof ops / sizeof ops[0])
+    if (scanf("%d%lf%lf", &k, &a, &b) != 3) {
+        return 1;
+    }
+    if (k < 0 || (size_t)k >= sizeof ops / sizeof ops[0]) {
         puts("invalid");
-    else if (k == 3 && b == 0)
+    } else if (k == 3 && b == 0) {
         puts("zero divisor");
-    else
+    } else {
         printf("%g\n", ops[k](a, b));
+    }
+
     return 0;
 }
 ```

@@ -13,11 +13,13 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "web/site"
 TESTS = {
-    "verify.cjs": "visited: 671",
+    "verify.cjs": "visited: 676",
+    "verify-audit.cjs": "Audit checks passed:",
     "verify-loading.cjs": "Loading and interaction budgets passed",
     "verify-header.cjs": "Theme, navigation and backup round trip OK",
     "verify-c.cjs": "Clipboard round trips passed: 68",
     "verify-review.cjs": "Review checks passed:",
+    "verify-continuity.cjs": "Continuity checks passed:",
 }
 
 
@@ -51,6 +53,7 @@ def browser_checks(base):
 
 def main():
     subprocess.run(['node', str(ROOT / 'web/check-split.cjs')], check=True)
+    subprocess.run(['node', str(ROOT / 'web/compare-search.cjs'), str(ROOT / 'web/dist'), str(SITE)], check=True)
     before = manifest(SITE)
     chunks = json.loads((SITE / "perf-manifest.json").read_text(encoding="utf8"))
     for name, chunk in chunks.items():

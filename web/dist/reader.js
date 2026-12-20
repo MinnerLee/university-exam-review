@@ -27,6 +27,15 @@ function createReader(main, layout) {
   const wide = matchMedia('(min-width: 1200px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const targets = new Map();
+  const tools=document.createElement('div');
+  tools.className='reader-tools';
+
+  const progress=document.createElement('div');
+  progress.className='reading-progress';
+  progress.setAttribute('aria-hidden','true');
+  bar.append(progress);
+  let readingArticle;
+
   let outline, current, frame;
   const focusButton = document.createElement('button');
   focusButton.type = 'button';
@@ -50,6 +59,13 @@ function createReader(main, layout) {
   function track() {
     frame = 0;
     top.hidden = scrollY < Math.max(360, innerHeight * .7);
+    if(readingArticle){
+      const rect=readingArticle.getBoundingClientRect();
+      const line=bar.getBoundingClientRect().bottom;
+      const distance=rect.height-innerHeight+line;
+      progress.hidden=distance<innerHeight*.5;
+      if(!progress.hidden)progress.style.transform='scaleX('+Math.max(0,Math.min(1,(line-rect.top)/distance))+')';
+    }
     if (!targets.size) return;
     const line = bar.getBoundingClientRect().bottom + 56;
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
@@ -92,7 +108,14 @@ function createReader(main, layout) {
     markStudyBlocks(main);
     const reading = layout.classList.contains('is-reading');
     focusMode(reading && layout.classList.contains('is-focused'));
-    if (reading) main.querySelector('.page-head')?.prepend(focusButton);
+    readingArticle=base&&main.querySelector('article.article');
+    progress.hidden=true;
+    if(readingArticle){
+      tools.replaceChildren(makeReadingSize());
+      if(reading)tools.append(focusButton);
+      else focusButton.remove();
+      main.querySelector('.page-head')?.prepend(tools);
+    }
     if (!outline) return;
     outline.open = wide.matches;
     const nodes = new Map();

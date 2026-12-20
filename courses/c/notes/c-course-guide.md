@@ -9,8 +9,9 @@
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     puts("Hello, C!");
+
     return 0;
 }
 ```
@@ -98,7 +99,7 @@ gcc -std=c11 -Wall -Wextra -g hello.c -o hello.exe
 #include <stdio.h>
 #include <string.h>
 
-int main(void) {
+int main() {
     char line[102];
     while (fgets(line, sizeof line, stdin) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
@@ -120,16 +121,24 @@ int main(void) {
 #include <ctype.h>
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int ch;
     while ((ch = getchar()) != EOF && isdigit(ch)) {
-        if (putchar(ch) == EOF) return 1;
+        if (putchar(ch) == EOF) {
+            return 1;
+        }
     }
-    if (ch != EOF && ungetc(ch, stdin) == EOF) return 1;
-    if (putchar('|') == EOF) return 1;
+    if (ch != EOF && ungetc(ch, stdin) == EOF) {
+        return 1;
+    }
+    if (putchar('|') == EOF) {
+        return 1;
+    }
 
     while ((ch = getchar()) != EOF) {
-        if (putchar(ch) == EOF) return 1;
+        if (putchar(ch) == EOF) {
+            return 1;
+        }
     }
     return ferror(stdin) ? 1 : 0;
 }
@@ -261,9 +270,11 @@ C 的参数按值传递。给函数一个整数时它获得整数的副本；给
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
+int main() {
     int *values = malloc(2 * sizeof *values);
-    if (!values) return 1;
+    if (!values) {
+        return 1;
+    }
     values[0] = 4;
     values[1] = 8;
 
@@ -277,6 +288,7 @@ int main(void) {
     values[3] = 16;
     printf("%d %d %d %d\n", values[0], values[1], values[2], values[3]);
     free(values);
+
     return 0;
 }
 ```
@@ -307,17 +319,24 @@ typedef struct {
 static int compare(const void *left, const void *right) {
     const Item *a = left;
     const Item *b = right;
-    if (a->score != b->score)
+    if (a->score != b->score) {
         return a->score > b->score ? -1 : 1;
+    }
     return (a->id > b->id) - (a->id < b->id);
 }
 
-int main(void) {
+int main() {
     Item items[] = {{9, 70}, {2, 70}, {1, 69}, {5, 78}};
     size_t n = sizeof items / sizeof items[0];
     qsort(items, n, sizeof items[0], compare);
-    for (size_t i = 0; i < n; ++i)
-        printf("%d%c", items[i].id, i + 1 == n ? '\n' : ' ');
+    for (size_t i = 0; i < n; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%d", items[i].id);
+    }
+    printf("\n");
+
     return 0;
 }
 ```
@@ -356,15 +375,20 @@ C -->|商 1| D(["printBits(1) 输出 1"])
 #include <stdio.h>
 
 static void print_bits(unsigned n) {
-    if (n >= 2) print_bits(n / 2);
+    if (n >= 2) {
+        print_bits(n / 2);
+    }
     putchar('0' + (int)(n % 2));
 }
 
-int main(void) {
+int main() {
     unsigned n;
-    if (scanf("%u", &n) != 1) return 1;
+    if (scanf("%u", &n) != 1) {
+        return 1;
+    }
     print_bits(n);
     putchar('\n');
+
     return 0;
 }
 ```
@@ -395,14 +419,17 @@ D -->|步骤 7| J(["盘 1 A → C"])
 #include <stdio.h>
 
 static void move(int n, char from, char spare, char to) {
-    if (n == 0) return;
+    if (n == 0) {
+        return;
+    }
     move(n - 1, from, to, spare);
     printf("%d %c -> %c\n", n, from, to);
     move(n - 1, spare, from, to);
 }
 
-int main(void) {
+int main() {
     move(3, 'A', 'B', 'C');
+
     return 0;
 }
 ```
@@ -656,14 +683,14 @@ ASCII 用 7 位编码 128 个值，普通拉丁字母和数字属于其中。Uni
 
 ```c
 switch (who) {
-case 1:
-    putchar('A');
-    /* 故意继续执行 case 2 */
-case 2:
-    putchar('B');
-    break;
-default:
-    putchar('?');
+    case 1:
+        putchar('A');
+        /* 故意继续执行 case 2 */
+    case 2:
+        putchar('B');
+        break;
+    default:
+        putchar('?');
 }
 ```
 
@@ -690,17 +717,22 @@ default:
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
-    if (scanf("%d", &n) != 1 || n < 1 || n > 1000) return 1;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 1000) {
+        return 1;
+    }
 
     int count = 0;
-    for (int i = 1; i <= n; ++i) {
-        if (i % 4 != 0 || i % 6 == 0) continue;
+    for (int i = 1; i <= n; i++) {
+        if (i % 4 != 0 || i % 6 == 0) {
+            continue;
+        }
         printf("%d\n", i);
-        ++count;
+        count++;
     }
     printf("%d\n", count);
+
     return 0;
 }
 ```
@@ -883,16 +915,19 @@ A --> C["F(2) 再算一次"]
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     int n;
-    if (scanf("%d", &n) != 1 || n < 0 || n > 93) return 1;
+    if (scanf("%d", &n) != 1 || n < 0 || n > 93) {
+        return 1;
+    }
     unsigned long long prev = 0, curr = 1;
-    for (int i = 1; i < n; ++i) {
+    for (int i = 1; i < n; i++) {
         unsigned long long next = prev + curr;
         prev = curr;
         curr = next;
     }
     printf("%llu\n", n == 0 ? 0ULL : curr);
+
     return 0;
 }
 ```
@@ -973,17 +1008,20 @@ dfs(入口)
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     unsigned long n;
     unsigned long long k;
-    if (scanf("%lu%llu", &n, &k) != 2 ||
-        n == 0 || n > 1000000UL || k == 0) return 1;
+    if (scanf("%lu%llu", &n, &k) != 2 || n == 0 || n > 1000000UL || k == 0) {
+        return 1;
+    }
 
     unsigned long winner = 0;
-    for (unsigned long size = 2; size <= n; ++size)
+    for (unsigned long size = 2; size <= n; size++) {
         winner = (winner + (unsigned long)(k % size)) % size;
+    }
 
     printf("[%lu]\n", winner + 1);
+
     return 0;
 }
 ```
@@ -1021,16 +1059,23 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-int main(void) {
+int main() {
     long cases;
-    if (scanf("%ld", &cases) != 1 || cases < 1 || cases > 50000) return 1;
-    for (long i = 0; i < cases; ++i) {
+    if (scanf("%ld", &cases) != 1 || cases < 1 || cases > 50000) {
+        return 1;
+    }
+    for (long i = 0; i < cases; i++) {
         int h1, m1, h2, m2;
-        if (scanf("%d%d%d%d", &h1, &m1, &h2, &m2) != 4) return 1;
+        if (scanf("%d%d%d%d", &h1, &m1, &h2, &m2) != 4) {
+            return 1;
+        }
         int elapsed = 60 * (h2 - h1) + m2 - m1;
-        if (elapsed < 0) elapsed += 24 * 60;
+        if (elapsed < 0) {
+            elapsed += 24 * 60;
+        }
         printf("%d\n", elapsed);
     }
+
     return 0;
 }
 ```
@@ -1154,15 +1199,21 @@ int main(void) {
 ```c
 #include <stddef.h>
 
-void merge_sorted(const int a[], size_t m, const int b[], size_t n, int out[])
-{
+void merge_sorted(const int a[], size_t m, const int b[], size_t n, int out[]) {
     size_t i = 0, j = 0, k = 0;
     while (i < m && j < n) {
-        if (a[i] <= b[j]) out[k++] = a[i++];
-        else out[k++] = b[j++];
+        if (a[i] <= b[j]) {
+            out[k++] = a[i++];
+        } else {
+            out[k++] = b[j++];
+        }
     }
-    while (i < m) out[k++] = a[i++];
-    while (j < n) out[k++] = b[j++];
+    while (i < m) {
+        out[k++] = a[i++];
+    }
+    while (j < n) {
+        out[k++] = b[j++];
+    }
 }
 ```
 
@@ -1229,26 +1280,29 @@ main
 #include <stdbool.h>
 #include <stddef.h>
 
-static bool can_place(const int x[], size_t n, size_t m, int distance)
-{
+static bool can_place(const int x[], size_t n, size_t m, int distance) {
     size_t placed = 1;
     int prev = x[0];
-    for (size_t i = 1; i < n; ++i) {
+    for (size_t i = 1; i < n; i++) {
         if (x[i] - prev >= distance) {
             prev = x[i];
-            if (++placed == m) return true;
+            if (++placed == m) {
+                return true;
+            }
         }
     }
     return false;
 }
 
-int max_min_distance(const int x[], size_t n, size_t m)
-{
+int max_min_distance(const int x[], size_t n, size_t m) {
     int low = 0, high = x[n - 1] - x[0];
     while (low < high) {
         int mid = low + (high - low + 1) / 2;
-        if (can_place(x, n, m, mid)) low = mid;
-        else high = mid - 1;
+        if (can_place(x, n, m, mid)) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
     }
     return low;
 }
@@ -1280,9 +1334,10 @@ min_from(0) 处理 [4,2,7]
 #include <stddef.h>
 
 /* a is nonempty and i is in [0, n). */
-int suffix_min(const int a[], size_t n, size_t i)
-{
-    if (i == n - 1) return a[i];
+int suffix_min(const int a[], size_t n, size_t i) {
+    if (i == n - 1) {
+        return a[i];
+    }
     int next_min = suffix_min(a, n, i + 1);
     return a[i] < next_min ? a[i] : next_min;
 }

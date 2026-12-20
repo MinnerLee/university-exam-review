@@ -66,7 +66,7 @@ ENV = {
     "diff": sp.diff, "at": lambda expr, symbol, value: expr.subs(symbol, value),
     "tr": sp.trace, "sqrt": sp.sqrt, "R": sp.Rational, "factor": sp.factor,
     "simp": sp.simplify, "cert": cert, "F": sp.FiniteSet, "iv": sp.Interval.open,
-    "oo": sp.oo, "t": t, "x": x, "y": y, "z": z, "a": a, "b": b, "c": c, "d": d, "n": n,
+    "oo": sp.oo, "u": sp.Symbol("u", real=True), "v": sp.Symbol("v", real=True), "t": t, "x": x, "y": y, "z": z, "a": a, "b": b, "c": c, "d": d, "n": n,
 }
 
 

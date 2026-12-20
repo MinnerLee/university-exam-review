@@ -115,3 +115,12 @@
   .course-c .pattern-group > header h2 { padding-inline-start: .6em; border-inline-start: 3px solid var(--meta-olive); }
   .course-c .exam-answer-area { border-block-start: 3px solid var(--meta-olive); }
 }
+
+.open-all-search{display:inline-flex;padding:8px 0;color:var(--primary);font-size:14px}
+
+@media screen{
+  .course-c .article>.reading-size{float:right;margin:0 0 10px 12px}
+  .course-c .article:has(.reading-size) h1{clear:right}
+  .course-c .article-body{font-size:calc(1rem * var(--reading-scale,1));line-height:1.85}
+  .course-c .article-body pre{font-size:calc(.88rem * var(--reading-scale,1));overscroll-behavior-inline:contain;scrollbar-width:thin}
+}

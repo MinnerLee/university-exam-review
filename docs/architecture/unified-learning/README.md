@@ -64,7 +64,7 @@ Frontmatter 用 `---` 包裹严格 JSON，正文保留 Markdown、TeX 和代码�
 <!-- block:model -->
 设 `p` 指向数组的第二个元素。
 <!-- block:example -->
-若 `int a[]={2,5,8}; int *p=a+1;`，读取 `p[1]` 得到什么？
+若 `int a[] = {2, 5, 8}; int *p = a + 1;`，读取 `p[1]` 得到什么？
 <!-- block:reasoning -->
 `p+1` 指向 `a[2]`，值为 8。
 <!-- block:warning -->

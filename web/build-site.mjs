@@ -1,4 +1,4 @@
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync,
   renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ const cDocs = path.join(root, 'courses', 'c', 'docs');
 const output = path.join(web, 'site');
 const options = { cwd: root, stdio: 'inherit' };
 
-execFileSync(process.execPath, [path.join(web, 'build.mjs')], options);
+const {subjectAssets}=await import('./build.mjs');
 if (!process.argv.includes('--reuse-c-assets')) execSync('npm --prefix courses/c/scripts run build', options);
 
 function replaceOnce(html, marker, replacement, filename) {
@@ -109,7 +109,8 @@ try {
       .replace(original, bar)
       .replace('src="assets/scripts/preferences.js"', 'src="assets/scripts/preferences.js?v=course-header"')
       .replace(/<title>(.*?)C 语言复习手册<\/title>/, '<title>$1C 语言 · MinnerLee 的课程复习簿</title>')
-      .replace('<option value="all">全站</option>', '<option value="all">全部 C 语言章节</option>');
+      .replace('<option value="all">全站</option>', '<option value="all">全部 C 语言章节</option>')
+      .replace('<div id="search-results" class="search-results"', '<a class="open-all-search" href="../index.html#home?search=all">搜索三科笔记与例题 ↗</a><div id="search-results" class="search-results"');
     for (const script of linkScripts) {
       const version = script === 'app.js' ? 'course-guide' : 'course-links';
       html = html.replace(`src="assets/scripts/${script}"`, `src="assets/scripts/${script}?v=${version}"`);
@@ -120,15 +121,18 @@ try {
   // Ordinary scripts work under file:// too. Resolve cache keys from the final bytes.
   const hashed=file=>file+'?v='+createHash('sha256').update(readFileSync(path.join(bundle,file))).digest('hex').slice(0,12);
   const index=readFileSync(indexFile,'utf8');
-  const scripts=[...index.matchAll(/<script defer src="([^"?]+\.js)[^"]*"><\/script>/g)].map(m=>m[1]);
-  const packs=scripts.slice(0,scripts.indexOf('subject-storage.js')).filter(n=>n!=='subjects.js');
   const groups={};
-  for(const id of ['calculus','linalg']){
-    const selected=packs.filter(n=>n.includes('linalg')===(id==='linalg'));
-    groups[id]=[...selected,'subject-'+id+'.js'].map(hashed);
+  const packs=new Set(['paper-answer-pages.js','subjects.js']);
+  for(const [id,assets] of Object.entries(subjectAssets)){
+    const selected=[...assets,'subject-'+id+'.js'];
+    for(const file of selected)packs.add(file);
+    if(id==='calculus')selected.push('paper-answer-pages.js');
+    groups[id]=selected.map(hashed);
   }
   const counts=Object.fromEntries(['calculus','linalg','c'].map(id=>[id,site.catalog.questions.filter(q=>q.course===id).length]));
-  site.summary.c={ids:site.catalog.questions.filter(q=>q.course==='c').map(q=>q.id)};
+  for(const id of Object.keys(counts)){
+    (site.summary[id]??={}).ids=site.catalog.questions.filter(q=>q.course===id).map(q=>q.id);
+  }
   const catalogFile=path.join(bundle,'course-index.js');
   writeFileSync(catalogFile,readFileSync(catalogFile,'utf8')+
     'globalThis.coursePacks='+JSON.stringify(groups)+';\nglobalThis.practiceTotals='+JSON.stringify(counts)+';globalThis.courseOverview='+JSON.stringify(site.summary)+';\n');
@@ -143,6 +147,7 @@ try {
     for(const ref of refs)text=text.replaceAll("'"+ref+"'","'"+hashed(ref)+"'");
     writeFileSync(dest,text);
   };
+  versioned('learn.html',['learn-calculus.js','learn-linalg.js','learn-c.js']);
   versioned('learn.js',['custom-quiz-bank.js','custom-quiz-linalg.js','learn-calculus.js','learn-linalg.js','learn-c.js']);
   versioned('c-lab.js',['c-toolchain.js']);
   for(const folder of ['','c']){
@@ -154,7 +159,7 @@ try {
   }
   // Only discard superseded copies in this build's temporary staging directory.
   if(!legacy){
-    for(const file of [...packs,'subject-calculus.js','subject-linalg.js','subjects.js']){
+    for(const file of packs){
       if(file!=='paper-answer-pages.js'&&path.basename(file)===file)unlinkSync(path.join(bundle,file));
     }
   }

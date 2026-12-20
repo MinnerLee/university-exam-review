@@ -57,7 +57,7 @@ const items = questions.map(question => ({
   search: normalize([question.title, question.prompt, question.paper?.title, question.location].filter(Boolean).join(' ')),
   points: question.points ?? question.paperQuestion?.score ?? (question.paper?.id === 'mid26' && question.type === 'choice' ? 2 : 1),
   ...(question.manual ? { manual: true } : {}),
-  answers: question.type === 'blank' ? (question.choices ?? []).map(value => normalize(value.replace(/[ \t]+/g, ''))) :
+  answers: question.manual ? [] : question.type === 'blank' ? (question.choices ?? []).map(value => normalize(value.replace(/[ \t]+/g, ''))) :
     ['choice', 'judge'].includes(question.type) && Number.isInteger(question.correct) &&
       question.correct >= 0 && question.correct < question.choices.length ? [String(question.correct)] : []
 }));

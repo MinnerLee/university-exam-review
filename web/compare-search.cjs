@@ -21,7 +21,20 @@ async function compare(browser,root){
       const start=performance.now();
       await updateSearch();
       if(run)times.push(performance.now()-start);
-      else snapshots.push([searchEntries.map(e=>e.context.subject.id+'/'+e.entry.id),searchResults.innerHTML]);
+      else {
+        // Compare the same two courses. The combined site interleaves additional C hits.
+        const mixed=searchEntries;
+        const keys=entries=>entries.map(e=>e.context.subject.id+'/'+e.entry.id);
+        if(globalThis.courseFinder){
+          if(new Set(keys(mixed)).size!==mixed.length)throw Error('Duplicate result for '+term);
+          searchEntries=mixed.filter(e=>e.context.subject.id!=='c');
+          searchResults.replaceChildren();
+          searchShown=0;
+          showSearchPage();
+        }
+        snapshots.push([keys(searchEntries),searchResults.innerHTML]);
+        searchEntries=mixed;
+      }
     }
     return {snapshots,times};
   },terms);
@@ -38,6 +51,6 @@ async function compare(browser,root){
      assert.deepEqual(after[i][0],before[i][0],terms[i]+' order');
      assert.equal(after[i][1],before[i][1],terms[i]+' first page');
    }
-   console.log('Search parity passed',terms.length,'queries');
+   console.log('Math search parity passed',terms.length,'queries');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

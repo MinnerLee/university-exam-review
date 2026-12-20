@@ -1,5 +1,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.backup-panel{margin-top:20px;padding:15px 2px;border-top:1px solid var(--line);font-size:14px}
+.backup-panel label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:40px}
+#include-drafts{min-height:0;width:17px;height:17px;margin:0;flex:none;accent-color:var(--primary)}
 #export-study,#import-study{margin-top:10px;width:100%}
 #import-status{font-size:13px;color:var(--muted)}
 #card,.filters input{scroll-margin-top:120px}
@@ -71,6 +74,17 @@ pre span:hover{background:var(--panel-active)}
 .given-code.numbered pre span{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:4ch;text-indent:-4ch}
 .given-code.numbered pre span+span{margin-top:.7em}
 .plain{white-space:pre-wrap}
+.prompt-field{margin:1em 0;padding-top:.65em;border-top:1px solid var(--line);font-size:.94em;line-height:1.75}
+.prompt-field h3{margin:0 0 .3em;font-size:.92em;color:var(--muted);font-weight:650}
+.prompt-field:has(.snippet){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+.prompt-field .snippet{display:contents}
+.prompt-field .snippet pre{grid-column:1/-1;min-width:0;margin:.25em 0}
+.prompt-field .snippet pre span{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:3ch;text-indent:-3ch}
+#card .prompt-field .snippet button{margin:0;min-height:36px}
+@media(max-width:600px){
+  .prompt-field .snippet pre span{white-space:normal}
+  .prompt-field .snippet pre span+span{padding-left:5ch}
+}
 h3,summary{font-size:15px;font-weight:650}
 details h3{margin-bottom:6px}
 article details{padding:13px 0;border-top:1px solid var(--line-soft)}
@@ -114,4 +128,47 @@ footer{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
 .choice:has(input:checked):not(.wrong,.correct){border-color:var(--primary);background:var(--panel-soft)}
 .choice:focus-within{outline:2px solid var(--primary)}
 .choice strong{font-size:13px;margin-left:auto;min-width:3em}
-#verdict,#notice{scroll-margin-top:128px}
+#verdict,#notice,#conflict,#storage-warning{scroll-margin-top:128px}
+#card[aria-busy=true]{opacity:.38}
+#conflict,#storage-warning{overflow-wrap:anywhere}
+
+.study-path {margin-block:1em;padding:.7em 1em;background:var(--panel-soft);border-radius:10px;overflow-wrap:anywhere}
+.study-path p {margin:.45em 0}
+.study-path strong {margin-right:.5em}
+.study-path summary {cursor:pointer}
+@media print { .study-path, .snippet button {display:none} }
+
+@media screen{
+  #card .prompt{font-size:calc(17px * var(--reading-scale,1))}
+  #card :is(.brief,.choice,.solution,.answer .block){font-size:calc(16px * var(--reading-scale,1))}
+  #card :is(.snippet pre,.answer pre){font-size:calc(14px * var(--reading-scale,1))}
+}
+#card :is(.katex-display,.wide,pre){overscroll-behavior-inline:contain;scrollbar-color:var(--line-strong) transparent}
+#card :is(.prompt,.solution,.plain,.choice){overflow-wrap:anywhere}
+#card :is(.prompt,.solution,.choice) .katex .base{overflow-wrap:normal}
+#card .choice{cursor:pointer;border-radius:10px;border:1px solid var(--line);transition:background .15s,border-color .15s}
+#card .choice:has(input:enabled:checked){background:var(--panel-soft);border-color:var(--primary)}
+#card .choice:is(.correct,.wrong){border-color:currentColor}
+#card .choice:has(input:disabled){cursor:default}
+#card input[type=radio]{accent-color:var(--primary);flex:none}
+#queue-note button{margin-left:6px;min-height:34px}
+#card :is(button,summary,textarea):focus-visible{scroll-margin-top:130px}
+@media(max-width:650px){
+  main>.line:first-child>.row{flex-basis:100%}
+  .filters input,textarea#response{font-size:16px}
+  .choice strong{font-size:12px}
+  .tools button,article summary,.meta button{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){#card .choice{transition:none}}
+
+#edit-filters{display:none}
+@media(max-width:760px){
+  #edit-filters{display:inline-flex;align-items:center;min-height:36px;margin-left:auto}
+  #card .meta #marks:empty{display:none}
+  #card .meta{gap:2px 6px}
+  #card .meta:first-child{font-size:12px}
+  #card :is(h2,h3){overflow-wrap:anywhere}
+  #card h2{margin-top:10px}
+  #card .choice:is(.correct,.wrong){flex-wrap:wrap}
+  #card .choice:is(.correct,.wrong) div{max-width:calc(100% - 3.5rem)}
+}

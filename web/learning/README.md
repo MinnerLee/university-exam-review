@@ -8,19 +8,22 @@
 |---|---:|---:|---|
 | 数学分析 | 47 | 300 | `custom-quiz-data.json`、`methods.tsv` |
 | 线性代数 | 40 | 100 | `linalg-custom-quiz-data.json`、`linalg.tsv` |
-| C 语言 | 30 | 271 | C 站生成题库、题型复习映射和题解 |
+| C 语言 | 30 | 276 | C 站生成题库、题型复习映射和题解 |
 
-数学 TSV 每行依次为笔记 ID、短标题、提示、方法、易错点。前三步提示按考点复用，完整答案与解法来自每道原题。C 站从已有题型映射读取方法和关联题，同题可按多个关联知识点找到，章节按主归属统计。尚未关联题型的两套期末回忆卷保留在 C 语言随堂测验的原卷入口，缺题位不计入专项练习。修改题量后需检查 `verify.cjs` 中的预期数量。
+数学 TSV 每行依次为笔记 ID、短标题、提示、方法、易错点。题级提示优先读取 `question-hints.json`，缺省时复用考点提示，完整答案与解法来自每道原题。C 站从已有题型映射读取方法和关联题，同题可按多个关联知识点找到，章节按主归属统计。尚未关联题型的两套期末回忆卷保留在 C 语言随堂测验的原卷入口，缺题位不计入专项练习。修改题量后需检查 `verify.cjs` 中的预期数量。
 
-- 选择、判断题自动核对。填空、证明等主观题核对答案后自评。C 编程实训可在浏览器中运行，也保留手动核对和自评。
+- 一般选择、判断题自动核对。期中 2-10 保留原文，核对两种解释后自评。填空、证明等主观题核对答案后自评。C 编程实训可在浏览器中运行，也保留手动核对和自评。
 - 阅读模式展开讲解。自测模式点击提示或直接看解析都会给本轮记上辅助标记，重新作答后清除本轮标记。借助提示答对不会解除旧错题。选项顺序随新作答重排，刷新保留同一份草稿。
 - 侧栏显示手动掌握单元数和未订正题数。手动待复习与自动到期是两项独立条件。筛选应用于选题时，提交后保留当前题供复盘，再次筛选刷新范围。
-- 进度在当前浏览器保存，键以 `minner:learning:v1:` 开头，区分课程、题目、单元、草稿。首次访问可读取同源下已有数学题进度和 C 题型掌握、错题集合，不回写原键。不同浏览器、不同离线文件路径或在线地址不保证共享进度。从「章节与进度」导出 JSON，再到另一浏览器或地址手动导入。导入仅补充未记录的题目和单元状态，不包含草稿。
+- 进度在当前浏览器保存，键以 `minner:learning:v1:` 开头，区分课程、题目、单元、草稿。首次访问可读取同源下已有数学题进度和 C 题型掌握、错题集合，不回写原键。不同浏览器、不同离线文件路径或在线地址不保证共享进度。从「章节与进度」导出 JSON，再到另一浏览器或地址手动导入。导入只补充缺失的记录。
+- 默认备份沿用 `minner-study-1`，只含专项进度。勾选「同时导出未完成的作答」会生成 `minner-study-2`，包含未完成的选择、手写答案、代码与测试输入。请妥善保管。两种格式都不含随堂、整卷成绩或检索词。导入上限为 16 MiB。新版可读两种文件，旧版请使用只含进度的文件。
+- 导入前核对课程、题号、题干、选项和排列，跳过已有进度、已作答草稿和不匹配的题目。导入前会提示数量。若中途失败，页面尝试还原本次写入，并提示是否还原成功。通过「练习状态 → 未完成作答」可逐题检查恢复结果。
+- 题号和章节可随链接分享。搜索词、练习状态和错题筛选保存在当前浏览器。首页接着练会优先找未完成的答案。两页同时编辑同一题时，请先保留自己的答案，再决定是否读取其他页的版本。
 - 可直达 `learn.html#course=linalg&id=LA-001`、`learn.html#course=c&unit=matrix-pointer`。旧版带 `subject` 的链接依然定位到对应科目。未指定科目或题号时默认进入数学分析。搜索、抽题和章节进度限定在所选科目。
 
 ## C 语言编程实训
 
-进入「专项练习 → C 语言 → 编程实训」，或打开 `web/site/learn.html#course=c&kind=lab`。68 道题共 101 组公开样例。原来 16 题有样例，另 52 题的补充样例存放在 `c-lab/examples.json`，另有 6 道函数题的 14 组边界输入在 `c-lab/boundaries.json`。额外 4 个函数测试主程序在 `drivers.mjs`。这些题仍计入原有的 271 题。
+进入「专项练习 → C 语言 → 编程实训」，或打开 `web/site/learn.html#course=c&kind=lab`。68 道题共 101 组公开样例。原来 16 题有样例，另 52 题的补充样例存放在 `c-lab/examples.json`，另有 6 道函数题的 14 组边界输入在 `c-lab/boundaries.json`。3 个函数测试主程序在 `drivers.mjs`。双计分题复用 `exam-content.js` 中的输入检查。实训题包含在 276 道专项题内。
 
 - 自测模式保留代码和标准输入，阅读模式可试改参考代码，改动仅在本页暂存。Ctrl / ⌘ + Enter 使用当前输入运行。非空输入末尾缺少换行时自动补齐。函数题可以直接写函数定义，测试主程序可展开查看。
 - 「检查全部样例」逐组重新实例化程序。Rust 检查退出码和标准输出，统一 CRLF 和 LF，允许末尾差一个换行，保留行内空格与空行。通过后先查看解析并自评。仅通过样例不会移除错题。公开样例通过只说明这些输入的结果相符，仍须检查边界条件和未定义行为。
@@ -51,9 +54,13 @@ node web/learning/verify.cjs
 node web/learning/verify-header.cjs
 node web/learning/verify-c.cjs
 node web/learning/verify-review.cjs
+node web/learning/verify-audit.cjs
+node web/learning/verify-loading.cjs
+node web/learning/verify-continuity.cjs
+node web/learning/verify-layout.cjs
 ```
 
-最后四步需 Playwright 和 Chromium，也可以设置环境变量 `PLAYWRIGHT_MODULE` 和 `CHROME_BIN` 指向已安装的模块与浏览器。测试运行在隔离的浏览器上下文中，覆盖三科入口、辅助答对、独立订正、按科目筛选、草稿和 320 px 全题库渲染。检查渲染与数据结构不等同于逐题验算数学结论。
+上述浏览器测试需 Playwright 和 Chromium，也可以设置环境变量 `PLAYWRIGHT_MODULE` 和 `CHROME_BIN` 指向已安装的模块与浏览器。测试运行在隔离的浏览器上下文中，覆盖三科入口、辅助答对、独立订正、按科目筛选、草稿和 320 px 全题库渲染。检查渲染与数据结构不等同于逐题验算数学结论。
 
 构建适配器 `build.mjs` 读取仓库中受信任的预生成脚本和原始 JSON。Rust 校验整个 Catalog 并在发布目录替换前核对命中数量。`bridge.js` 在浏览器和 Node 共用 WebAssembly，操作 0 载入索引，1 查询公开字段，2 更新复习状态，3 校验导入的记录，4 比对程序输出，5 生成分步演示。主题、公式与 C 站资源随统一站点构建，单独的 `web/dist` 只提供数学原站。
 
@@ -75,4 +82,4 @@ cargo run --locked --manifest-path crates/review-engine/Cargo.toml --bin review-
 
 `web/calculus-ids.json` 和 `web/linalg-ids.json` 分别登记稳定 ID 和题干 SHA-256。调整显示顺序无需更改登记。新增题须分配未使用的 ID，并登记该题干指纹。退役 ID 保留为 `retired`，不再分配。改变题意时须先审阅记录迁移，更新 `check-identities.py` 基线并在变更说明中明确旧 ID 的处理。`question-hints.json` 按题号覆盖三级提示中的思路、关键一步和易错点，无覆盖时沿用单元方法。
 
-在仓库根目录运行 `python web/check-identities.py`、两份题库验证脚本和统一构建，再运行 `python web/check-package.py`。它把本次 `web/site` 打包并解压，在断网 Chromium 和本机 HTTP 子目录下各跑四套测试，校验文件 SHA-256，全部通过后输出 `review-offline.zip` 与 `review-sha256.json`。Pages 使用同次构建的 `web/site`。GitHub Actions 的 `static-check.yml` 只校验并归档，正式发布需另行操作。浏览器测试覆盖模拟移动视口，不等同于真机、Edge、Safari 或读屏器实测。
+在仓库根目录运行 `python web/check-identities.py`、两份题库验证脚本和统一构建，再运行 `python web/check-package.py`。它把本次 `web/site` 打包并解压，在断网 Chromium 和本机 HTTP 子目录下各跑七套测试，校验文件 SHA-256，全部通过后输出 `review-offline.zip` 与 `review-sha256.json`。Pages 使用同次构建的 `web/site`。另可运行 `node web/learning/verify-layout.cjs` 检查 15 个页面在不同主题和宽度下的排版。GitHub Actions 的 `static-check.yml` 只校验并归档，正式发布需另行操作。浏览器测试覆盖模拟移动视口，不等同于真机、Edge、Safari 或读屏器实测。

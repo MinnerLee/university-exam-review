@@ -209,8 +209,10 @@ async function drawRoute() {
   const sections = chapter?.sections ?? catalogSections;
   if (active !== visibleChapter || active === 'home') drawSidebar(active, activeGroup);
   if (active !== visibleChapter) {
-    if (chapter) drawChapter(chapter);
-    else drawCatalog();
+    if (chapter) {
+      drawChapter(chapter);
+      if(globalThis.makeReadingSize)main.querySelector('.article')?.prepend(makeReadingSize());
+    } else drawCatalog();
     outline.innerHTML = `<div class="outline-label">本页内容</div><nav>${outlineLinks(active, sections)}</nav>`;
     visibleChapter = active;
   }

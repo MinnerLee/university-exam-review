@@ -13,10 +13,12 @@
 <!-- block:example -->
 ```c
 #include <stdio.h>
-int main(void) {
+
+int main() {
     int a[] = {2, 5, 8};
     int *p = a + 1;
     printf("%d", p[1]);
+
     return 0;
 }
 ```

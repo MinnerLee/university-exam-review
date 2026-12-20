@@ -1,0 +1,100 @@
+[
+  {
+    "course": "calculus",
+    "unitId": "basic-limits",
+    "prerequisiteIds": [
+      "estimates"
+    ],
+    "relatedUnitIds": [
+      "taylor-methods"
+    ],
+    "workedExampleId": "custom-basic-limits-02",
+    "diagnosticIds": [
+      "custom-basic-limits-01",
+      "custom-basic-limits-03"
+    ],
+    "misconception": "先检查左右极限与定义域。相减时若一阶项抵消，继续找首个有贡献的项。"
+  },
+  {
+    "course": "calculus",
+    "unitId": "textbook-integral-apps",
+    "prerequisiteIds": [
+      "differentiation",
+      "fundamental-integral-theorem"
+    ],
+    "relatedUnitIds": [
+      "curves"
+    ],
+    "workedExampleId": "custom-textbook-integral-apps-03",
+    "diagnosticIds": [
+      "custom-textbook-integral-apps-07",
+      "custom-textbook-integral-apps-11",
+      "custom-textbook-integral-apps-02"
+    ],
+    "misconception": "先判断要累加的是长度、面积还是体积，再画出对应微元。"
+  },
+  {
+    "course": "linalg",
+    "unitId": "part-53",
+    "prerequisiteIds": [
+      "part-51"
+    ],
+    "relatedUnitIds": [
+      "part-42"
+    ],
+    "workedExampleId": "LA-063",
+    "diagnosticIds": [
+      "LA-064",
+      "LA-062"
+    ],
+    "misconception": "先看数域内能否分裂，再看各特征空间的维数之和。"
+  },
+  {
+    "course": "linalg",
+    "unitId": "quadratic-definiteness",
+    "prerequisiteIds": [
+      "part-61"
+    ],
+    "relatedUnitIds": [
+      "part-53"
+    ],
+    "workedExampleId": "LA-075",
+    "diagnosticIds": [
+      "LA-077",
+      "LA-076"
+    ],
+    "misconception": "主子式适合直接判定。遇到矩阵乘积，先试着改写二次型。"
+  },
+  {
+    "course": "c",
+    "unitId": "pointer-decls",
+    "prerequisiteIds": [
+      "compact-array"
+    ],
+    "relatedUnitIds": [
+      "lifetime"
+    ],
+    "workedExampleId": "array-conversion",
+    "diagnosticIds": [
+      "one-past",
+      "const-pointer"
+    ],
+    "misconception": "先写出指针指向的对象类型，再判断步长和可访问范围。"
+  },
+  {
+    "course": "c",
+    "unitId": "matrix-pointer",
+    "prerequisiteIds": [
+      "pointer-decls",
+      "functions-stack"
+    ],
+    "relatedUnitIds": [
+      "lifetime"
+    ],
+    "workedExampleId": "row-pointer",
+    "diagnosticIds": [
+      "parameter-row"
+    ],
+    "misconception": "把一行当作一个元素，检查形参调整后保留的列数。"
+  }
+]

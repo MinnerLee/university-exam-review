@@ -125,6 +125,8 @@ pub struct Question {
     pub source: String,
     pub prompt: String,
     pub options: Vec<String>,
+    #[serde(default)]
+    pub disputed: bool,
     pub explanation: Explanation,
 }
 
@@ -256,9 +258,13 @@ impl Catalog {
                     } else {
                         (2..=8).contains(&n)
                     }) && unique(&q.options)
-                        && q.options.contains(&e.answer)
+                        && if q.disputed {
+                            q.kind == Kind::Choice && !q.options.contains(&e.answer)
+                        } else {
+                            q.options.contains(&e.answer)
+                        }
                 }
-                _ => q.options.is_empty(),
+                _ => !q.disputed && q.options.is_empty(),
             };
             if q.schema != 1
                 || !slug(&q.id)

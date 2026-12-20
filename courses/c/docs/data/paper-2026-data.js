@@ -41,7 +41,7 @@ const autumn2026Paper = {
         stem: '设 x = 0，下列哪个表达式能够正常求值，且值为假？',
         choices: ['10 / x > 2 && x != 0', 'x != 0 || 10 / x > 2', 'x == 0 || 10 / x > 2', 'x != 0 && 10 / x > 2'],
         correct: 3,
-        answer: 'D 的左侧为假，&& 跳过右侧，整个表达式为假。C 左侧为真，|| 跳过右侧，结果为真。A 和 B 都会计算 10 / x，整数除以零的行为未定义。'
+        answer: 'x != 0 && 10 / x > 2 左侧为假，&& 跳过除法，结果为假。x == 0 || 10 / x > 2 左侧为真，|| 跳过除法，结果为真。10 / x > 2 && x != 0 先做除法；x != 0 || 10 / x > 2 的左侧为假，也必须做除法。两者都会触发整数除零，行为未定义，不能判为假。'
       },
       {
         id: '2-5', topic: 'algorithms', title: '算法的性质',
@@ -98,8 +98,9 @@ const autumn2026Paper = {
         id: '2-10', topic: 'algorithms', title: '计算机组成与程序设计',
         stem: '判断以下四个叙述，有几个不正确？\n（1）冯·诺依曼计算机由输入设备、输出设备、内存、外存和 CPU 五个部件组成。\n（2）按照结构化程序设计的基本原则，应减少在循环中使用 break。\n（3）按照子程序设计原则，一个函数实现的功能应尽可能多。\n（4）只要解空间的取值范围有界，就可以采用穷举算法求解。',
         choices: ['1', '2', '3', '4'],
-        correct: 1,
-        answer: '按课内有限离散候选的语境，参考答案为 B。（1）经典五部件为运算器、控制器、存储器、输入设备、输出设备。（2）是结构化设计中减少额外出口的常见建议。（3）函数宜职责集中。（4）穷举需要能够逐个列出有限候选并判断。在有限整数范围内可以这样做。若把“有界”按一般数学含义理解，有界实数区间也含无穷多个数，此时（4）也不成立，结果为 C。'
+        manual: true, legacyCorrect: 1,
+        disputedAnswer: '按有限可枚举的课堂约定为 2，按一般有界集合理解为 3。',
+        answer: '按课堂约定，若候选有限、可枚举且可判定，有 2 个错误。（1）经典五部件为运算器、控制器、存储器、输入设备、输出设备。（2）是结构化设计中减少额外出口的常见建议。（3）函数宜职责集中。（4）穷举需要能够逐个列出有限候选并判断。在有限整数范围内可以这样做。若把“有界”按一般数学含义理解，有界实数区间也含无穷多个数，此时（4）也不成立，共有 3 个错误。核对你的假设后自评。'
       }
     ] },
     { title: '函数题', questions: [
@@ -113,10 +114,11 @@ const autumn2026Paper = {
 
 int integerConcatenation(int a, int b, int n);
 
-int main(void) {
+int main() {
     int n, a, b;
     scanf("%d%d%d", &n, &a, &b);
     printf("%d\n", integerConcatenation(a, b, n));
+
     return 0;
 }
 
@@ -128,17 +130,18 @@ int main(void) {
 
 int integerConcatenation(int a, int b, int n) {
     int base = 1;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         base *= 10;
     }
     return (a % base) * base + b / base;
 }
 
-int main(void) {
+int main() {
     int n, a, b;
     if (scanf("%d%d%d", &n, &a, &b) == 3) {
         printf("%d\n", integerConcatenation(a, b, n));
     }
+
     return 0;
 }`
       },
@@ -150,14 +153,14 @@ int main(void) {
         signature: 'void fractionAddition(long long numeratorA, long long denominatorA,\n                      long long numeratorB, long long denominatorB);',
         judge: String.raw`#include <stdio.h>
 
-void fractionAddition(long long numeratorA, long long denominatorA,
-                      long long numeratorB, long long denominatorB);
+void fractionAddition(long long numeratorA, long long denominatorA, long long numeratorB,
+                      long long denominatorB);
 
-int main(void) {
+int main() {
     long long numeratorA, denominatorA, numeratorB, denominatorB;
-    scanf("%lld%lld%lld%lld", &numeratorA, &denominatorA,
-          &numeratorB, &denominatorB);
+    scanf("%lld%lld%lld%lld", &numeratorA, &denominatorA, &numeratorB, &denominatorB);
     fractionAddition(numeratorA, denominatorA, numeratorB, denominatorB);
+
     return 0;
 }
 
@@ -169,30 +172,30 @@ int main(void) {
 
 static unsigned long long gcd(unsigned long long a, unsigned long long b) {
     while (b != 0) {
-        unsigned long long remainder = a % b;
+        unsigned long long rem = a % b;
         a = b;
-        b = remainder;
+        b = rem;
     }
     return a;
 }
 
-void fractionAddition(long long numeratorA, long long denominatorA,
-                      long long numeratorB, long long denominatorB) {
+void fractionAddition(long long numeratorA, long long denominatorA, long long numeratorB,
+                      long long denominatorB) {
     unsigned long long d1 = (unsigned long long)denominatorA;
     unsigned long long d2 = (unsigned long long)denominatorB;
-    unsigned long long denominator = d1 / gcd(d1, d2) * d2;
-    unsigned long long numerator =
-        (unsigned long long)numeratorA * (denominator / d1)
-        + (unsigned long long)numeratorB * (denominator / d2);
-    unsigned long long divisor = gcd(numerator, denominator);
-    printf("%llu/%llu\n", numerator / divisor, denominator / divisor);
+    unsigned long long den = d1 / gcd(d1, d2) * d2;
+    unsigned long long num = (unsigned long long)numeratorA * (den / d1) +
+                             (unsigned long long)numeratorB * (den / d2);
+    unsigned long long divisor = gcd(num, den);
+    printf("%llu/%llu\n", num / divisor, den / divisor);
 }
 
-int main(void) {
+int main() {
     long long n1, d1, n2, d2;
     if (scanf("%lld%lld%lld%lld", &n1, &d1, &n2, &d2) == 4) {
         fractionAddition(n1, d1, n2, d2);
     }
+
     return 0;
 }`
       }
@@ -208,7 +211,7 @@ int main(void) {
         answer: '正推一组是 x → 2x − 1，倒推一步是 x → (x + 1) / 2。题目保证整数解，途中各步都能整除。一旦倒推到 1，继续倒推仍为 1，可以提前结束。样例倒推 9 → 5 → 3 → 2。',
         code: String.raw`#include <stdio.h>
 
-int main(void) {
+int main() {
     int amount, groups;
     if (scanf("%d%d", &amount, &groups) != 2) {
         return 0;
@@ -216,10 +219,11 @@ int main(void) {
 
     while (groups > 0 && amount > 1) {
         amount = (amount + 1) / 2;
-        --groups;
+        groups--;
     }
 
     printf("%d\n", amount);
+
     return 0;
 }`
       },
@@ -235,18 +239,18 @@ int main(void) {
         answer: '每读到一个数就反复整除 10，每次加 1。用 do…while 至少计一次，0 的长度就能正确计为 1。读到 −1 后输出这组结果。',
         code: String.raw`#include <stdio.h>
 
-int main(void) {
+int main() {
     int groups;
     if (scanf("%d", &groups) != 1) {
         return 0;
     }
 
-    for (int i = 0; i < groups; ++i) {
+    for (int i = 0; i < groups; i++) {
         long long total = 0;
         int value;
         while (scanf("%d", &value) == 1 && value != -1) {
             do {
-                ++total;
+                total++;
                 value /= 10;
             } while (value != 0);
         }
@@ -266,19 +270,19 @@ int main(void) {
         answer: '按 000～999 枚举，一共 1000 个初态。每轮先保存由旧 y 计算出的新末位，再依次更新三位。N = 0 时循环不执行，仅目标本身符合条件。按整数递增枚举，拆出的数字三元组正好按字典序排列。',
         code: String.raw`#include <stdio.h>
 
-int main(void) {
+int main() {
     int k, n, targetX, targetY, targetZ;
     if (scanf("%d%d%d%d%d", &k, &n, &targetX, &targetY, &targetZ) != 5) {
         return 0;
     }
 
-    for (int initial = 0; initial < 1000; ++initial) {
+    for (int initial = 0; initial < 1000; initial++) {
         int a = initial / 100;
         int b = initial / 10 % 10;
         int c = initial % 10;
         int x = a, y = b, z = c;
 
-        for (int step = 0; step < n; ++step) {
+        for (int step = 0; step < n; step++) {
             int nextZ = (y + k) % 10;
             x = y;
             y = z;
@@ -329,11 +333,11 @@ int main(void) {
 
 /* 第 3 问 */
 int isPalindrome(int n) {
-    long long reversed = 0;
-    for (int remaining = n; remaining > 0; remaining /= 10) {
-        reversed = reversed * 10 + remaining % 10;
+    long long rev = 0;
+    for (int rest = n; rest > 0; rest /= 10) {
+        rev = rev * 10 + rest % 10;
     }
-    return reversed == n;
+    return rev == n;
 }
 
 /* 第 4 问 */
@@ -341,7 +345,7 @@ int isPrime(int n) {
     if (n < 2) {
         return 0;
     }
-    for (int d = 2; d <= n / d; ++d) {
+    for (int d = 2; d <= n / d; d++) {
         if (n % d == 0) {
             return 0;
         }
@@ -350,16 +354,17 @@ int isPrime(int n) {
 }
 
 /* 第 5 问 */
-int main(void) {
+int main() {
     int a, b;
     if (scanf("%d%d", &a, &b) != 2) {
         return 0;
     }
-    for (int n = a; n <= b; ++n) {
+    for (int n = a; n <= b; n++) {
         if (isPalindrome(n) && isPrime(n)) {
             printf("%d\n", n);
         }
     }
+
     return 0;
 }`
       }
