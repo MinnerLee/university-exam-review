@@ -16,21 +16,48 @@ function createExamPractice(subject, chapterByTopic, quiz) {
     currentBank.filter(item => item.level === level).length >= count);
   let progress = { drafts: {}, results: [] };
   let notice = '';
-  let cannotSave = false;
+  let snapshot, timer, dirty=false, failure='';
+  const unavailable='浏览器未能保存进度，请在离开前复制本页答案。';
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved?.drafts && Array.isArray(saved.results)) progress = saved;
+    snapshot=localStorage.getItem(storageKey);
+    const saved=JSON.parse(snapshot);
+    if (saved?.drafts && Array.isArray(saved.results)) progress=saved;
+    else if(snapshot!==null)throw Error('Invalid exam progress');
   } catch {
-    cannotSave = true;
+    snapshot=undefined;
+    failure=unavailable;
   }
 
-  function save() {
+  function feedback(){
+    const panel=document.querySelector?.('[data-save-notice="'+subject.id+'"]');
+    if(!panel)return;
+    panel.hidden=!failure;
+    panel.querySelector('[role=status]').textContent=failure;
+    if(failure)panel.querySelector('textarea').value=JSON.stringify(progress.drafts,null,2);
+  }
+  function save(){
+    clearTimeout(timer);
+    dirty=true;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(progress));
-      cannotSave = false;
-    } catch {
-      cannotSave = true;
-    }
+      if(snapshot===undefined)throw Error('Storage unavailable');
+      if(localStorage.getItem(storageKey)!==snapshot){
+        failure='其他标签页已更新整卷记录，本页未覆盖它。请先复制本页草稿，再刷新确认。';
+      }else{
+        const next=JSON.stringify(progress);
+        localStorage.setItem(storageKey,next);
+        snapshot=next;
+        dirty=false;
+        failure='';
+      }
+    } catch { failure=unavailable; }
+    feedback();
+    return !dirty;
+  }
+  function flush(){if(dirty)save();}
+  function schedule(){
+    dirty=true;
+    clearTimeout(timer);
+    timer=setTimeout(flush,200);
   }
 
   function questionList(paper) {
@@ -255,8 +282,10 @@ function createExamPractice(subject, chapterByTopic, quiz) {
         composer.available && !paper ? '按原卷作答，也可以随机抽题或自己组卷。' : '按原卷顺序作答，交卷后核对答案与解析',
       '<p class="breadcrumb"><a href="#quiz">随堂测验</a>' +
       (paper ? ' / <a href="#quiz-exam">考试自测</a>' : '') + '</p>');
-    const status = [notice, cannotSave ? '当前浏览器无法保存进度。' : ''].filter(Boolean).join(' ');
-    const message = status ? '<p class="feedback" role="status">' + safe(status) + '</p>' : '';
+    const status = notice;
+    const message = (status ? '<p class="feedback" role="status">' + safe(status) + '</p>' : '') +
+      `<aside class="feedback" data-save-notice="${subject.id}" ${failure?'':'hidden'}><p role="status">${safe(failure)}</p>
+        <details><summary>展开并复制未保存的草稿</summary><textarea style="width:100%" readonly rows="6" aria-label="未保存的草稿">${failure?safe(JSON.stringify(progress.drafts,null,2)):''}</textarea></details></aside>`;
     if (!paper) return header + message + list();
     const draft = progress.drafts[paperId] ?? { phase: 'answer', answers: {}, scores: {} };
     const questions = questionList(paper);
@@ -297,6 +326,9 @@ function createExamPractice(subject, chapterByTopic, quiz) {
   }
 
   function bind(main, isActive) {
+    for(const event of ['pagehide','hashchange','blur'])window.addEventListener(event,flush);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+    main.addEventListener('focusout',flush);
     if (composer.available) composer.bind(main, isActive, startComposed);
     main.addEventListener('input', event => {
       if (!isActive()) return;
@@ -306,6 +338,7 @@ function createExamPractice(subject, chapterByTopic, quiz) {
       const { examAnswer, examChoice, examScore } = control.dataset;
       if (!examAnswer && !examChoice && !examScore) return;
       const draft = draftFor(region.dataset.examPaper);
+      const wasFilled = Boolean(draft.answers[examAnswer || examChoice]?.trim());
       if (examAnswer && draft.phase === 'answer') draft.answers[examAnswer] = control.value;
       if (examChoice && draft.phase === 'answer') {
         draft.answers[examChoice] = [...region.querySelectorAll('[data-exam-choice="' + examChoice + '"]:checked')]
@@ -316,24 +349,25 @@ function createExamPractice(subject, chapterByTopic, quiz) {
         else draft.scores[examScore] = control.valueAsNumber;
       }
       draft.updatedAt = Date.now();
-      if (examAnswer || examChoice) {
-        const answered = Object.values(draft.answers).filter(value => value.trim()).length;
+      const filled = Boolean(draft.answers[examAnswer || examChoice]?.trim());
+      if ((examAnswer || examChoice) && wasFilled !== filled) {
         const meter = region.querySelector('progress');
+        const answered = meter.value + (filled ? 1 : -1);
         meter.value = answered;
         region.querySelector('[data-exam-counter]').textContent = `已答 ${answered} / ${meter.max} 题`;
         const jump = region.querySelector('[data-exam-jump="' + (examAnswer || examChoice) + '"]');
-        const filled = Boolean(draft.answers[examAnswer || examChoice]?.trim());
         jump.dataset.answered = String(filled);
         jump.setAttribute('aria-label', jump.getAttribute('aria-label').replace(/ (已作答|未作答)$/, '') + (filled ? ' 已作答' : ' 未作答'));
         region.querySelector('.exam-submit-check')?.remove();
       }
-      save();
+      schedule();
     });
     main.addEventListener('click', event => {
       if (!isActive()) return;
       const control = event.target.closest('[data-exam-action], [data-exam-jump]');
       const region = control?.closest('[data-exam-paper]');
       if (!region) return;
+      flush();
       if (control.dataset.examJump) {
         const question = document.getElementById('exam-question-' + control.dataset.examJump);
         question?.scrollIntoView();

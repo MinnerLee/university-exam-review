@@ -391,3 +391,26 @@ body { font-kerning: normal; }
   #back-top, .reader-focus, .reading-directory { display: none !important; }
   .math-scroll, .katex[tabindex] { overflow: visible; }
 }
+
+@media screen{
+  .article,.flow-text{font-size:calc(var(--prose-size) * var(--reading-scale,1))}
+  .quiz-options .option{font-size:calc(1rem * var(--reading-scale,1))}
+}
+.reader-tools{float:right;display:flex;align-items:center;gap:8px;margin:0 0 .65rem .75rem}
+.reader-tools .reader-focus{margin:0;min-height:37px}
+.page-head:has(.reader-tools){display:flow-root}
+.page-head:has(.reader-tools) h1{clear:right}
+.reading-progress{position:absolute;inset:auto 0 -1px;height:2px;background:var(--primary);transform-origin:left;pointer-events:none}
+@media(max-width:650px){
+  .reader-tools{float:none;justify-content:space-between;margin:0 0 12px}
+}
+@media print{.reading-progress,.reader-tools{display:none}}
+
+/* The shadow scrolls away at the end of a wide formula. */
+.math-scroll[tabindex] {
+  background:
+    linear-gradient(to left,var(--paper-subtle) 40%,transparent) right center / 34px 100% no-repeat local,
+    linear-gradient(to left,var(--line),transparent) right center / 12px 100% no-repeat scroll,
+    var(--paper-subtle);
+}
+@media(pointer:coarse){.reader-tools .reader-focus{min-height:44px}}

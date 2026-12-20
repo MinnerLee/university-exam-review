@@ -74,16 +74,18 @@ hanoi(3, A, B, C)
 #include <stdio.h>
 
 void hanoi(int n, char from, char spare, char to) {
-    if (n == 0)
+    if (n == 0) {
         return;
+    }
 
     hanoi(n - 1, from, to, spare);
     printf("%d: %c -> %c\n", n, from, to);
     hanoi(n - 1, spare, from, to);
 }
 
-int main(void) {
+int main() {
     hanoi(3, 'A', 'B', 'C');
+
     return 0;
 }
       `) + '<p>移动次数满足 <code>T(n) = 2T(n - 1) + 1</code>，共 <code>2ⁿ − 1</code> 次。调用栈最深有 <code>O(n)</code> 层。</p>'),
@@ -133,10 +135,12 @@ akm(1,1) 返回 3
       ` + codeBlock(`
 composite[0] = composite[1] = 1;
 for (int p = 2; p <= n / p; p++) {
-    if (composite[p])
+    if (composite[p]) {
         continue;
-    for (int multiple = p * p; multiple <= n; multiple += p)
+    }
+    for (int multiple = p * p; multiple <= n; multiple += p) {
         composite[multiple] = 1;
+    }
 }
       `)),
       lesson('goldbach', 'P1304 哥德巴赫猜想', `
@@ -146,19 +150,22 @@ for (int p = 2; p <= n / p; p++) {
 #include <stdio.h>
 
 int isprime(int x) {
-    if (x <= 3)
+    if (x <= 3) {
         return x >= 2;
-    if (x % 2 == 0 || x % 3 == 0)
+    }
+    if (x % 2 == 0 || x % 3 == 0) {
         return 0;
+    }
 
     for (int d = 5; d * d <= x; d += 6) {
-        if (x % d == 0 || x % (d + 2) == 0)
+        if (x % d == 0 || x % (d + 2) == 0) {
             return 0;
+        }
     }
     return 1;
 }
 
-int main(void) {
+int main() {
     int n;
     scanf("%d", &n);
 
@@ -172,6 +179,7 @@ int main(void) {
             }
         }
     }
+
     return 0;
 }
       `) + '<p class="callout">找到因子时在循环里返回 0。走完试除循环才到函数结尾，这里应返回 1。例如判 5 时循环跳过，直接返回 1。</p>')
@@ -232,12 +240,13 @@ const beginningLessons = [
 #include <stdio.h>
 #include <string.h>
 
-int main(void) {
+int main() {
     char line[128];
     if (fgets(line, sizeof line, stdin) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         printf("[%s]\n", line);
     }
+
     return 0;
 }
       `)),
@@ -246,8 +255,9 @@ int main(void) {
         <p>输入 <code>AB</code> 时，先读到 <code>A</code>，成功执行 <code>ungetc(ch, stdin)</code> 后，下次读取又会先得到 <code>A</code>。先确认 <code>ch != EOF</code>，再检查回退返回值。可移植的写法只依赖放回一个字符的保证。</p>
       ` + codeBlock(`
 int ch;
-while ((ch = getchar()) != EOF)
+while ((ch = getchar()) != EOF) {
     putchar(ch);
+}
       `))
     ]
   },
@@ -265,11 +275,13 @@ while ((ch = getchar()) != EOF)
 void move_zeros(int a[], int n) {
     int write = 0;
     for (int read = 0; read < n; read++) {
-        if (a[read] != 0)
+        if (a[read] != 0) {
             a[write++] = a[read];
+        }
     }
-    for (int i = write; i < n; i++)
+    for (int i = write; i < n; i++) {
         a[i] = 0;
+    }
 }
       `)),
       lesson('strings', '字符串和二维数组', String.raw`

@@ -98,9 +98,14 @@ globalThis.cLab = (() => {
       check.disabled=run.disabled=busy||!box.value.trim();
       stop.hidden=!busy;
     }
+    let lineCount=0;
     function paint(){
       ink.innerHTML=highlight(box.value)+'\n ';
-      lines.textContent=box.value.split('\n').map((_,i)=>i+1).join('\n')+'\n ';
+      const count=1+(box.value.match(/\n/g)?.length??0);
+      if(count!==lineCount){
+        lineCount=count;
+        lines.textContent=Array.from({length:count},(_,i)=>i+1).join('\n')+'\n ';
+      }
       scroll();
       buttons();
     }
@@ -118,9 +123,12 @@ globalThis.cLab = (() => {
       if(box.value.trim()&&!confirm('替换编辑器中的代码？'))return;
       box.select();
       const prototype=extra.judge?.split('int main')[0].trim().split('#include <stdio.h>').pop().trim().replace(/;$/,'');
-      insert(!test?extra.code:prototype?prototype+' {\n    // 在这里完成函数\n}\n':'#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n');
+      const start=(prototype || '#include <stdio.h>\n\nint main()')+' {\n    ';
+      const body=prototype?'// 在这里完成函数\n}\n':'\n\n    return 0;\n}\n';
+      insert(test?start+body:extra.code);
       box.scrollTop=0;
-      const pos=box.value.indexOf('\n    ')+5;
+      // A long function signature can itself contain an indented continuation.
+      const pos=test?start.length:0;
       box.setSelectionRange(pos,pos);
     };
     box.onscroll=scroll;

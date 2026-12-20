@@ -27,7 +27,7 @@ const reviewTopicDefinitions = [
   ['types-expressions', '类型转换、整数除法与前后缀表达式', 'language',
     '选项看起来只差 4 与 4.0、括号位置，或题目在追问 char 的参与计算类型。',
     '从内部子表达式开始标注类型，再看运算结果赋给目标时的转换。',
-    '若 s=7，double a=s/4 与 double b=(double)s/4 各是多少？',
+    '若 s=7，double a = s / 4 与 double b = (double)s / 4 各是多少？',
     ['a 右侧先做 int/int，7/4 得到 1，最后转换为 1.0。', 'b 在除法前已经有 double 操作数，因此得到 1.75。读前缀表达式从运算符向后取两个完整操作数，后缀表达式从操作数入栈。'],
     '赋值左侧类型不会追溯改变右侧的整数运算。',
     '题面让比较宏写法、标识符、字符常量时逐个按语法核对。字符用单引号，字符串用双引号。',
@@ -43,7 +43,7 @@ const reviewTopicDefinitions = [
   ['control-flow', '分支、循环与求值顺序', 'language',
     '出现 switch、continue、表达式中赋值、自增，或需要手推循环次数和分支输出。',
     '逐句写出状态。循环拆成初值、条件、循环体、更新。switch 从命中的标签开始继续执行，直到 break 或末尾。',
-    'while (a=b) { a=a+1; b=b-1; } 从 a=3、b=2 开始执行几轮？',
+    'while (a = b) { a = a + 1; b = b - 1; } 从 a=3、b=2 开始执行几轮？',
     ['第一次条件把 a 改成 2，循环体结束时 a=3、b=1。', '第二次条件把 a 改成 1，之后 a=2、b=0。第三次赋值结果为 0，条件失败。'],
     '循环体执行两轮。带 continue 的 for 改写为 while 时，要保证这条路径也执行原来的更新部分。',
     '优先级控制结合方式。它不保证算术操作数的求值顺序；未排序地读写同一对象可能产生未定义行为。',
@@ -68,7 +68,7 @@ const reviewTopicDefinitions = [
     '输入已经升序、要求第一个不小于目标，或者要归并并保留重复元素。',
     '归并比较两个未处理区间的首元素。找边界时维护 [left,right) 这个半开区间。',
     '将 [1,3,3] 与 [2,3] 归并。结果中第一个不小于 3 的下标是多少？',
-    ['每次取两个首元素中的较小值；一边耗尽后，把另一边剩余部分复制出来。结果为 [1,2,3,3,3]。', '二分中如果 a[mid]≥3，令 right=mid，继续查左边；否则令 left=mid+1。汇合于 2。'],
+    ['每次取两个首元素中的较小值；一边耗尽后，把另一边剩余部分复制出来。结果为 [1,2,3,3,3]。', '二分中如果 a[mid]≥3，令 right = mid，继续查左边；否则令 left = mid + 1。汇合于 2。'],
     '合并复杂度 O(m+n)。二分边界查询复杂度 O(log n)，允许返回 n 表示未找到范围内位置。',
     '二分遇到相等直接返回，只能保证找到一个位置。归并处理相同值也要逐个输出。',
     'pdf22en-i lower-bound course-short-3'],
@@ -92,7 +92,7 @@ const reviewTopicDefinitions = [
     '题目要求严格次大、返回最大元素的位置，或保持大于平均值的元素的顺序。',
     '维护已扫描区间的最大和严格次大。比较平均值时，乘以正的元素数即可避免截断。',
     '依次扫描 [8,3,8,5,5] 求严格次大；再判断 [-3,-2,0] 中哪些大于平均值。',
-    ['最大值始终是 8。看到 3，次大是 3；重复 8 跳过；看到 5，次大改为 5。', '第二组 sum=-5，n=3。检查 3*a[i]>-5，仅 0 符合。应使用足够宽的整数类型。'],
+    ['最大值始终是 8。看到 3，次大是 3；重复 8 跳过；看到 5，次大改为 5。', '第二组 sum=-5，n=3。检查 3 * a[i] > -5，仅 0 符合。应使用足够宽的整数类型。'],
     '只扫描一次就能求最大和次大，O(n)。需要先求总和的平均值筛选通常扫描两遍。',
     '重复最大值不能当次大。最大值的初值取已有元素，不用假定所有数据非负。',
     'pdf22net-c3 byr25mid-d3 byr24final-avg byr24net-avg second-max average exercise-extract-average matrix-7-16'],
@@ -115,7 +115,7 @@ const reviewTopicDefinitions = [
   ['pointer-decls', '指针声明、解引用与步长', 'memory',
     '出现 **p、sizeof 形参、const 指针，或者要求解释数组名及首元素地址。',
     '从名字向外读声明，每解除一层指针，都写出当前指向的对象和类型。',
-    'int a=10,*p=&a,**q=&p;。q、*q、**q 分别是什么？int x[10] 作为函数形参时会怎样？',
+    'int a = 10, *p = &a, **q = &p;。q、*q、**q 分别是什么？int x[10] 作为函数形参时会怎样？',
     ['q 指向 p，*q 是 p 的值，也就是 &a。**q 是 a 的值 10。', '函数形参 int x[10] 会调整为 int *x，所以函数体中的 sizeof x 是指针大小。'],
     '指针加 1 的步长由所指元素的类型决定。int *const p 的指向不能改，*p 在对象允许时仍可修改。',
     'void * 是通用对象指针。标准 C 未给 void 指定对象大小，不能直接用它做指针加法。',
@@ -123,7 +123,7 @@ const reviewTopicDefinitions = [
   ['lifetime', '局部对象、生存期与动态分配', 'memory',
     '遇到返回局部地址、static 变量、malloc、realloc、free。',
     '先画出对象何时创建、何时失效，再检查每条路径能否安全访问和释放。',
-    '函数内 static int k=4; return k+=3; 连调两次。realloc 失败时又怎样保住旧数据？',
+    '函数内 static int k = 4; return k += 3; 连调两次。realloc 失败时又怎样保住旧数据？',
     ['局部静态变量只初始化一次，第一次返回 7，第二次返回 10。', '对非零目标大小，用 tmp 接收 realloc 的返回值。tmp 非空再覆盖原指针；失败时旧对象仍有效。'],
     '动态数组可用 malloc(n * sizeof *p) 申请，检查乘法范围和返回值，用完 free。普通局部数组离开作用域后不能访问。',
     '不要把 realloc 的返回值直接赋给唯一保存旧地址的变量。free 后失效的不只一个指针，其余别名也不能解引用。',
@@ -146,7 +146,7 @@ const reviewTopicDefinitions = [
     'pdf09-c1 pdf09-d2 pdf22en-f byr24mid-a4 byr24mid-a5 byr24mid-a9 byr25mid-a5 byr25mid-a10 byr25mid-b2 review-8 peach-backward review-short-0 review-short-5'],
   ['digit-iteration', '取数位、回文与区间枚举', 'algorithms',
     '出现五位数截取、反转、奇偶位置或者多条件的回文判断。',
-    '用 n%10 取末位、n/=10 缩短原数。提取固定宽度的子数时先除去右侧，再取模。',
+    '用 n % 10 取末位、n /= 10 缩短原数。提取固定宽度的子数时先除去右侧，再取模。',
     '把 20202 提取成三个连续三位子数，再看 212 和 9889 的和是否为回文。',
     ['依次算 n/100、(n/10)%1000、n%1000 得 202、20、202。', '两个原数分别是回文，和为 10101，也是回文。反转前保留原值，才能比较。'],
     '逐位反转时间 O(位数)。复合回文条件要检查所有要求，枚举区间时别漏掉上下界。',
@@ -221,11 +221,28 @@ const autumnReviewQuestions = {
   'prime-pair': '8-4'
 };
 
+const diagnosticQuestions = {
+  "algorithm-invariants": [
+    "finite-search"
+  ],
+  "pointer-decls": [
+    "array-conversion",
+    "one-past"
+  ],
+  "matrix-pointer": [
+    "parameter-row"
+  ],
+  "balance-index": [
+    "prefix-balance"
+  ]
+};
+
 const reviewQuestionIdsByPattern = new Map([
   ...Object.entries(legacyReviewMetadata).map(([id, [, ids]]) => [id, ids]),
   ...reviewTopicDefinitions.map(([id, , , , , , , , , ids]) => [id, ids])
 ].map(([id, ids]) => [id, [
   ...ids.split(' ').filter(Boolean),
+  ...(diagnosticQuestions[id] ?? []),
   ...(autumnReviewQuestions[id]?.split(' ').map(number => 'mid26-' + number) ?? [])
 ]]));
 

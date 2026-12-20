@@ -44,3 +44,46 @@
     });
   });
 })();
+
+// Scale reading content only. Navigation and KaTeX's relative script sizes stay intact.
+(() => {
+  const key='minner:reading-size:v1', steps=[90,100,110,120,130];
+  let value,temporary;
+  function apply(){
+    let n=temporary;
+    try{n??=Number(localStorage.getItem(key));}catch{}
+    n=steps.includes(n)?n:100;
+    if(value===n)return;
+    value=n;
+    document.documentElement.style.setProperty('--reading-scale',String(n/100));
+    document.querySelectorAll('.reading-size').forEach(update);
+    window.dispatchEvent(new Event('reading-size-change'));
+  }
+  function update(group){
+    const [less,reset,more]=group.children;
+    less.disabled=value===steps[0];
+    more.disabled=value===steps.at(-1);
+    reset.textContent=value+'%';
+    reset.setAttribute('aria-label','当前字号 '+value+'%，恢复默认字号');
+  }
+  globalThis.makeReadingSize=()=>{
+    const group=document.createElement('div');
+    group.className='reading-size';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label','正文字号');
+    group.innerHTML='<button type="button" title="缩小字号" aria-label="缩小字号">A−</button><button type="button" title="恢复默认字号"></button><button type="button" title="放大字号" aria-label="放大字号">A+</button>';
+    update(group);
+    group.onclick=e=>{
+      const i=Array.from(group.children).indexOf(e.target);
+      if(i<0)return;
+      temporary=i===1?100:steps[steps.indexOf(value)+i-1];
+      try{localStorage.setItem(key,String(temporary));temporary=null;}catch{}
+      apply();
+      if(e.target.disabled)group.children[1].focus({preventScroll:true});
+    };
+    return group;
+  };
+  window.addEventListener('storage',e=>{if(!e.key||e.key===key){temporary=null;apply();}});
+  window.addEventListener('pageshow',apply);
+  apply();
+})();

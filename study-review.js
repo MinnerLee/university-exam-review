@@ -211,11 +211,8 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
       }
       const id = event.target.dataset.flowMastery;
       if (!id) return;
+      persist('mastered',id,event.target.checked);
       const checked = mastered();
-      if (event.target.checked) checked.add(id);
-      else checked.delete(id);
-      state.mastered = [...checked];
-      persist();
       const count = types.filter(item => checked.has(item.id)).length;
       main.querySelector('[data-flow-count]').textContent = `已掌握 ${count} / ${types.length}`;
       main.querySelector('[data-flow-progress]').value = count;

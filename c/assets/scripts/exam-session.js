@@ -130,7 +130,7 @@ async function mountQuiz() {
   const notice = message => { select('exam-notice').textContent = message; };
   const updateSet = (key, values) => setPreference(key, JSON.stringify([...values]));
   const choiceQuestion = question => ['choice', 'judge'].includes(question.type);
-  const objective = question => choiceQuestion(question) || (question.type === 'blank' && !question.manual);
+  const objective = question => !question.manual && (choiceQuestion(question) || question.type === 'blank');
 
   function currentPaper() {
     const source=select('exam-paper').value;
@@ -200,7 +200,7 @@ async function mountQuiz() {
   function saveSession(){
     clearTimeout(saveTimer);
     saveTimer=null;
-    if(view)setPreference(examKeys.session,JSON.stringify(view.snapshot));
+    if(view)setPreference(examKeys.session,JSON.stringify({...view.snapshot,gradingRevision:2}));
   }
   const flushSession=()=>{if(saveTimer)saveSession();};
   activeForm.addEventListener('focusout',flushSession);
@@ -297,6 +297,9 @@ async function mountQuiz() {
     const ratio = ({points, graded_points}) => graded_points ? Math.round(100 * points / graded_points) + '%' : '待自评';
     const wrong = view.snapshot.ids.flatMap((id, index) => view.results[id] === false ?
       [`<button type="button" class="button" data-index="${index}">第 ${index + 1} 题</button>`] : []);
+    const weights = new Map(compiledCoreItems.map(item => [item.id,item.points]));
+    const sum = ids => ids.reduce((total,id) => total + weights.get(id),0);
+    const automatic = view.snapshot.ids.filter(id => objective(byId.get(id)));
     const manual = view.snapshot.ids.filter(id => !objective(byId.get(id)));
     const pending = manual.filter(id => !(id in view.results));
     const first = view.snapshot.ids.indexOf(pending[0]);
@@ -305,6 +308,7 @@ async function mountQuiz() {
       (pending.length === manual.length ? '自动判分' : '已评题得分') + ` ${points} / ${graded_points}`;
     area.innerHTML = `<h3>交卷报告</h3>
       <p role="status"><strong>${score}</strong> · ${pending.length} 题待自评</p>
+      <p>本卷总分 ${sum(view.snapshot.ids)} · 可自动判分 ${sum(automatic)} 分 · 待自评 ${sum(pending)} 分</p>
       <p>已评 ${graded} / ${total} 题 · 正确 ${correct} 题。仅统计已评题的参考权重，缺题不计入，分母不代表原卷满分。</p>
       ${first<0?'':`<button type="button" class="button" data-action="pending">从首道待自评题开始（第 ${first+1} 题）</button>`}
       <table><caption>分题型得分率（按已评题计）</caption><thead><tr><th scope="col">题型</th><th scope="col">已评 / 总题数</th><th scope="col">得分率</th></tr></thead>
@@ -339,10 +343,12 @@ async function mountQuiz() {
       <section class="exam-statement" id="exam-statement" aria-label="题干">
         <p class="exam-type">${examQuestionTypes[q.type]} · ${topicTitle(q.topic)} · ${difficultyLabels[q.difficulty]}${q.points ? ` · ${q.points} 分` : ''}</p>
         <h3>${q.location ? htmlEscape(q.location) + ' · ' : ''}${htmlEscape(q.title ?? '题目')}</h3>
+        ${q.manual && choiceQuestion(q) ? '<p>题意有歧义 · 核对两种解释后自评</p>' : ''}
         <p class="exam-prompt">${htmlEscape(q.prompt)}</p>
         ${q.figure ? `<figure><img src="${htmlEscape(q.figure.src)}" alt="${htmlEscape(q.figure.alt)}" style="max-width:100%;height:auto"></figure>` : ''}
         ${q.paperQuestion ? examPaperPrompt(q.paperQuestion) : ''}
         ${q.exercise?.signature ? codeBlock(q.exercise.signature) : ''}
+        ${q.exercise?.driver ? '<p>考试提交函数及必要的辅助函数，测试入口由评测端提供。</p><details><summary>本地测试入口</summary>'+codeBlock(q.exercise.driver)+'</details>' : ''}
         ${origin ? '<p class="exam-reference">' + (q.provenance ? htmlEscape(q.provenance) + ' · ' : '') + origin + '</p>' : ''}
         ${q.paper?.collectionLabel ? '<p class="exam-reference">题意据 BYR Docs 维基真题整理 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>' : ''}
         <a href="index.html?nav=links${destination}">查看关联考点</a>
@@ -522,6 +528,15 @@ async function mountQuiz() {
   mountSampleChecks(activeForm);
 
   const snapshot = savedExamValue(examKeys.session, null);
+  // A completed v1 attempt used a single answer key. Preserve its recorded grade.
+  if (snapshot?.finished != null && !snapshot.gradingRevision) {
+    for (const id of snapshot.ids ?? []) {
+      const old = byId.get(id)?.paperQuestion?.legacyCorrect;
+      if (old == null || snapshot.selfGrades?.[id] != null) continue;
+      (snapshot.selfGrades ??= {})[id] = snapshot.responses?.[id] === String(old);
+      notice('已保留旧卷原评分。重做时，题意有歧义的题目需自评。');
+    }
+  }
   if (snapshot) {
     if(!await ready())return;
     try {

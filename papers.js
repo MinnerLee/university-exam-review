@@ -113,8 +113,7 @@ function createExamPapers(subject) {
 
   function viewSuite(paper, route) {
     const root = 'paper/' + paper.id;
-    state.lastPaper = route;
-    persist();
+    persist('lastPaper',route);
     let offset = 0;
     const groups = paper.groups.map(([title, count, score]) => {
       const questions = paper.questions.slice(offset, offset + count);
@@ -178,8 +177,7 @@ function createExamPapers(subject) {
         ${solution ?? ''}
         ${answerImage ? paperImage(answerImage, question.label + '参考答案') : ''}
       </details>` : archiveAnswerPages(paper, '查看本卷参考答案');
-    state.lastPaper = route;
-    persist();
+    persist('lastPaper',route);
     const progress = `<span class="row-meta">${index + 1} / ${paper.questions.length}</span>`;
     return heading(method ? question.label + ' · ' + method.title : question.label, `卷 ${paper.volume ?? paper.id} · ${paper.title}`, `<p class="breadcrumb"><a href="#papers">历年真题</a> / <a href="#${root}">本卷目录</a></p>`) +
       `<article class="article">
