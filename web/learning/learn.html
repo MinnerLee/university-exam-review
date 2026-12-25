@@ -10,7 +10,8 @@
 if (/^https?:$/.test(location.protocol)) {
   const args = new URLSearchParams(location.hash.slice(1));
   const sources = {calculus:'learn-calculus.js', linalg:'learn-linalg.js', c:'learn-c.js'};
-  const id = [args.get('course'), args.get('subject')].find(k => Object.hasOwn(sources, k));
+  const id = [args.get('course'), args.get('subject')].find(k => Object.hasOwn(sources, k))
+    || (!args.has('id') && 'calculus');
   if (id) {
     const hint = document.createElement('link');
     hint.rel = 'preload';
@@ -21,16 +22,16 @@ if (/^https?:$/.test(location.protocol)) {
 }
 </script>
 <script src="course-header.js"></script>
+<link rel="stylesheet" href="math/katex.min.css">
 <link rel="stylesheet" href="course-tools.css?v=course-header">
 <link rel="stylesheet" href="course-theme.css">
-<link rel="stylesheet" href="math/katex.min.css">
 <link rel="stylesheet" href="learn.css">
 <link rel="stylesheet" href="c-lab.css">
-<script defer src="learn-engine.js?v=c-lab"></script>
 <script defer src="learn-index.js?v=c-lab"></script>
 <link rel="stylesheet" href="learn-nav.css">
 <script defer src="c-lab.js"></script>
 <script defer src="learn.js?v=c-lab"></script>
+<script defer id="learn-engine" src="learn-engine.js?v=c-lab"></script>
 </head>
 <body>
 <!-- course-header -->

@@ -23,7 +23,7 @@ export function splitSite(bundle,groups) {
   }
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
   const api=vm.createContext({loadedSubject:{}});
-  const routes={},headings={};
+  const routes={},headings={},coldRoutes={};
   for(const [id,files] of Object.entries(groups)){
     for(const file of files)vm.runInContext(read(file.split('?')[0]),api);
     const s=api.loadedSubject[id], route=routes[id]={};
@@ -43,11 +43,12 @@ export function splitSite(bundle,groups) {
       .slice(0,3).map(n=>({id:n.id,title:n.title.replace(/^[一二三四五六七八九十]+、/,'')}));
     // Keep extracted examples next to their source text for gzip. Restore original ranking on load.
     const searchable=notes.filter(e=>!e.legacy&&e.id!=='study-navigation');
-    headings[id]=searchable.map(({id,title})=>[id,title]);
+    // A title is stored once. Both single-course and global searches use its original row number.
+    headings[id]=chunk(id,'titles',searchable.map(({id,title})=>[id,title]));
     const rank=new Map(searchable.map((e,i)=>[e.id,i]));
     const order=e=>rank.get(e.id.startsWith('exam-example-') ? e.topic : e.id) ?? rank.get(e.id);
     route.search=chunk(id,'search',{
-      noteBodies:searchable.sort((a,b)=>order(a)-order(b)).map(e=>[e.id,e.title,normalize(e.text),rank.get(e.id)]),
+      noteBodies:searchable.sort((a,b)=>order(a)-order(b)).map(e=>[rank.get(e.id),normalize(e.text)]),
       types:curated.map(e=>['study-review/'+e.id,e.title,normalize(e.title+' '+e.cue)]),papers:paperSearch
     });
     const catalog=notes.map(({html,text,solution,answer,...meta})=>({...meta,html:'',solution:''}));
@@ -65,6 +66,14 @@ export function splitSite(bundle,groups) {
       catalog[i].piece=pieces.length-1;
     }
     const noteFiles=pieces.map((items,i)=>chunk(id,'note',items,i));
+    // Only the first piece of an actual reading route. Never preload examples, other
+    // courses or guessed question batches on the home page.
+    const coldNotes={};
+    for(const row of catalog){
+      if(row.level<3||isExample(row)||row.legacy||info.indexes.includes(row.id))continue;
+      if(Number.isInteger(row.piece))coldNotes[row.id]=row.piece;
+    }
+    coldRoutes[id]={notes:coldNotes,files:Object.fromEntries([...new Set(Object.values(coldNotes))].map(i=>[i,noteFiles[i]]))};
     const mathFiles={};
     for(let i=0;i<customQuizBank.length;i+=10){
       const part=customQuizBank.slice(i,i+10).map(q=>{
@@ -89,8 +98,19 @@ export function splitSite(bundle,groups) {
     route.quiz=chunk(id,'quiz',{reviewQuestionBank,customQuizBank:choices,
       archiveExamPapers:archiveExamPapers.map(({id,title,volume,questions})=>({id,title,volume,questions:questions.filter(q=>q.accepted)})),
       papersIndex:papersIndex.map(({id,questions})=>({id,questions:questions.map(({id,label})=>({id,label}))}))});
-    route.examples=chunk(id,'examples',examples.map(e=>[e.id,e.text]));
-    route.review=chunk(id,'review',{reviewTypes,papersIndex});
+    // Preserve the original grouping without loading every worked solution to find its links.
+    const flowSelection=originals.get('example-topics')?.text??'';
+    const topicHints={};
+    for(const entry of examples){
+      if(entry.difficulty||entry.topic)continue;
+      const topic=[...entry.solution.matchAll(/href="#([\w-]+)"/g)].map(m=>m[1])
+        .find(key=>originals.has(key)&&!key.startsWith('example-'));
+      if(topic)topicHints[entry.id]=topic;
+    }
+    const referenced=new Set(curated.map(item=>item.question));
+    const flowPapers=papersIndex.map(p=>({id:p.id,questions:p.questions.filter(q=>referenced.has(p.id+'/'+q.id))}))
+      .filter(p=>p.questions.length);
+    route.review=chunk(id,'review',{reviewTypes:curated,papersIndex:flowPapers,flowSelection,topicHints});
     const paperFiles={};
     for(const p of [...paperSuites,...inline,...papersIndex]){
       const volume=p.volume??p.id;
@@ -122,15 +142,56 @@ export function splitSite(bundle,groups) {
       return '';
     });
     if(Object.keys(modules).length!==Object.keys(features).length)throw Error('Incomplete feature map');
-    write('index.html',page);
+    for(const [course,info] of Object.entries(coldRoutes)){
+      const {directory,quiz,papers}=routes[course];
+      Object.assign(info,{directory,quiz,papers});
+    }
+    const hints='('+primeReading.toString()+')('+JSON.stringify(coldRoutes)+','+JSON.stringify(modules)+');';
+    write('index.html',page.replace('</title>','</title>\n  <script>'+hints+'</script>'));
     write('course-index.js',read('course-index.js')+'globalThis.courseFinder='+JSON.stringify(finder)+
       ';\nglobalThis.courseModules='+JSON.stringify(modules)+';\n');
   }
   write('perf-manifest.json',JSON.stringify(manifest,null,2));
 }
 
+// Serialized into <head> so requests can start before the deferred app and directory.
+function primeReading(routes,modules){
+  if(!/^https?:$/.test(location.protocol))return;
+  let raw=location.hash.slice(1).split('?')[0];
+  try{raw=decodeURIComponent(raw);}catch{return;}
+  const [first,second]=raw.split('/');
+  const qualified=Object.hasOwn(routes,first);
+  const course=routes[qualified?first:'calculus'],page=qualified?second||'topics':first;
+  if(!course||!page||page==='home')return;
+  function preload(href){
+    const tag=document.createElement('link');
+    tag.rel='preload';tag.as='script';tag.href=href;
+    document.head.append(tag);
+  }
+  preload(course.directory);
+  if(page.startsWith('quiz')){
+    preload(modules.createReviewQuiz);
+    preload(course.quiz);
+  }else if(Object.hasOwn(course.notes,page)){
+    preload(course.files[course.notes[page]]);
+  }
+  if(['papers','paper','examples','worked-examples','quiz-exam'].includes(page)){
+    preload(modules.createExamPapers);
+    preload(course.papers);
+  }
+}
+
 function splitC(read,write,chunk){
   const dir='c/assets/generated/';
+  // The exam chooser only needs paper labels and eligible IDs. Opening a paper or
+  // restoring a session loads the original bank, shared with the C review page.
+  const raw=read(dir+'exam-bank.js');
+  const {examQuestionTypes:kinds,examPaperSources:sources,compiledCoreItems:items,compiledExamBank:bank}=
+    vm.runInNewContext(raw+';({examQuestionTypes,examPaperSources,compiledCoreItems,compiledExamBank})');
+  const src='assets/generated/exam-bank.js?v='+createHash('sha256').update(raw).digest('hex').slice(0,12);
+  const papers=Object.fromEntries(sources.map(({id})=>[id,items.filter(q=>!q.missing&&q.source===id).map(q=>q.id)]));
+  write(dir+'exam-directory.js','globalThis.examDirectory='+JSON.stringify({src,kinds,sources,papers,ids:bank.map(q=>q.id)})+';\n');
+  write('c/exam.html',read('c/exam.html').replace('generated/exam-bank.js','generated/exam-directory.js'));
   const {detailedLessons,examNoteLinks}=vm.runInNewContext(read(dir+'library.js')+';({detailedLessons,examNoteLinks})');
   const wasm='assets/generated/exam-core-wasm.js?v='+createHash('sha256').update(read(dir+'exam-core-wasm.js')).digest('hex').slice(0,12);
   const links='const examNoteLinks='+JSON.stringify(examNoteLinks)+';\nglobalThis.studyWasmURL='+JSON.stringify(wasm)+';\n';
@@ -174,5 +235,5 @@ function buildFinder(read,chunk,math,{body,detailedLessons}){
   }
   for(const u of units)add(u.meta.id,u.meta.title,'题型',[u.rule,u.model,u.warning].join(' '));
   for(const q of questions)add(q.id,q.title,'专项',[q.source,q.prompt,data.c[q.id]?.questionCode].join(' '));
-  return {titles:chunk('shared','titles',{...math,c}),text:chunk('c','practice-text',text),body};
+  return {titles:{...math,c:chunk('c','titles',c)},text:chunk('c','practice-text',text),body};
 }

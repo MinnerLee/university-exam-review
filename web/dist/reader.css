@@ -165,6 +165,15 @@ body { font-kerning: normal; }
 }
 .article .reading-point, .article [id^="point-"] { scroll-margin-top: calc(var(--rail-top) + 4px); }
 .reading-point { margin-top: 1.9em; }
+/* Leave headings and their anchors in normal flow. Skip typesetting off-screen
+   formula paragraphs until they approach the viewport, retaining measured sizes. */
+@media screen {
+  .article.long-note :is(p, .math-scroll, .table-wrap) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 4em;
+  }
+  .article.long-note .math-scroll { contain-intrinsic-block-size: auto 5em; }
+}
 .article .note-source { font-size: .89em; color: var(--muted); }
 .article .note-source a { display: inline-block; }
 .article .note-source strong { font-weight: 600; }

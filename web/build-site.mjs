@@ -29,6 +29,42 @@ function refreshCLinks(text) {
     (_, page, query) => `${page}.html?nav=links${query ? '&' : ''}`);
 }
 
+// Group render-blocking styles per entry, in cascade order. Keep KaTeX separate
+// for font-relative URLs and reuse between practice and reading.
+function packEntry(bundle,folder,page,html){
+  const read=file=>readFileSync(path.join(bundle,file),'utf8');
+  const write=(name,data)=>writeFileSync(path.join(bundle,folder,name),data);
+  const css=[];
+  html=html.replace(/<link rel="stylesheet" href="([^"?]+\.css)(?:\?[^"]*)?">/g,(tag,file)=>{
+    if(file==='math/katex.min.css')return tag;
+    const body=read(path.join(folder,file));
+    if(/@import\b|url\s*\(|<\/style/i.test(body))throw Error('Stylesheet cannot be safely inlined: '+file);
+    css.push(body);
+    return '';
+  });
+  if(css.length){
+    // Discover all deferred scripts first. The browser can paint the header as
+    // soon as the document arrives, without competing with course data for CSS.
+    html=replaceOnce(html,'</head>',()=>'<style>\n'+css.join('\n')+'\n</style></head>',page);
+  }
+  // Theme selection must run before first paint, without waiting for a blocking script.
+  const header=read('course-header.js');
+  if(/<\/script/i.test(header))throw Error('Unsafe inline course header');
+  html=replaceOnce(html,'<script src="'+(folder?'../':'')+'course-header.js"></script>',()=>'<script>\n'+header+'\n</script>',page);
+  if(folder==='c'&&page!=='paper-2026-midterm.html'){
+    const common=['data/content.js','assets/scripts/preferences.js','data/exam-practice.js','data/exam-content.js'];
+    const found=[];
+    html=html.replace(/<script src="([^"?]+\.js)(?:\?[^"]*)?" defer><\/script>/g,(tag,file)=>{
+      if(!common.includes(file))return tag;
+      found.push(file);
+      return found.length===1?'<script src="data/course-core.js" defer></script>':'';
+    });
+    if(found.join()!==common.join())throw Error('Unexpected C script order in '+page);
+    write('data/course-core.js',"'use strict';\n"+common.map(f=>read(path.join(folder,f))).join('\n;\n'));
+  }
+  return html;
+}
+
 const stage = mkdtempSync(path.join(web, '.site-'));
 let keepStage = false;
 try {
@@ -104,7 +140,7 @@ try {
     }
     let html = replaceOnce(page, '<html lang="zh-CN">', '<html lang="zh-CN" data-course="c">', file)
       .replace('<body>', '<body class="course-c">')
-      .replace('<head>', '<head><script src="../course-header.js"></script>')
+      .replace(/<meta charset="utf-8"\s*\/?>/i, '$&<script src="../course-header.js"></script>')
       .replace('</head>', `  ${sharedStyles}\n<link rel="stylesheet" href="../learn-nav.css"></head>`)
       .replace(original, bar)
       .replace('src="assets/scripts/preferences.js"', 'src="assets/scripts/preferences.js?v=course-header"')
@@ -153,7 +189,8 @@ try {
   for(const folder of ['','c']){
     for(const page of readdirSync(path.join(bundle,folder)).filter(n=>n.endsWith('.html'))){
       const dest=path.join(bundle,folder,page);
-      writeFileSync(dest,readFileSync(dest,'utf8').replace(/(src|href)="([^":?]+\.(?:js|css))(?:\?[^"]*)?"/g,
+      const packed=packEntry(bundle,folder,page,readFileSync(dest,'utf8'));
+      writeFileSync(dest,packed.replace(/(src|href)="([^":?]+\.(?:js|css))(?:\?[^"]*)?"/g,
         (_,attr,file)=>attr+'="'+file+'?'+hashed(path.join(folder,file)).split('?')[1]+'"'));
     }
   }

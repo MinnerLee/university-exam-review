@@ -130,9 +130,9 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
     }
     await p.setViewportSize({width:360,height:800});
     console.log('Pointer course examples, search and layout passed');
-    for(const [topic,count] of [['integral-calculus',79],['textbook-integral-methods',39],['textbook-integral-apps',13]]){
+    for(const [topic,count] of [['integral-calculus',122],['textbook-integral-methods',50],['textbook-integral-apps',13]]){
       await p.goto(base+'index.html#calculus/'+topic);
-      await p.locator('main a[href*="source=workbook"]').first().click();
+      await p.locator('main a[href$="source=workbook"]').first().click();
       await p.waitForSelector('#example-results .library-row');
       assert((await p.innerText('#example-results')).includes('共 '+count+' 道'));
       assert.equal(await p.getAttribute('main [data-filter="workbook"]','aria-pressed'),'true');
@@ -149,6 +149,39 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
     await fit();
     await p.click('main a[href="#calculus/textbook-integral-apps"]');
     await p.waitForSelector('main a[href*="source=workbook"]');
+    for(let i=1;i<=5;i++){
+      await p.goto(base+'index.html#calculus/workbook-3-3-b-'+i);
+      await p.waitForSelector('main h1:has-text("3.3（B）'+i+'")');
+      assert((await p.innerText('main .article')).includes('第三章习题(2).pdf'));
+      assert.equal(await solution.getAttribute('open'),null);
+      await solution.locator('summary').click();
+      assert.deepEqual(await solution.locator('h4').allTextContents(),['答案','解析']);
+      assert(await solution.locator('ol > li').count()>=3);
+      if(i===5)for(const value of ['10.94975430','18.27374094']){
+        assert((await solution.textContent()).includes(value));
+      }
+      await fit();
+    }
+    for(const [topic,count] of [['curvature',3],['textbook-improper',23],['integral-calculus',16]]){
+      await p.goto(base+'index.html#calculus/'+topic);
+      await p.locator('main a[href*="source=workbook&q="]').first().click();
+      await p.waitForSelector('#example-results .library-row[href*="lecture=1"]');
+      assert.equal(await p.innerText('#example-results .library-count strong'),String(count));
+      await fit();
+    }
+    // Shared cards keep their original progress ID, even when following lecture order.
+    for(const [number,id] of [[4,'workbook-3-3-a-9-14'],[11,'exam-example-3-1-3']]){
+      const row=p.locator('#example-results .library-row').nth(number-1);
+      assert.equal(await row.getAttribute('href'),'#calculus/'+id+'?lecture=1');
+      await row.click();
+      await p.click('main .worked-solution summary');
+      assert.equal(await p.locator('main .worked-solution h4').count(),2);
+      await fit();
+      await p.click('main .example-actions a:has-text("下一题")');
+      await p.waitForSelector('main h1:has-text("习题课 例 '+(number+1)+' ")');
+      await p.click('main .breadcrumb a:has-text("返回这组例题")');
+      await p.waitForSelector('#example-results .library-row');
+    }
     console.log('Workbook filters, answers and return link passed');
     assert.deepEqual(errors,[]);
     console.log('Review checks passed: lazy loading, two tabs, keyboard, queues, 3 exam reports.');

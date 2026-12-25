@@ -25,6 +25,16 @@ const issues = new Set();
 const anchorPattern = /^(?:&lt;a name=&quot;([\w-]+)&quot;&gt;&lt;\/a&gt;|<a (?:name|id)="([\w-]+)"><\/a>)[ \t]*$/gm;
 const questionPattern = /^### 第 (\d+) 题 · (.+)\n\n<a id="question-\1"><\/a>\n\n\*\*题源\*\* (.+)\n\n\*\*题目\*\*\n\n([\s\S]+?)\n\n\*\*答案\*\*\n\n([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+?)(?=\n\n#{2,3} |(?![\s\S]))/gm;
 const outputs = new Map();
+// Map the three Markdown sections to the same example library, including shared questions.
+const lectures = new Map([
+  ['曲率.pdf', { label:'曲率', prefix:'curve', anchor:'curvature', total:3 }],
+  ['305.pdf', { label:'反常积分', prefix:'305', anchor:'textbook-improper', total:23 }],
+  ['一元积分学习题课(1).pdf', { label:'一元积分习题课', prefix:'lesson', anchor:'integral-practice', total:16, numbered:true }],
+]);
+function lectureRoute(file, lecture) {
+  const scope = lecture.numbered ? 'chapter=integral-calculus' : 'section=' + lecture.anchor;
+  return 'examples?' + scope + '&source=workbook&q=' + encodeURIComponent(file);
+}
 const emit = (file, name, data) => outputs.set(file, 'globalThis.' + name + ' = ' + JSON.stringify(data) + ';\n');
 
 function html(markdown, outline = []) {
@@ -53,6 +63,11 @@ function html(markdown, outline = []) {
     .replace(/src="(?:\.\.\/)*web\/dist\/paper-suites\//g, 'src="paper-suites/')
     .replace(/href="chapter-3-exercises\.md(?:#([\w-]+))?"/g, (_, section) =>
       'href="#examples?' + (section ? 'section=' + section : 'chapter=integral-calculus') + '&amp;source=workbook"')
+    .replace(/href="calculus-lecture-examples\.md#([\w-]+)"/g, (_, anchor) => {
+      const [file, lecture] = [...lectures].find(([, item]) => item.anchor === anchor) ?? [];
+      if (!lecture) throw Error('Unknown lecture section ' + anchor);
+      return 'href="#' + lectureRoute(file, lecture).replaceAll('&','&amp;') + '"';
+    })
     .replace(/href="\.\.\/exams\/linalg\/README\.md"/g, 'href="#papers"')
     .replace(/href="\.\.\/exams\/linalg\/(linalg-\d+)\.md#q-(\d+)"/g, 'href="#paper/$1/$2"');
 }
@@ -116,25 +131,48 @@ function parseNotes(subject) {
 function addWorkbook(file, entries, ids) {
   const parts = read(file).replace(/^<a id="[\w-]+"><\/a>$/gm, '').split(/^## /m).slice(1);
   if (!parts.length) throw Error('Empty workbook: ' + file);
+  const seen = new Set();
+  const sources = new Set();
   for (const part of parts) {
     const [heading, ...blocks] = part.split(/^### /m);
     const group = /^(习题|课件) (\d+\.\d+)(?:（([AB])）)?｜/.exec(heading);
-    if (!group || !blocks.length) throw Error('Invalid workbook section ' + heading);
-    const [, kind, section, set] = group;
-    for (const block of blocks) {
-      const match = /^(\d+(?:（\d+）)?) (.+)（第 ([\d–]+) 页）\s+<!-- topic: ([\w-]+) -->\s+\*\*题目\*\*\s+([\s\S]+?)\s+\*\*答案\*\*\s+([\s\S]+?)\s+\*\*解析\*\*\s+([\s\S]+)$/.exec(block.trim());
-      if (!match) throw Error('Incomplete workbook exercise ' + block.slice(0,60));
-      const [, number, label, pages, topic, prompt, answer, solution] = match;
-      const id = ['workbook', section.replace('.', '-'), set?.toLowerCase(), ...number.match(/\d+/g)].filter(Boolean).join('-');
+    const [, kind, section, set] = group ?? [];
+    const pdf = group ? (set ? '第三章习题(2).pdf' : '304.pdf') : heading.split('｜')[0];
+    const lecture = lectures.get(pdf);
+    if (!blocks.length || (!group && !lecture) || (lecture && blocks.length !== lecture.total))
+      throw Error('Invalid workbook section or count: ' + pdf);
+    if (lecture) sources.add(pdf);
+    for (const [index, block] of blocks.entries()) {
+      const header = /^(?:例 )?(\d+(?:\.\d+)?(?:（\d+）)?) (.+)（第 ([\d–]+) 页）\s+<!-- (topic|reuse): ([\w-]+) -->\s+/.exec(block);
+      if (!header) throw Error('Incomplete workbook exercise ' + block.slice(0,60));
+      const [, number, label, pages, relation, topic] = header;
+      if (lecture?.numbered && Number(number) !== index+1) throw Error('Unexpected lecture number ' + number);
+      const source = pdf + ' 第 ' + pages + ' 页' + (lecture ? ' · 例 ' + number : '');
+      const order = lecture ? { lectureRoute:lectureRoute(pdf,lecture), lectureOrder:index+1 } : {};
+      const prefix = lecture ? lecture.label + ' 例 ' : kind + ' ' + section + (set ? '（' + set + '）' : ' 例 ');
+      const page = lecture && !lecture.numbered ? '（第 ' + pages + ' 页）' : '';
+      const title = prefix + number + page + ' · ' + label;
+      const fields = /^\*\*题目\*\*\s+([\s\S]+?)\s+\*\*答案\*\*\s+([\s\S]+?)\s+\*\*解析\*\*\s+([\s\S]+)$/.exec(block.slice(header[0].length).trim());
+      if (!fields || fields.slice(1).some(field => !field.trim() || field.replace(/\$\$[\s\S]+?\$\$|\$[^\n$]+?\$/g, '').includes('$')))
+        throw Error('Incomplete field or unbalanced math in ' + source);
+      const [, prompt, answer, solution] = fields;
+      if (relation === 'reuse') {
+        const item = entries.find(e => e.id === topic);
+        if (!lecture || !item?.answer || item.answer !== html(answer) || !item.solution || seen.has(topic)) throw Error('Invalid shared example ' + topic);
+        seen.add(topic);
+        Object.assign(item, order, {lectureTitle:title, source:item.source + ' · ' + source, text:[title,source,item.text].join('\n')});
+        continue;
+      }
+      const id = lecture ? 'workbook-' + lecture.prefix + '-' + (lecture.numbered ? number : 'p' + pages.split('–')[0])
+        : ['workbook', section.replace('.', '-'), set?.toLowerCase(), ...number.match(/\d+/g)].filter(Boolean).join('-');
       if (ids.has(id) || !ids.has(topic)) throw Error('Check workbook ID or topic ' + id + ' ' + topic);
       ids.add(id);
-      const title = kind + ' ' + section + (set ? '（' + set + '）' : ' 例 ') + number + ' · ' + label;
-      const source = (set ? '第三章习题(1).pdf' : '304.pdf') + ' 第 ' + pages + ' 页';
-      entries.push({id, title, topic, level:3, example:true, workbook:true, source,
+      entries.push({id, title, topic, level:3, example:true, workbook:true, source, ...order,
         text:[source,prompt,answer,solution].join('\n'), html:html(prompt), answer:html(answer),
         solution:html(solution), solutionLabel:'展开答案与解析'});
     }
   }
+  if (sources.size && sources.size !== lectures.size) throw Error('Missing lecture source in ' + file);
 }
 
 function addTextbookExamples(textbook, entries, ids) {
@@ -183,6 +221,7 @@ function addTextbookExamples(textbook, entries, ids) {
     appendExercises(topic, byId.get(topic)?.text ?? '', 'exam-example-');
   }
   if (textbook.workbook) addWorkbook(textbook.workbook, entries, ids);
+  if (textbook.lectureWorkbook) addWorkbook(textbook.lectureWorkbook, entries, ids);
   if (textbook.classifiedExercises) {
     const sections = [...read(textbook.classifiedExercises).matchAll(/^## ([\w-]+)\n\n([\s\S]+?)(?=^## |(?![\s\S]))/gm)];
     if (!sections.length) throw new Error('Missing classified exercise sections');

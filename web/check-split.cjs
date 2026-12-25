@@ -19,7 +19,7 @@ function chunk(file){
 function same(x,y,name){
   if(JSON.stringify(x)!==JSON.stringify(y))throw Error('Content mismatch at '+name);
 }
-const titles=chunk(out.courseFinder.titles);
+const titles=Object.fromEntries(Object.entries(out.courseFinder.titles).map(([id,file])=>[id,chunk(file)]));
 assert.equal(src.studySubjects.length,2);
 for(const subject of src.studySubjects){
   const {id,notes,customQuizBank,paperSuites,archiveSolutions}=subject;
@@ -29,7 +29,8 @@ for(const subject of src.studySubjects){
   same(out.courseOverview[id].ids,customQuizBank.filter(q=>!q.legacy).map(q=>q.id),id+' exact question IDs');
   const normalized=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
   const searchRows=[];
-  for(const [key,title,body,rank] of chunk(r.search).noteBodies){
+  for(const [rank,body] of chunk(r.search).noteBodies){
+    const [key,title]=titles[id][rank];
     searchRows[rank]=[key,title,normalized(key+' '+title)+body];
   }
   same(searchRows,notes.filter(e=>!e.legacy&&e.id!=='study-navigation')

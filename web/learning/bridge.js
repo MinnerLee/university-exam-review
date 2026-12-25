@@ -1,5 +1,6 @@
 globalThis.createReviewEngine = bytes => {
-  const engine = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+  const module = bytes instanceof WebAssembly.Module ? bytes : new WebAssembly.Module(bytes);
+  const engine = new WebAssembly.Instance(module).exports;
   const utf8 = new TextEncoder(), decoder = new TextDecoder();
   return (op, value) => {
     const raw = utf8.encode(JSON.stringify(value));

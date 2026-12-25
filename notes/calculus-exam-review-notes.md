@@ -1007,6 +1007,8 @@ $$
 
 #### 考点 1：直觉理解与两个必背公式
 
+**从平均转角到一点的曲率**　沿曲线走长为 $\Delta s>0$ 的一小段，切线方向角从 $\alpha_1$ 变成 $\alpha_2$。把角度按弧度连续地记下来，平均曲率是 $|\alpha_2-\alpha_1|/\Delta s$。同样转过直角，若只走一半的路，平均曲率就是原来的两倍。让这一段弧长趋于零，便得到该点的曲率。直线的切线方向不变，曲率处处为零。
+
 - **大白话理解**：曲率 $\kappa=\left|\frac{\mathrm d\alpha}{\mathrm ds}\right|$ 衡量的就是“曲线拐弯拐得有多急”（切线方向角随弧长的变化率）。圆的曲率恒为 $1/R$——圆越小，弯越急，曲率越大。曲率半径就是 $R=1/\kappa$（$\kappa>0$）。
 
 | 曲线形式 | 曲率公式 |
@@ -1014,10 +1016,22 @@ $$
 | 显式 $y=f(x)$ | $\displaystyle \kappa=\frac{\lvert y''\rvert}{[1+(y')^2]^{3/2}}$ |
 | 参数 $x=x(t),\,y=y(t)$ | $\displaystyle \kappa=\frac{\lvert x_t y_{tt}-y_t x_{tt}\rvert}{(x_t^2+y_t^2)^{3/2}}$（需速度 $(x_t,y_t)\ne(0,0)$） |
 
+**分母里的 $3/2$ 从哪来？**　对 $y=f(x)$，局部取 $\tan\alpha=y'$。两边对 $x$ 求导得 $(1+\tan^2\alpha)\alpha'=y''$。再由弧长微元 $\mathrm ds=\sqrt{1+(y')^2}\,\mathrm dx$（沿 $x$ 增大的方向），得到
+
+$$
+\left|\frac{\mathrm d\alpha}{\mathrm ds}\right|
+=\frac{|\mathrm d\alpha/\mathrm dx|}{\mathrm ds/\mathrm dx}
+=\frac{|y''|}{1+(y')^2}\cdot\frac{1}{\sqrt{1+(y')^2}}.
+$$
+
+**竖直切线也能算。**　参数曲线上先看速度 $(x',y')=v(\cos\alpha,\sin\alpha)$，其中 $v=\sqrt{x'^2+y'^2}>0$，撇号表示对 $t$ 求导。分别求导，再用 $x'y''-y'x''$ 消去含 $v'$ 的两项，留下 $v^2\alpha'$。由 $\mathrm ds/\mathrm dt=v$，曲率等于 $|x'y''-y'x''|/v^3$。全过程只除以速度大小，允许 $x'=0$。若两分量同时为零，要另外分析参数化与曲线本身。
+
 #### 考点 2：算定点曲率与最大曲率
 
 - **算定点曲率**：先找到对应的 $x$ 或参数 $t$。显式曲线（如 $y=\ln\cos x$）直接求 $y',y''$ 代入；遇到椭圆，优先写成参数方程 $x=a\cos t,\,y=b\sin t$，就算切线竖直，只要速度不为 $0$ 照样能套参数公式。[椭圆曲率例题](#example-47)
 - **求最大曲率**：先把整个 $\kappa(x)$ 或 $\kappa(t)$ 化简干净（注意用定义域去掉绝对值），再把 $\kappa$ 当普通函数求导找最大值！参数曲线要留意速度为 $0$ 的尖点（例如星形线 $x=a\cos^3 t,\,y=a\sin^3 t$ 在正则处 $\kappa=\frac{1}{3a|\sin t\cos t|}$，靠近尖点时曲率冲向 $+\infty$）。
+
+**怎样少求一次导数**　抛物线的曲率分子是常数，先找斜率为零的位置。椭圆的曲率分子也恒定，先找速度平方的最小值。两个问题都能从分母直接读出极值点。[练习圆、抛物线和椭圆的 3 道例题](calculus-lecture-examples.md#curvature)（《曲率》第 4、7、8–9 页）。
 
 <a name="integral-calculus"></a>
 
@@ -1039,9 +1053,12 @@ $$
 | 303.pdf 第 78–110 页 | [换元的上下限、对称与周期](#textbook-substitution)、[含外部变量的积分求导](#variable-integral-applications) |
 | 303.pdf 第 111–141 页 | [分部积分、递推、两次分部与边界项](#textbook-parts) |
 | 303.pdf 第 142–163 页 | [构造辅助函数、积分不等式与泰勒估计](#textbook-integral-proof-methods) |
-| 第三章习题(1).pdf 第 1–32 页 | 习题 3.1、3.2。回看[可积性的判断](#darboux-integrability)、[积分柯西与比较](#integral-properties)、[变限积分及其平均值](#variable-integral-applications) |
-| 第三章习题(1).pdf 第 33–77 页 | 习题 3.3。[换元与有理式](#textbook-substitution)、[分部与递推](#textbook-parts)、[积分恒等式](#textbook-integral-proof-methods) |
+| 第三章习题(2).pdf 第 1–32 页 | 习题 3.1、3.2。回看[可积性的判断](#darboux-integrability)、[积分柯西与比较](#integral-properties)、[变限积分及其平均值](#variable-integral-applications) |
+| 第三章习题(2).pdf 第 33–84 页 | 习题 3.3（A、B）。[换元与有理式](#textbook-substitution)、[分部与递推](#textbook-parts)、[积分恒等式](#textbook-integral-proof-methods) |
 | 304.pdf 第 1–45 页 | [定积分的应用](#textbook-integral-apps)。先找微元，再算面积、体积、弧长、功与力 |
+| 305.pdf 第 1–20 页 | [反常积分](#textbook-improper)。找齐无穷端和瑕点，分段截断，再取极限 |
+| 305.pdf 第 21–49 页 | [比较判别、绝对收敛与伽马函数](#textbook-improper)。优先确定要在何处比较 |
+| 一元积分学习题课(1).pdf 第 2–13 页 | [习题课 16 例](calculus-lecture-examples.md#integral-practice)。从换元、分部到变限积分、证明和反常积分 |
 
 例题库选「教材与课件」，按题号或关键词查找。也可直接打开[第三章习题精讲](chapter-3-exercises.md)。
 
@@ -1150,6 +1167,10 @@ $$
 =\int_0^1\frac{\mathrm dx}{1+x^2}
 =[\arctan x]_0^1=\frac{\pi}{4}.
 $$
+
+1. 分子分母同除以 $n^2$，提出宽度 $1/n$。余下的 $1/[1+(k/n)^2]$ 只与取样点 $k/n$ 有关。
+2. 把 $[0,1]$ 等分成 $n$ 份。令 $x_k=k/n$，这就是第 $k$ 段的右端点。用 $x$ 泛指横坐标，高度函数便是 $1/(1+x^2)$，在闭区间上连续。
+3. 反过来求导检查，$(\ln(1+x^2))'=2x/(1+x^2)$，多了一个 $2x$。这里应使用 $(\arctan x)'=1/(1+x^2)$。
 
 这和 302.pdf 第 40 页是同一个和式。与第 3.1.1 题对照：同一个分母，分子是 $k$ 时归一化后留下 $x$，分子是 $n$ 时留下 $1$，原函数也跟着变。
 
@@ -1306,6 +1327,10 @@ $$
 <a name="integral-properties"></a>
 
 #### 积分性质、估计与积分中值定理
+
+**题目只给积分，怎样找到一个点？**　先看积分前的系数是否恰好是区间长度的倒数。比如 $3\int_{2/3}^1 f$ 是平均高度，连续性保证某处的函数值等于它。若它又等于 $f(0)$，就有两个不同的同高点，可以接罗尔定理。若给的是 $|f'|\le M$ 和 $f(0)=0$，则用 $|f(x)|\le Mx$（$x\ge0$），保留 $x$ 才能积出 $1/2$。对应习题课例 12、13。
+
+**周期很长，末尾不足一个周期怎么办？**　求长区间平均值时令 $x=nT+r$，$0\le r<T$。整周期的贡献是 $n\int_0^T f$。余段即使变号，其积分的绝对值也不超过 $\int_0^T|f|$，除以 $x$ 后趋于零。因此连续周期函数的长区间平均值趋于一周期平均值。只验证 $x=nT$ 会漏掉余段。对应习题课例 16。
 
 默认 $a<b$，参与运算的函数都黎曼可积。常用三步是**先转成点态不等式，再积分，最后处理等号或取极限**。
 
@@ -1634,6 +1659,8 @@ $$
 <a name="variable-integral-derivative"></a>
 
 #### 变限积分求导
+
+**看到 $t f(x^2-t^2)$，先换掉内部的 $x$。**　把外面的 $x$ 暂时固定，$u=x^2-t^2$ 给出 $\mathrm du=-2t\,\mathrm dt$。于是 $\int_0^x t f(x^2-t^2)\,\mathrm dt=\frac12\int_0^{x^2}f(u)\,\mathrm du$。这时 $x$ 只在上限出现，求导才可以直接代上限、乘上限的导数。只要求 $f$ 连续。习题课例 8–10 依次练换元后求导、缩放短区间、外层分部。
 
 把积分看成从起点走到终点时累积的量。上限向右移动会加上一段，下限向右移动会扣掉一段。若 $f$ 连续，$u,v$ 可导，则
 
@@ -2305,7 +2332,7 @@ $\int_2^x f(t)\,\mathrm dt/(x-2)$ 是端点 $2$ 与 $x$ 之间的平均高度。
 
 **B 站配套**　[P40 第一换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=40) · [P41 第二换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=41) · [P42 分部积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=42) · [P49 定积分换元](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=49) · [P51 定积分分部积分](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=51)
 
-**做习题 3.3 时先试这三步**　[练习本节 39 题](chapter-3-exercises.md#textbook-integral-methods)
+**做习题 3.3 时先试这三步**　[练习本节 50 题](chapter-3-exercises.md#textbook-integral-methods)
 
 1. 圈出复合式，另写一行它的导数。若只差常数，先补系数。例如 $d(\ln\tan x)=dx/(\sin x\cos x)$，于是含 $\ln\tan x$ 的乘积直接化成 $\int u\,du$。
 2. 判断分母的形状。配方后，$1/(1+u^2)$ 对应反正切，$1/\sqrt{1-u^2}$ 对应反正弦。若分母是 $D$ 且分子是 $D'$，才可直接写 $\ln|D|$。分子次数较高时先做除法。
@@ -2320,6 +2347,12 @@ $\int_2^x f(t)\,\mathrm dt/(x-2)$ 是端点 $2$ 与 $x$ 之间的平均高度。
 **看到积分等式，先分清积分限。** 上下限固定且积分号内的外部变量能提出时，把余下的定积分记为常数，再对整个方程积分求这个常数。变上限或隐式积分先判断能否换元消去外部变量，再用基本定理。比较 $O$ 或 $o$ 的阶数时，保留首个非零项。分段累积量跨过分段点时带上前段积分。若分段函数在拼接点跳跃，累积量仍可连续，但要检查左右导数才能判断它是不是穿过该点的原函数。
 
 在例题库搜索「积分真题专题」可查看对应的题面、答案和分步解析。
+
+**习题课的两种配对**　若分子是 $\sin x$、分母是 $\sin x+\cos x$，再写一个分子换成 $\cos x$ 的积分。两式相加得常数的积分，相减得到对数导数的积分。若是定积分，可以让换元自动产生配对项。例 6 用 $\pi/2-x$ 让正切变倒数，例 7 先令 $x=\tan t$ 再用 $\pi/4-t$，例 14 用 $1/x$ 让幂次变号。相加以后记得左边是两倍的原积分。[打开一元积分习题课](calculus-lecture-examples.md#integral-practice)
+
+**习题 3.3（B）怎样选方法**　先试平移，再试反射。平移 $\pi$ 后若函数不变，就算一段乘段数。若整体变号，就让相邻两段配对相消。若只是 $|\sin x|$ 不变而前面还有 $x$，先用 $x\mapsto n\pi-x$ 把两个权重加成常数，再按周期算。根式开方后还要核对绝对值的变号点。
+
+**核对原函数**　试凑 $xe^{g(x)}$ 时，对它求导会得到 $(1+xg'(x))e^{g(x)}$。讲义第 84 页题面写的是 $1+1/x$，解法却用了 $x+1/x$ 的导数。两种读法的结果分别见习题 3.3（B）第 5 题。
 
 <a name="textbook-substitution"></a>
 
@@ -2769,6 +2802,12 @@ $$
 
 **B 站配套**　[P52 无穷区间](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=52) · [P53 被积函数无界](https://www.bilibili.com/video/BV1CAxaeHEeH/?p=53)
 
+[练习 305 课件的 23 道例题](calculus-lecture-examples.md#textbook-improper) · [一元积分习题课](calculus-lecture-examples.md#integral-practice)（例 14、15 为反常积分）
+
+#### 先定位，再截断
+
+**第一步先写出哪些地方不能直接代。**　看上下限有没有无穷大，再在区间内检查分母的零点、根号和对数的定义域。若仅有可去间断，例如 $\sin x/x$ 在零点附近趋于 $1$，补值后就可用普通积分。遇到真正的无界点，每靠近它的一侧都要单独取极限。
+
 先圈出所有要取极限的位置。比如 $\int_0^\infty x^{-p}\,\mathrm dx$ 要从 $1$ 拆开。近 $0$ 收敛要 $p<1$，趋无穷收敛要 $p>1$。两个条件无法同时满足，所以这个积分对任何实数 $p$ 都发散。
 
 $$
@@ -2776,15 +2815,58 @@ $$
 \int_a^b f(x)\,\mathrm dx=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^b f(x)\,\mathrm dx
 $$
 
-第二式对应左端点 $a$ 是唯一瑕点。常用的比较基准分两种：
+类似地，左端为 $-\infty$ 时写 $\lim_{L\to-\infty}\int_L^b f$。若只有右端 $b$ 是瑕点，写 $\lim_{r\to b^-}\int_a^r f$。两端都有问题时先在内部正常点断开。例如在整条实轴上用 $0$ 分开，分别求左右两段。
+
+**内点 $c$ 怎么拆？**　若只有 $a<c<b$ 处无界，定义要求下式中的两个极限各自存在且有限。
+
+$$
+\int_a^b f(x)\,\mathrm dx
+=\lim_{u\to c^-}\int_a^u f(x)\,\mathrm dx
++\lim_{v\to c^+}\int_v^b f(x)\,\mathrm dx.
+$$
+
+例如 $\cos x/(1+\sin x)$ 在 $c=3\pi/2$ 处有问题。两侧原函数 $\ln(1+\sin x)$ 都趋于负无穷，所以左段趋于负无穷，右段趋于正无穷。即使对称挖去一小段能算出有限的主值，也不能据此判为收敛。
+
+#### 两种幂积分与比较方向
+
+把无穷远处的主项写成 $C/x^p$，把有限瑕点附近的主项写成 $C/|x-c|^p$，其中 $C>0$。两个临界指数都是 $1$。从原函数 $u^{1-p}/(1-p)$ 看，关键在于 $u$ 是趋于无穷还是趋于零。
 
 - $\int_1^\infty x^{-p}\,\mathrm dx$ 当且仅当 $p>1$ 收敛。$p=1$ 对应 $\ln R$。
 - $\int_0^1 x^{-p}\,\mathrm dx$ 当且仅当 $p<1$ 收敛。$p=1$ 对应 $-\ln\varepsilon$。
 - 对非负函数用比较法时，**大者收敛推出小者收敛，小者发散推出大者发散**。若 $f/g\to c\in(0,\infty)$，则同敛散。对变号函数，可用 $\int|f|$ 收敛推出原积分收敛；反向不一定成立。
 
-**练习示范（自编）。** $\int_0^\infty\frac{\mathrm dx}{\sqrt x(1+x)}$ 在 $0$ 和 $+\infty$ 都需检查。$0<x\le1$ 时它不超过 $x^{-1/2}$，$x\ge1$ 时它不超过 $x^{-3/2}$。两段都收敛。令 $x=t^2$ 后，积分成为 $2\int_0^\infty(1+t^2)^{-1}\,\mathrm dt=\pi$。
+**为什么只比一小段就够了？**　其他部分若连续且区间有限，积分已经有限。对 $0\le f\le g$，随着截断区间扩大，$f$ 的积分单调增加。如果 $g$ 的积分收敛，它就给出了固定的上界，所以 $f$ 的积分也有有限极限。反过来若小的已经发散，大的也会发散。
 
-**教材末段的 $\Gamma$ 函数。** 对 $s>0$，$\Gamma(s)=\int_0^\infty e^{-t}t^{s-1}\,\mathrm dt$；在零点要求 $s>0$，无穷远由指数衰减控制。分部积分给 $\Gamma(s+1)=s\Gamma(s)$，且 $\Gamma(1)=1$，所以 $\Gamma(n+1)=n!$。
+| 在待检查的一端，$f\ge0,\ g>0$ | 能推出什么 |
+| --- | --- |
+| $f/g\to\lambda$，$0<\lambda<\infty$ | 充分靠近时 $\frac{\lambda}{2}g\le f\le\frac{3\lambda}{2}g$，两边同时比较，故同敛散 |
+| $f/g\to0$ | 此时最终 $f\le g$，由 $g$ 收敛可推 $f$ 收敛 |
+| $f/g\to+\infty$ | 此时最终 $f\ge g$，由 $g$ 发散可推 $f$ 发散 |
+
+**怎样找主项？**　无穷远处先除最高次幂，例如 $x^{3/2}/(1+x^3)\sim x^{-3/2}$。有限瑕点先换成到端点的距离，例如 $x\to1^+$ 时 $\ln x=\ln(1+(x-1))\sim x-1$。两项相减若常数抵消，要再展开一阶，例如 $e^{1/x^2}-\cos(1/x)\sim3/(2x^2)$。
+
+#### 变号函数与绝对收敛
+
+$\int|f|$ 收敛时，$0\le |f|-f\le2|f|$，所以 $\int(|f|-f)$ 也收敛。再将 $f$ 写成 $|f|-(|f|-f)$，就证明了原积分收敛。若绝对值积分发散，还需另判原积分。例如在 $0^+$ 处理 $\sin(1/x)/\sqrt x$ 时，正弦的自变量趋于无穷，可用 $|\sin(1/x)|\le1$，不能用小角近似。
+
+**两端分别估计（习题课例 15 第一问）**　$\int_0^\infty\frac{\mathrm dx}{\sqrt x(1+x)}$ 在 $0$ 和 $+\infty$ 都需检查。$0<x\le1$ 时它不超过 $x^{-1/2}$，$x\ge1$ 时它不超过 $x^{-3/2}$。两段都收敛。令 $x=t^2$ 后，积分成为 $2\int_0^\infty(1+t^2)^{-1}\,\mathrm dt=\pi$。
+
+#### 伽马函数与阶乘
+
+对 $s>0$，$\Gamma(s)=\int_0^\infty e^{-t}t^{s-1}\,\mathrm dt$；在零点要求 $s>0$，无穷远由指数衰减控制。分部积分给 $\Gamma(s+1)=s\Gamma(s)$，且 $\Gamma(1)=1$，所以 $\Gamma(n+1)=n!$。
+
+**为什么要求 $s>0$？**　在 $0^+$ 处 $e^{-t}\to1$，被积函数等价于 $1/t^{1-s}$。有限端点收敛条件是 $1-s<1$，恰好给出 $s>0$。在无穷远处与 $1/t^2$ 比，商为 $t^{s+1}/e^t\to0$，所以尾部收敛。
+
+**如何从积分推出阶乘？**　在有限正区间上，对 $\Gamma(s+1)$ 的被积函数取 $u=t^s$，$\mathrm dv=e^{-t}\,\mathrm dt$。于是
+
+$$
+\int_\varepsilon^R t^se^{-t}\,\mathrm dt
+=[-t^s e^{-t}]_\varepsilon^R+s\int_\varepsilon^R t^{s-1}e^{-t}\,\mathrm dt.
+$$
+
+当 $\varepsilon\to0^+$ 时，$\varepsilon^s\to0$。当 $R\to\infty$ 时，$R^s/e^R\to0$。两个边界项都消失，得到递推式。初值 $\Gamma(1)=\int_0^\infty e^{-t}\,\mathrm dt=1$，所以 $\Gamma(4)=3\Gamma(3)=3\cdot2\Gamma(2)=6$。整数自变量比阶乘的下标大一。
+
+> **课件校对**　《305》第 26 页的比较上界应取 $3\lambda g/2$。第 28 页末行的分母应与题面一致，写作 $1+x^3$。第 35 页讨论左端瑕点，比较的积分区间应为 $(a,b]$。第 40 页须区分 $|k|$ 与 $1$ 的大小。第 47 页用于比较的分母是 $e^t$，第 49 页从 $\Gamma(4)$ 递推应先到 $\Gamma(3)$。
 
 <a name="textbook-ode"></a>
 

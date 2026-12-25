@@ -2,7 +2,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE ||'playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),gzip=require('node:zlib').gzipSync;
 const root=path.resolve(process.argv[2]||'web/site'),prefix='/university-exam-review/';
 const files=new Map();
-const limits=[250000,250000,250000,400000,325000,300000,220000,280000,350000,100000];
+const limits=[150000,130000,170000,370000,325000,325000,120000,130000,280000,100000,180000,140000,480000,480000];
 let failed=false;
 const server=http.createServer((req,res)=>{
  const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(prefix.length);
@@ -12,7 +12,8 @@ const server=http.createServer((req,res)=>{
  const {body}=files.get(file);
  res.writeHead(200,{'Content-Encoding':'gzip','Content-Length':body.length,'Content-Type':({'.css':'text/css','.js':'text/javascript','.html':'text/html','.woff2':'font/woff2'})[path.extname(p)]||'application/octet-stream'});res.end(body);
 });
-const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html#calculus/quiz-small','learn.html#course=calculus','learn.html#course=linalg','learn.html#course=c','c/index.html#home/course-guide','c/exam.html','index.html#linalg/part-12','index.html#home'];
+const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html#calculus/quiz-small','learn.html#course=calculus','learn.html#course=linalg','learn.html#course=c','c/index.html#home/course-guide','c/exam.html','index.html#linalg/part-12','index.html#home',
+  'index.html#calculus/examples','index.html#calculus/custom-examples','index.html#calculus/study-review','index.html#linalg/study-review'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -30,7 +31,8 @@ const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html
  p.on('pageerror',e=>{console.error(e.message);failed=true;});
  await p.addInitScript(()=>{window.long=[];new PerformanceObserver(l=>long.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask',buffered:true})});
  await p.goto('http://127.0.0.1:'+server.address().port+prefix+route,{waitUntil:'commit'});
- const sel=route.startsWith('learn')?'#next':route.endsWith('topics')?'#chapter-nav a':route.endsWith('small')?'#small-source':route.endsWith('#home')?'.course-start':route.endsWith('exam.html')?'#exam-start-paper':route.endsWith('12')?'main .katex':'main h1';
+ const sel=route.endsWith('examples')?'.library-row':route.endsWith('/study-review')?'.flow-question':
+   route.startsWith('learn')?'#next':route.endsWith('topics')?'#chapter-nav a':route.endsWith('small')?'#small-source':route.endsWith('#home')?'.course-start':route.endsWith('exam.html')?'#exam-start-paper':route.endsWith('12')?'main .katex':'main h1';
  await p.waitForSelector(sel,{state:'attached',timeout:50000});
  const ms=await p.evaluate(()=>Math.round(performance.now()));
  const firstChoice=route.startsWith('learn')?await p.evaluate(()=>{
@@ -42,7 +44,7 @@ const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html
  }):null;
  await p.waitForTimeout(1500);
  const stats=await p.evaluate(()=>({nodes:document.getElementsByTagName("*").length,heading:document.querySelector('main h1')?.innerText,fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),long:long.reduce((a,b)=>a+b,0)}));
- runs.push({ms,firstChoice,...stats,raw:paths.reduce((a,n)=>a+(files.get(n)?.raw||0),0),gzip:paths.reduce((a,n)=>a+(files.get(n)?.body.length||0),0),paths});
+ runs.push({ms,firstChoice,...stats,raw:paths.reduce((a,n)=>a+(files.get(n)?.raw||0),0),gzip:paths.reduce((a,n)=>a+(files.get(n)?.body.length||0),0),paths:[...paths]});
  if(route.endsWith('quiz-small')){
    await p.selectOption('#small-source','custom');
    const start=await p.evaluate(()=>{const t=performance.now();document.querySelector('[data-quiz=start]').click();return t;});
@@ -51,7 +53,7 @@ const cases=['index.html#calculus/topics','index.html#linalg/topics','index.html
    await p.waitForTimeout(1200);
    const bytes=paths.reduce((a,n)=>a+(files.get(n)?.body.length||0),0);
    runs.at(-1).firstAnswer={delay,bytes};
-   if(bytes>500000&&process.env.PERF_STRICT==='1')failed=true;
+   if(bytes>240000&&process.env.PERF_STRICT==='1')failed=true;
  }
  if(route.endsWith('topics')){
    await p.click('.search-open');

@@ -159,16 +159,23 @@ export function buildLearning(bundle){
   const {summary,...practice}=site;
   writeFileSync(path.join(bundle,'learn-data.js'),'globalThis.reviewData='+JSON.stringify(practice)+';\n');
   // Compress before base64 for both GitHub Pages and offline file://. Older engines can load the raw script.
-  const raw='globalThis.reviewEngine=createReviewEngine(Uint8Array.from(atob("'+binary.toString('base64')+'"),c=>c.charCodeAt(0)));';
+  const raw='globalThis.reviewEngine=createReviewEngine(decodeReviewBinary("'+binary.toString('base64')+'"));';
   const fallback='learn-fallback-'+createHash('sha256').update(raw).digest('hex').slice(0,12)+'.js';
   writeFileSync(path.join(bundle,fallback),raw);
   const packed=gzipSync(binary,{level:9}).toString('base64');
   writeFileSync(path.join(bundle,'learn-engine.js'),load('bridge.js')+`
+function decodeReviewBinary(base64){
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(base64);
+  const text=atob(base64),bytes=new Uint8Array(text.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=text.charCodeAt(i);
+  return bytes;
+}
 globalThis.reviewEngineReady=(async()=>{
   if(globalThis.DecompressionStream)try{
-    const data=Uint8Array.from(atob("${packed}"),c=>c.charCodeAt(0));
+    const data=decodeReviewBinary("${packed}");
     const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-    globalThis.reviewEngine=createReviewEngine(new Uint8Array(await new Response(stream).arrayBuffer()));
+    const module=await WebAssembly.compile(await new Response(stream).arrayBuffer());
+    globalThis.reviewEngine=createReviewEngine(module);
     return;
   }catch{}
   await new Promise((resolve,reject)=>{

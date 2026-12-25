@@ -45,7 +45,7 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   await p.fill('#search-query','矩阵');
   await p.waitForSelector('#search-results a[href^="#linalg/"]');
   assert.equal(await p.locator('#search-results a:not([href^="#linalg/"])').count(),0);
-  forbid(/shared-titles|c-search|c-practice-text/);
+  forbid(/shared-titles|c-titles|c-search|c-practice-text/);
   await p.selectOption('#search-scope','all');
   await p.fill('#search-query','ＬＡ－００１');
   await p.waitForSelector('#search-results a[href="#linalg/LA-001"]');
@@ -61,22 +61,35 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
     await p.selectOption('#small-source','custom');
     await p.click('[data-quiz=start]');
     await p.waitForSelector('[data-option]');
+    assert.equal(scripts.filter(s=>s.includes('-questions-')).length,1,'Only the visible batch before answering');
     const before=await p.innerText('.quiz-options');
     assert(before.trim()&&!before.includes('undefined'));
     await p.reload();
     await p.waitForSelector('[data-option]');
     assert.equal(await p.innerText('.quiz-options'),before);
-    await p.evaluate(async()=>{
-      for(let i=0;i<10;i++){
+    for(let i=0;i<10;i++){
+      await p.waitForSelector('[data-option]:enabled');
+      await p.evaluate(()=>{
         document.querySelector('[data-option]').click();
         if(!document.querySelector('.feedback details')?.innerText)throw Error('missing feedback');
         document.querySelector('[data-quiz=next],[data-quiz=submit]').click();
-      }
-    });
+      });
+    }
     await p.waitForSelector('.quiz-score-summary');
     forbid(/note-|papers-|review-|quiz-bank/);
     await visit('index.html#'+course+'/examples','.library-row');
     await visit('index.html#'+course+'/study-review','.flow-question');
+    const pieces=scripts.filter(s=>s.includes('-note-'));
+    assert(pieces.length<24,'Unrelated study groups downloaded: '+pieces.length);
+    const jump=p.locator('[data-flow-group] option').last();
+    const target=await jump.getAttribute('value');
+    await p.selectOption('[data-flow-group]',target);
+    await p.waitForSelector('#flow-'+target+' .flow-prompt');
+    assert(await p.locator('#flow-'+target+' .flow-prompt').evaluate(el=>!!el.innerHTML.trim()));
+    await p.click('[data-flow-mode-button="practice"]');
+    await p.locator('#flow-'+target+' [data-flow-reveal]').click();
+    await p.waitForSelector('#explain-'+target);
+    assert((await p.innerText('#explain-'+target)).trim().length>6);
     await p.goto('about:blank');
     await visit('index.html#'+course+'/quiz-exam','.exam-paper-row');
     forbid(/questions-|note-|-paper-\d/);
@@ -121,13 +134,20 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   console.log(course,'storage reads',counts);
   assert(counts.next<=15&&Math.max(...Object.values(counts))<=30);
   }
+  await visit('index.html#home','.course-start');
+  await p.click('.search-open');
+  await p.selectOption('#search-scope','c');
+  await p.fill('#search-query','bsearch');
+  await p.waitForSelector('#search-count:has-text("找到")');
+  assert(await p.locator('#search-results a').count());
+  forbid(/calculus-|linalg-/);
   await visit('c/index.html#home/course-guide','#course-guide h1');
   forbid(/wasm|library|exam-bank|c-note-|toolchain/);
   await p.click('#search-button');
   await p.fill('#search-input','bsearch');
   await p.waitForSelector('#search-results a');
   await visit('c/exam.html?nav=links','#exam-start-paper');
-  forbid(/wasm|library|toolchain/);
+  forbid(/wasm|library|toolchain|exam-bank/);
   assert.equal(await p.locator('#exam-directory input').count(),0);
   await p.click('#exam-open-filters');
   await p.waitForSelector('#exam-directory input');
@@ -145,6 +165,17 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
   });
   console.log('Changed question numbers',changed);
   assert(changed<=1,'unrelated question numbers changed');
+  await visit('index.html#calculus/examples','.library-row');
+  forbid(/-search-|-titles-|-examples-|-questions-|-note-/);
+  await p.fill('#example-query','10.94975430');
+  await p.waitForSelector('#example-results [href$="/workbook-3-3-b-5"]');
+  await p.fill('#example-query','');
+  await p.waitForSelector('#example-results .library-row:nth-of-type(2)');
+  await p.click('.search-open');
+  await p.fill('#search-query','10.94975430');
+  await p.waitForSelector('#search-results [href$="/workbook-3-3-b-5"]');
+  assert.equal(scripts.filter(s=>s.startsWith('calculus-search-')).length,1,'Search must share the fetched body index');
+  forbid(/linalg-|c-titles|c-search|c-practice-text/);
   assert.deepEqual(errors,[]);
   console.log('Loading and interaction budgets passed');
  }finally{await browser.close();}
