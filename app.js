@@ -380,12 +380,14 @@ function home() {
   </div>`;
 }
 
-function drawCourseCovers() {
-  for (const canvas of main.querySelectorAll('[data-cover]')) {
+// Observe the actual cards, not every window resize on every page. Wait for
+// layout to finish before allocating the canvas backing stores.
+const coverSizes=new ResizeObserver(entries=>{
+  for (const {target:canvas,contentRect} of entries) {
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    const width = Math.round(canvas.clientWidth * ratio);
-    const height = Math.round(canvas.clientHeight * ratio);
-    if (!width || !height) continue;
+    const width = Math.round(contentRect.width * ratio);
+    const height = Math.round(contentRect.height * ratio);
+    if (!width || !height || !canvas.isConnected) continue;
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
@@ -393,6 +395,10 @@ function drawCourseCovers() {
     ctx.setTransform(width / 360, 0, 0, height / 160, 0, 0);
     paintCourseCover(ctx, canvas.dataset.cover);
   }
+});
+function drawCourseCovers(){
+  coverSizes.disconnect();
+  for(const canvas of main.querySelectorAll('[data-cover]'))coverSizes.observe(canvas);
 }
 
 function paintCourseCover(ctx, subject) {
@@ -572,22 +578,53 @@ function normalize(value) {
 }
 
 const exampleText=new WeakMap();
-function matches(entry, query) {
-  if(!query.trim())return true;
-  const topic = byId.get(entry.topic)?.title ?? '';
-  const text = exampleText.get(entry)??normalize(`${entry.id} ${numberedTopicTitle(entry.id, entry.title)} ${topic} ${entry.source ?? ''} ${entry.text ?? ''}`);
-  exampleText.set(entry,text);
-  return query.trim().split(/\s+/).every(word => text.includes(normalize(word)));
+function matches(entry, words) {
+  if(!words.length)return true;
+  if(!exampleText.has(entry)){
+    const topic=byId.get(entry.topic)?.title??'';
+    const meta=normalize(`${entry.id} ${numberedTopicTitle(entry.id, entry.title)} ${topic} ${entry.source??''}`);
+    const body=mathIndexes.get(active.subject.id)?.bodies.get(entry.id)??normalize(entry.text??'');
+    exampleText.set(entry,meta+body);
+  }
+  const text=exampleText.get(entry);
+  return words.every(word=>text.includes(word));
+}
+
+// Chapter, status and source filters need metadata only. Keyword searches share
+// the full index with the header. Don't let a late result reopen an old view.
+function libraryWords(query,selector,render){
+  const words=query.trim().split(/\s+/).filter(Boolean).map(normalize);
+  const ctx=active,box=main.querySelector(selector);
+  if(!words.length||!routes||mathIndexes.has(ctx.subject.id)){
+    box.removeAttribute('aria-busy');
+    return words;
+  }
+  if(box.getAttribute('aria-busy')==='true')return;
+  box.setAttribute('aria-busy','true');
+  box.textContent='正在检索题干和解析…';
+  loadMathSearch(ctx.subject.id).then(()=>{
+    if(box.isConnected&&active===ctx)render();
+  },()=>{
+    if(!box.isConnected||active!==ctx||!box.hasAttribute('aria-busy'))return;
+    box.removeAttribute('aria-busy');
+    box.textContent='检索内容未能载入。';
+    const retry=document.createElement('button');
+    retry.className='button';retry.textContent='重试';retry.onclick=render;
+    box.append(retry);
+  });
 }
 
 function libraryRow(entry) {
   const isPaper = entry.id.startsWith('paper/');
+  const inLecture = entry.lectureRoute && active.exampleFilter === 'workbook' &&
+    active.exampleQuery === new URLSearchParams(entry.lectureRoute.split('?')[1]).get('q');
+  const title = inLecture && entry.lectureTitle || entry.title;
   const kind = {choice:'选择题', fill:'填空题', written:'计算题', calculation:'计算题', proof:'证明题'}[entry.kind];
   const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.workbook ? '教材与课件' : entry.source ? '真题解析' : '笔记例题';
   const topic = byId.get(entry.topic);
   const meta = [source, kind, topic ? topicLabel(topic.title) : ''].filter(Boolean).join(' · ');
   const badges = [['saved','待复习'],['done','已完成']].filter(([key]) => state[key].includes(entry.id));
-  return `<a class="library-row" href="${hrefFor(entry.id)}"><span class="library-row-copy"><strong>${safe(topicLabel(entry.title))}</strong><small>${levelBadge(entry.difficulty, true)}${safe(meta)}</small></span>
+  return `<a class="library-row" href="${hrefFor(entry.id + (inLecture ? '?lecture=1' : ''))}"><span class="library-row-copy"><strong>${safe(topicLabel(title))}</strong><small>${levelBadge(entry.difficulty, true)}${safe(meta)}</small></span>
     ${badges.map(([key,label]) => `<span class="row-meta ${key === 'saved' ? 'is-saved' : 'is-done'}">${label}</span>`).join('')}<span class="library-chevron" aria-hidden="true">›</span></a>`;
 }
 
@@ -637,14 +674,21 @@ function renderExampleResults() {
   const chapter = active.exampleChapter;
   const status = active.exampleStatus;
   const filter = active.exampleFilter;
+  const lecture=filter==='workbook' && query && examples.find(e=>e.lectureRoute &&
+    new URLSearchParams(e.lectureRoute.split('?')[1]).get('q')===query)?.lectureRoute;
+  const words=libraryWords(lecture?'':query,'#example-results',renderExampleResults);
+  if(!words)return;
   const accepts = entry => (!chapter || active.chapterByTopic.get(entry.topic)?.id === chapter) &&
     (!active.exampleSection || sectionByRoute.get(entry.topic) === active.exampleSection) &&
     (!status || state[status].includes(entry.id));
   const notes = examples.filter(entry => accepts(entry) && (
     filter === 'all' || filter === 'custom' && (entry.difficulty || entry.practiceExample) ||
     filter === 'worked' && !entry.difficulty && !entry.practiceExample && !entry.source ||
-    filter === 'workbook' && entry.workbook ||
-    filter === 'explained' && !entry.workbook && entry.source && !entry.practiceExample) && matches(entry, query));
+    filter === 'workbook' && (entry.workbook || entry.lectureRoute) ||
+    filter === 'explained' && !entry.workbook && entry.source && !entry.practiceExample) &&
+    (lecture ? entry.lectureRoute===lecture : matches(entry,words)));
+  if (notes[0]?.lectureRoute && notes.every(e => e.lectureRoute === notes[0].lectureRoute))
+    notes.sort((a,b) => a.lectureOrder-b.lectureOrder);
   const papers = filter === 'all' || filter === 'archive' ? examPapers.catalogQuestions(query).filter(accepts) : [];
   const items = [...notes, ...papers];
   const filtered = Boolean(query || chapter || active.exampleSection || status || filter !== 'all');
@@ -652,14 +696,19 @@ function renderExampleResults() {
   for (const control of main.querySelectorAll('[data-filter]')) control.setAttribute('aria-pressed', control.dataset.filter === filter);
 }
 
-function article(entry, id) {
+function article(entry, id, filters) {
   const isExample = examples.includes(entry) || entry.legacy;
   const section = sectionByRoute.get(id);
   const chapter = section === otherTopics ? otherTopics : groups.find(group => group.id === section?.chapterId);
   const back = isExample ? '<p class="breadcrumb"><a href="#examples">例题库</a>' + (entry.difficulty ? ' / <a href="#custom-examples">自编题</a>' : '') + '</p>' :
     `<p class="breadcrumb"><a href="#topics">复习目录</a>${chapter ? `<span aria-hidden="true"> / </span><a href="#${chapter.id}">${safe(chapter.title)}</a>` : ''}</p>`;
-  const previous = examples[examples.indexOf(entry) - 1];
-  const next = examples[examples.indexOf(entry) + 1];
+  const inLecture = entry.lectureRoute && filters.get('lecture') === '1';
+  const sequence = inLecture ? examples.filter(item => item.lectureRoute === entry.lectureRoute)
+    .sort((a,b) => a.lectureOrder-b.lectureOrder) : examples;
+  const position = sequence.indexOf(entry);
+  const previous = sequence[position - 1];
+  const next = sequence[position + 1];
+  const suffix = inLecture ? '?lecture=1' : '';
   const sectionNotes = section?.id === id ? section.points.map(point => {
     const child = byId.get(point.id);
     return child?.html.trim() ? `<section class="reading-point" data-note="${safe(child.id)}"><h4>${safe(topicLabel(child.title))}</h4>${child.html}</section>` : '';
@@ -668,11 +717,13 @@ function article(entry, id) {
   const explanation = entry.answer ? '<h4>答案</h4>' + entry.answer + '<h4>解析</h4>' + entry.solution : entry.solution;
   const content = source + entry.html + sectionNotes + (explanation ? `<details class="worked-solution"><summary>${safe(entry.solutionLabel ?? '查看答案与解析')}</summary>${explanation}</details>` : '');
   const topicLink = entry.topic ? `<p>${button(entry.topic, '回看考点笔记')}</p>` : '';
-  const title = heading(numberedTopicTitle(entry.id, entry.title), '', back);
+  const title = heading(numberedTopicTitle(entry.id, inLecture && entry.lectureTitle || entry.title), '',
+    inLecture ? '<p class="breadcrumb"><a href="#' + safe(entry.lectureRoute) + '">返回这组例题</a> · ' +
+      (position + 1) + ' / ' + sequence.length + '</p>' : back);
   const badges = entry.difficulty || entry.conceptId ? questionBadges(entry) : '';
   const direct = entry.difficulty && document.getElementById('learn-link')
     ? `<a class="button primary" href="learn.html#course=${active.subject.id}&amp;id=${safe(entry.id)}">直接作答</a>` : '';
-  return title + direct + readingDirectory(id) + (content.trim() ? `<article class="article">${badges}${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id, '上一题') : ''}${next ? button(next.id, '下一题') : ''}</div></div>` : studyConnections(chapter, section, entry.id));
+  return title + direct + readingDirectory(id) + (content.trim() ? `<article class="article">${badges}${content}${topicLink}</article>` : '') + (isExample ? `<div class="actions article-actions example-actions"><div class="actions"><button type="button" class="button" data-toggle="saved" aria-pressed="${state.saved.includes(entry.id)}">${state.saved.includes(entry.id) ? '已加入待复习' : '加入待复习'}</button><button type="button" class="button" data-toggle="done" aria-pressed="${state.done.includes(entry.id)}">${state.done.includes(entry.id) ? '已完成' : '标记完成'}</button></div><div class="actions">${previous ? button(previous.id + suffix, '上一题') : ''}${next ? button(next.id + suffix, '下一题') : ''}</div></div>` : studyConnections(chapter, section, entry.id));
 }
 
 function quizHub() {
@@ -866,11 +917,13 @@ function filterCustomExamples() {
   }
   if (topics.selectedOptions[0]?.disabled) filters.topic = topics.value = '';
   syncFilterChips(topics.closest('.library-fields'));
+  const words=libraryWords(filters.query,'#custom-results',filterCustomExamples);
+  if(!words)return;
   const items = examples.filter(item => (item.difficulty || item.practiceExample) &&
     (!filters.level || item.difficulty?.startsWith('L' + filters.level)) &&
     (!filters.type || (item.practiceExample ? 'variant' : item.kind) === filters.type) &&
     (!filters.topic || item.topic === filters.topic) &&
-    (!filters.chapter || active.chapterByTopic.get(item.topic)?.id === filters.chapter) && matches(item, filters.query));
+    (!filters.chapter || active.chapterByTopic.get(item.topic)?.id === filters.chapter) && matches(item,words));
   main.querySelector('#custom-results').innerHTML = libraryResults(items, active.customPage ?? 0,
     Object.values(filters).some(Boolean) ? 'custom' : '', 'data-custom-page');
 }
@@ -956,7 +1009,6 @@ function prepareRoute(id,hash){
   if(initial.length){
     // Request the route's small index in parallel with the directory and the script.
     if(page.startsWith('quiz'))initial.push(reviewAsset(r.quiz));
-    if(['examples','worked-examples','custom-examples'].includes(page))initial.push(reviewAsset(r.examples));
     if(['papers','paper','examples','worked-examples','quiz-exam'].includes(page))initial.push(reviewAsset(r.papers));
     if(['study-review','example-topics','worked-library'].includes(page))initial.push(reviewAsset(r.review));
     return Promise.all(initial);
@@ -999,14 +1051,22 @@ function prepareRoute(id,hash){
   if(['study-review','example-topics','worked-library'].includes(page)){
     if(!ctx.flow.view){
       need(r.review,data=>{ctx.review=data;});
-      const pieces=ctx.notes.filter(n=>n.id==='example-topics'||(!n.difficulty&&ctx.examples.includes(n))).map(n=>n.piece);
-      for(const piece of new Set(pieces))need(ctx.subject.noteFiles[piece],fill);
-      if(!tasks.length)attach('flow',createStudyReview({...ctx.subject,...ctx.review},ctx.examples,ctx.byId,ctx.chapterByTopic));
+      if(!tasks.length){
+        const loadAll=async()=>{
+          const queue=[...ctx.flow.pieces(true)].map(i=>ctx.subject.noteFiles[i]).filter(f=>!ctx.ready.has(f));
+          await Promise.all(Array.from({length:Math.min(5,queue.length)},async()=>{
+            while(queue.length){
+              const file=queue.pop();
+              fill(await reviewAsset(file));
+              ctx.ready.add(file);
+            }
+          }));
+        };
+        attach('flow',createStudyReview({...ctx.subject,...ctx.review},ctx.examples,ctx.byId,ctx.chapterByTopic,loadAll));
+      }
     }
+    if(ctx.flow.view)for(const piece of ctx.flow.pieces(false,target))need(ctx.subject.noteFiles[piece],fill);
   }else if(['examples','worked-examples','custom-examples','papers','paper'].includes(page)){
-    if(!page.startsWith('paper'))need(r.examples,entries=>{
-      for(const [key,text] of entries)ctx.byId.get(key).text=text;
-    });
     if(page!=='custom-examples')need(r.papers,data=>{
       ctx.library={...ctx.subject,...data,archiveSolutions:{}};
       attach('papers',createExamPapers(ctx.library));
@@ -1046,9 +1106,23 @@ function prepareRoute(id,hash){
       }
     }else if(ctx.mathFiles&&['quiz-small','quiz-major','quiz-result'].includes(page)){
       const round=ctx.quiz.round;
-      const items=(page==='quiz-result'||round?.complete)?ctx.quiz.record(target??round?.id)?.missed:round?.items;
+      // Choice order and scores are in the small index. Render one prompt at a
+      // time, and only expand the complete missed set for the results page.
+      const results=page==='quiz-result'||round?.complete;
+      const current=round?.items[round.index];
+      const items=results?ctx.quiz.record(target??round?.id)?.missed:current?[current]:[];
       const files=new Set(items?.map(item=>ctx.mathFiles[item.questionId??item.reviewRoute]));
       for(const file of files)if(typeof file==='string')need(file,hydrate);
+      if(!results && current && current.choice!==null && !navigator.connection?.saveData){
+        const next=ctx.mathFiles[round.items[round.index+1]?.questionId];
+        if(typeof next==='string'&&!ctx.ready.has(next)){
+          reviewAsset(next).then(data=>{
+            if(ctx.ready.has(next))return;
+            hydrate(data);
+            ctx.ready.add(next);
+          }).catch(()=>{}); // A click retries via need(), with the normal error UI.
+        }
+      }
     }
   }else{
     if(Object.hasOwn(ctx.subject.mathFiles,page))need(ctx.subject.mathFiles[page],hydrate);
@@ -1060,6 +1134,7 @@ function prepareRoute(id,hash){
 }
 
 function route(resetScroll = true) {
+  coverSizes.disconnect();
   visibleRegions.disconnect();
   scrollRegions.disconnect();
   const { subject, route: hash, filters } = readRoute();
@@ -1151,7 +1226,10 @@ function route(resetScroll = true) {
       active.exampleSection = section === otherTopics ? undefined : section;
       if (groups.some(group => group.id === chapter)) {
         Object.assign(active, { exampleQuery: '', exampleChapter: chapter, exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
-        if (filters.get('source') === 'workbook' && active.subject.textbook?.workbook) active.exampleFilter = 'workbook';
+        if (filters.get('source') === 'workbook' && active.subject.textbook?.workbook) {
+          active.exampleFilter = 'workbook';
+          active.exampleQuery = filters.get('q') ?? '';
+        }
         active.scopedExamples = true;
       } else if (active.scopedExamples) {
         Object.assign(active, { exampleQuery: '', exampleChapter: '', exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
@@ -1165,7 +1243,7 @@ function route(resetScroll = true) {
   else if (id === otherTopics.id) main.innerHTML = heading(otherTopics.title, '', '<p class="breadcrumb"><a href="#topics">复习目录</a></p>') + otherTopicPanel(false);
   else if (entry) {
     persist('recent',entry.id);
-    main.innerHTML = article(entry, id);
+    main.innerHTML = article(entry, id, filters);
   }
   else { main.innerHTML = home(); drawCourseCovers(); }
   syncSmallQuizTopics();
@@ -1173,7 +1251,10 @@ function route(resetScroll = true) {
   if (composer) examPractice.refreshComposer(composer);
   scopeLinks(main);
   for (const scan of main.querySelectorAll('.exam-scan')) visibleRegions.observe(scan);
-  for (const formula of main.querySelectorAll('.katex-display')) {
+  const displays=main.querySelectorAll('.katex-display');
+  if(displays.length>15 || main.querySelectorAll('article .katex').length>80)
+    main.querySelector('article.article')?.classList.add('long-note');
+  for (const formula of displays) {
     const wrap = document.createElement('div');
     wrap.className = 'math-scroll';
     formula.before(wrap); wrap.append(formula);
@@ -1252,25 +1333,42 @@ searchMore.addEventListener('click', () => {
   showSearchPage();
   previous?.nextElementSibling?.focus();
 });
-let searchTicket=0,searchTimer,composing=false,titleIndex,cIndex;
+let searchTicket=0,searchTimer,composing=false,cIndex;
+const titleIndex={};
+const titleRequests=new Map();
 const searchCount=document.querySelector('#search-count');
-function prepareTitles(data){
-  return Object.fromEntries(Object.entries(data).map(([course,rows])=>[course,rows.map(([id,title,kind,section])=>
-    ({id,title,kind,section,term:normalize(id+' '+title)}))]));
+function loadTitles(course){
+  if(!titleRequests.has(course)){
+    const task=reviewAsset(finder.titles[course]).then(rows=>
+      titleIndex[course]=rows.map(([id,title,kind,section])=>
+        ({id,title,kind,section,term:normalize(id+' '+title)}))
+    ).catch(e=>{titleRequests.delete(course);throw e;});
+    titleRequests.set(course,task);
+  }
+  return titleRequests.get(course);
 }
 async function loadMathSearch(id){
   if(!routes)return loadCourse(id);
   if(!mathIndexes.has(id)){
-    const {noteBodies,...index}=await reviewAsset(routes[id].search);
+    const [titles,{noteBodies,...index}]=await Promise.all([
+      loadTitles(id), reviewAsset(routes[id].search)
+    ]);
+    if(mathIndexes.has(id))return;
     index.notes=new Array(noteBodies.length);
-    for(const [key,title,body,rank] of noteBodies)index.notes[rank]=[key,title,normalize(key+' '+title)+body];
+    index.bodies=new Map();
+    for(const [rank,body] of noteBodies){
+      const {id:key,title,term}=titles[rank];
+      index.bodies.set(key,body);
+      index.notes[rank]=[key,title,term+body];
+    }
     mathIndexes.set(id,index);
   }
   contexts.get(id).searchIndex=mathIndexes.get(id);
 }
 async function loadCSearch(){
   if(cIndex)return;
-  const [bodies,extra]=await Promise.all([reviewAsset(finder.body),reviewAsset(finder.text)]);
+  const [bodies,extra]=await Promise.all([reviewAsset(finder.body),reviewAsset(finder.text),loadTitles('c')]);
+  if(cIndex)return;
   cIndex=titleIndex.c.map(({term,section},i)=>{
     const body=section?bodies[section[0]][section[1]]:extra[i];
     return term+normalize((body||'').replace(/&(?:lt|gt|amp|quot|#39);/g,entity=>
@@ -1320,20 +1418,21 @@ async function updateSearch(){
     displaySearch(groups,'');
     return;
   }
-  // Show a cheap first pass before loading the full indexes. No query leaves this page.
-  if(includeC&&(!cIndex||ids.some(id=>!mathIndexes.has(id)))){
-    try{
-      if(!titleIndex)titleIndex=prepareTitles(await reviewAsset(finder.titles));
-      if(ticket!==searchTicket)return;
-      const early=[...ids,'c'].map(id=>({context:id==='c'?cContext:contexts.get(id),
-        entries:titleIndex[id].filter(row=>matchesAll(row.term))}));
-      displaySearch(early,keyword);
-      searchMore.hidden=true;
-      searchCount.textContent=searchShown?'先显示标题匹配，正在检索正文…':'正在检索正文…';
-    }catch{if(ticket!==searchTicket)return;}
+  // Start selected title requests first, then overlap the body transfers with the first pass.
+  const titles=finder&&((includeC&&!cIndex)||ids.some(id=>!mathIndexes.has(id)))
+    ?Promise.allSettled(subjects.map(loadTitles)):null;
+  const full=Promise.allSettled([...ids.map(loadMathSearch),...(includeC?[loadCSearch()]:[])]);
+  if(titles){
+    await titles;
+    if(ticket!==searchTicket)return;
+    const early=subjects.map(id=>({context:id==='c'?cContext:contexts.get(id),
+      entries:(titleIndex[id]||[]).filter(row=>matchesAll(row.term))}));
+    displaySearch(early,keyword);
+    searchMore.hidden=true;
+    searchCount.textContent=searchShown?'先显示标题匹配，正在检索正文…':'正在检索正文…';
   }
   const select=items=>items.filter(([, ,text])=>matchesAll(text)).map(([id,title])=>({id,title}));
-  const results=await Promise.allSettled([...ids.map(loadMathSearch),...(includeC?[titleIndex?loadCSearch():Promise.reject(Error('titles'))]:[])]);
+  const results=await full;
   if(ticket!==searchTicket)return;
   for(const [i,id] of ids.entries()){
     const context=contexts.get(id),index=mathIndexes.get(id);
@@ -1577,7 +1676,6 @@ window.addEventListener('hashchange', () => {
   const destination = active?.scopedExamples && readRoute().route === 'examples' ? main.querySelector('#example-results') : main;
   destination?.focus({ preventScroll: true });
 });
-window.addEventListener('resize', drawCourseCovers);
 
 const loadingCourses=new Map();
 function loadCourse(id){

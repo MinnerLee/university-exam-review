@@ -1,20 +1,22 @@
-function createStudyReview(subject, examples, byId, chapterByTopic) {
+function createStudyReview(subject, examples, byId, chapterByTopic, loadAll) {
   const modes = { explain: '讲解', practice: '只做题', formulas: '公式速查' };
   const notesExamples = examples.filter(item => !item.difficulty);
   const curated = subject.reviewTypes.filter(item => !examples.some(entry => entry.id === item.id));
-  const selection = byId.get('example-topics')?.text ?? '';
+  const selection = subject.flowSelection ?? byId.get('example-topics')?.text ?? '';
   const indexedTopics = [...selection.matchAll(/^\*\*([^\n]+)\*\*\n+([\s\S]*?)(?=^\*\*|(?![\s\S]))/gm)]
     .flatMap(([, title, links]) => [...links.matchAll(/#(example-\d+)/g)].map(([, id]) => [id, title]));
   const groupByExample = new Map(indexedTopics);
   const groupByTopic = new Map();
   const sections = new Map();
   const types = [...curated, ...notesExamples.map(entry => {
-    const topic = entry.topic ?? [...entry.solution.matchAll(/href="#([\w-]+)"/g)].map(match => match[1])
+    const topic = entry.topic ?? subject.topicHints?.[entry.id] ?? [...entry.solution.matchAll(/href="#([\w-]+)"/g)].map(match => match[1])
       .find(id => byId.has(id) && !id.startsWith('example-'));
     const chapter = chapterByTopic.get(topic)?.title;
     const group = subject.textbook ? chapter ?? '专题例题' : groupByExample.get(entry.id) ?? chapter ?? '课程导读';
     if (topic && !groupByTopic.has(topic)) groupByTopic.set(topic, group);
-    return { ...entry, topic, group, prompt: entry.html,
+    // The directory keeps stable entry objects. A group can arrive after this index was made.
+    return { ...entry, topic, group, get prompt(){return entry.html;},
+      get answer(){return entry.answer;}, get solution(){return entry.solution;},
       source: entry.source ?? (entry.practiceExample ? '原创变式' : '笔记例题') };
   })];
   const groupOrder = subject.textbook
@@ -35,6 +37,11 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   let selectedGroup = sections.keys().next().value;
   let indexScroll = 0;
   let indexOpen = !matchMedia('(max-width: 940px)').matches;
+  const groupOf = new Map([...sections].flatMap(([title, items])=>items.map(item=>[item.id,title])));
+  function pieces(all, active) {
+    const rows=all ? notesExamples : sections.get(groupOf.get(active) ?? selectedGroup) ?? [];
+    return new Set(rows.map(row=>row.piece).filter(Number.isInteger));
+  }
 
   function noteExplanation(item) {
     const template = document.createElement('template');
@@ -95,11 +102,7 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
   function view(active) {
     if (!types.length) return heading('考点题型复习') + '<p>这门课暂未收录题型讲解。</p>';
     const checked = mastered();
-    if (active) {
-      for (const [title, groupItems] of sections) {
-        if (groupItems.some(item => item.id === active)) { selectedGroup = title; break; }
-      }
-    }
+    selectedGroup = groupOf.get(active) ?? selectedGroup;
     const items = sections.get(selectedGroup);
     const count = types.filter(item => checked.has(item.id)).length;
     return `<div class="flow-review" data-flow-mode="${mode}">
@@ -151,7 +154,9 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
       const print = document.createElement('div');
       print.className = 'flow-print-all';
       const checked = mastered();
-      print.innerHTML = [...sections].map(([title,items]) => `<h2>${safe(title)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}`).join('');
+      // The browser menu can fire beforeprint without waiting for async work.
+      const groups = notesExamples.every(e=>e.html) ? [...sections] : [[selectedGroup,sections.get(selectedGroup)]];
+      print.innerHTML = groups.map(([title,items]) => `<h2>${safe(title)}</h2>${items.map(item => card(item, checked.has(item.id))).join('')}`).join('');
       for (const node of print.querySelectorAll('[id]')) node.removeAttribute('id');
       for (const image of print.querySelectorAll('img')) image.loading = 'eager';
       sheet.append(print);
@@ -165,7 +170,12 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
     main.addEventListener('toggle', event => {
       if (isActive() && event.target.matches?.('.flow-index > details')) indexOpen = event.target.open;
     }, true);
-    main.addEventListener('click', event => {
+    window.addEventListener('keydown', event => {
+      if (!isActive() || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'p') return;
+      const button=main.querySelector('[data-flow-print]');
+      if(button && loadAll){event.preventDefault();button.click();}
+    });
+    main.addEventListener('click', async event => {
       if (!isActive()) return;
       const reveal = event.target.closest('[data-flow-reveal]');
       if (reveal) {
@@ -186,7 +196,17 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
       }
       const control = event.target.closest('[data-flow-mode-button], [data-flow-image], [data-flow-close], [data-flow-print]');
       if (!control) return;
-      if (control.hasAttribute('data-flow-print')) { window.print(); return; }
+      if (control.hasAttribute('data-flow-print')) {
+        control.disabled=true;
+        control.textContent='正在准备完整讲义…';
+        try{
+          await loadAll?.();
+          control.textContent='打印讲义';
+          if(control.isConnected && isActive())window.print();
+        }catch{control.textContent='准备失败，重试打印';}
+        finally{control.disabled=false;}
+        return;
+      }
       if (control.dataset.flowModeButton) {
         mode = control.dataset.flowModeButton;
         control.closest('.flow-review').dataset.flowMode = mode;
@@ -227,5 +247,5 @@ function createStudyReview(subject, examples, byId, chapterByTopic) {
       .map(item => ({ id: 'study-review/' + item.id, title: item.title, text: item.cue }));
   }
 
-  return { view, position, bind, search, count: types.length };
+  return { view, position, bind, search, pieces, count: types.length };
 }

@@ -15,8 +15,11 @@ function savedExamValue(key, fallback) {
 
 async function mountQuiz() {
   const root = select('exam-quiz');
-  const bank = buildExamBank();
-  const byId = new Map(bank.map(question => [question.id, question]));
+  const directory = globalThis.examDirectory;
+  const paperSources = directory?.sources ?? examPaperSources;
+  const questionTypes = directory?.kinds ?? examQuestionTypes;
+  let bank = directory ? directory.ids.map(id=>({id})) : buildExamBank();
+  let byId = new Map(bank.map(question => [question.id, question]));
   const knownSet = key => {
     const value = savedExamValue(key, []);
     return new Set(Array.isArray(value) ? value.filter(id => byId.has(id)) : []);
@@ -29,9 +32,9 @@ async function mountQuiz() {
   let scope = reviewQuestionIdsByPattern.get(params.get('pattern')) ?? null;
   let view, eligible = [];
   const options = entries => entries.map(([id, title]) => `<option value="${htmlEscape(id)}">${htmlEscape(title)}</option>`).join('');
-  const sources = options(examPaperSources.map(({id, title}) => [id, title]));
-  const papers = options(examPaperSources.filter(({stage}) => stage !== 'practice').map(({id, title}) => [id, title]));
-  const finals = examPaperSources.filter(({collectionLabel}) => collectionLabel);
+  const sources = options(paperSources.map(({id, title}) => [id, title]));
+  const papers = options(paperSources.filter(({stage}) => stage !== 'practice').map(({id, title}) => [id, title]));
+  const finals = paperSources.filter(({collectionLabel}) => collectionLabel);
   root.innerHTML = `
     <div id="exam-modes" class="exam-mode-grid">
       <section class="exam-mode-card">
@@ -71,7 +74,7 @@ async function mountQuiz() {
       <p id="exam-pattern-link" ${scope ? '' : 'hidden'}><a href="review.html?nav=links#${encodeURIComponent(params.get('pattern') ?? '')}">返回关联题型</a></p>
       <div class="exam-toolbar">
         <label>知识块 <select id="exam-topic"><option value="">全部</option>${options(examTopics)}</select></label>
-        <label>题型 <select id="exam-type"><option value="">全部</option>${options(Object.entries(examQuestionTypes))}</select></label>
+        <label>题型 <select id="exam-type"><option value="">全部</option>${options(Object.entries(questionTypes))}</select></label>
         <label>难度参考 <select id="exam-difficulty"><option value="">全部</option>${options(Object.entries(difficultyLabels))}</select></label>
         <label>范围 <select id="exam-stage"><option value="">全部</option><option value="midterm">期中</option><option value="final">期末</option><option value="practice">课程实训</option></select></label>
         <label>题目来源 <select id="exam-source"><option value="">全部</option>${sources}</select></label>
@@ -115,8 +118,14 @@ async function mountQuiz() {
   async function ready(){
     if(initialized)return true;
     try{
-      await ensureCore();
-      if(!initialized)studyCore({op:'load',items:compiledCoreItems});
+      await Promise.all([ensureCore(),directory && reviewAsset(directory.src)]);
+      if(initialized)return true;
+      if(directory){
+        bank=buildExamBank();
+        if(bank.length!==directory.ids.length || bank.some((q,i)=>q.id!==directory.ids[i]))throw Error('题库版本不一致');
+        byId=new Map(bank.map(q=>[q.id,q]));
+      }
+      studyCore({op:'load',items:compiledCoreItems});
       initialized=true;
       return true;
     }catch{
@@ -134,11 +143,12 @@ async function mountQuiz() {
 
   function currentPaper() {
     const source=select('exam-paper').value;
+    if(directory)return directory.papers[source]??[];
     return compiledCoreItems.filter(q=>source&&q.source===source&&!q.missing).map(q=>q.id);
   }
 
   function showPaperSize() {
-    const selectedPaper = examPaperSources.find(({id}) => id === select('exam-paper').value);
+    const selectedPaper = paperSources.find(({id}) => id === select('exam-paper').value);
     select('exam-paper-size').textContent = `${currentPaper().length} 道可作答${selectedPaper?.coverage ? ' · ' + selectedPaper.coverage : ''}`;
   }
 
@@ -528,6 +538,7 @@ async function mountQuiz() {
   mountSampleChecks(activeForm);
 
   const snapshot = savedExamValue(examKeys.session, null);
+  if(snapshot && !await ready())return;
   // A completed v1 attempt used a single answer key. Preserve its recorded grade.
   if (snapshot?.finished != null && !snapshot.gradingRevision) {
     for (const id of snapshot.ids ?? []) {
@@ -538,7 +549,6 @@ async function mountQuiz() {
     }
   }
   if (snapshot) {
-    if(!await ready())return;
     try {
       view = studyCore({op: 'restore', snapshot, now: Date.now()});
       keep(snapshot.finished === null && view.snapshot.finished !== null);

@@ -30,12 +30,11 @@ const names={calculus:'数学分析',linalg:'线性代数',c:'C 语言'};
 const kinds={choice:'选择题',judge:'判断题',fill:'填空题',calculation:'解答题',proof:'证明题',code_blank:'程序填空',short:'简答题',function:'函数题',design:'算法设计',coding:'编程题'};
 const labels={L1:'基础',L2:'进阶',L3:'压轴'};
 const params=new URLSearchParams(location.hash.slice(1));
-await globalThis.reviewEngineReady;
-const engine=globalThis.reviewEngine;
 const {catalog,chapters,notes,packs}=reviewData;
 const {cLab}=globalThis;
-cLab.walkthrough(engine);
-$('modes').before(makeReadingSize());
+// Older mixed-practice bookmarks stored the actual course in subject.
+const initialCourse=[params.get('course'),params.get('subject')].find(id=>Object.hasOwn(names,id));
+let course=initialCourse || catalog.questions.find(q=>q.id===params.get('id'))?.course || 'calculus';
 const key = item=>item.course+':'+item.id;
 const questions=new Map(catalog.questions.map(q=>[key(q),q]));
 const units=catalog.units.map(u=>u.meta);
@@ -70,6 +69,29 @@ function save(k,v){
   warning.hidden=local.size===0;
 }
 const prefix='minner:learning:v1:';
+// The course script and its initial math batch can load while Wasm is compiling.
+// Only warm an unfiltered route. Resume and queue filters must select their own batch.
+const firstBank=loadBank(course);
+firstBank.then(()=>{
+  if(history.state?.range||[...params.keys()].some(k=>!['course','subject','id'].includes(k)))return;
+  const files=reviewData.mathFiles?.[course];
+  if(!files)return;
+  const last=read(prefix+'last:'+course,'');
+  const resume=typeof last==='string'&&last.startsWith(course+':')&&last.slice(course.length+1);
+  const id=params.get('id')||resume||packs[course].questions[0]?.id;
+  if(Object.hasOwn(files,id))return reviewAsset(files[id]);
+}).catch(()=>{}); // start/openQuestion below own errors and retry UI.
+// Both scripts are deferred. Start loading the bank above without blocking on
+// the larger engine, then wait for its script and asynchronous compilation.
+if(!globalThis.reviewEngineReady)await new Promise((resolve,reject)=>{
+  const tag=$('learn-engine');
+  tag.addEventListener('load',resolve,{once:true});
+  tag.addEventListener('error',reject,{once:true});
+});
+await globalThis.reviewEngineReady;
+const engine=globalThis.reviewEngine;
+cLab.walkthrough(engine);
+$('modes').before(makeReadingSize());
 const target=(q,unit)=>({entity:unit?'unit':'question',course:q.course,id:q.id});
 const legacy={};
 let cWrong,cMastered;
@@ -279,9 +301,6 @@ const narrow=matchMedia('(max-width:980px)');
 $('rail').open=!narrow.matches;
 narrow.onchange=()=>{$('rail').open=!narrow.matches;};
 let mode=read(prefix+'mode','test');
-// Older mixed-practice bookmarks stored the actual course in subject.
-const initialCourse=[params.get('course'),params.get('subject')].find(id=>Object.hasOwn(names,id));
-let course=initialCourse || catalog.questions.find(q=>q.id===params.get('id'))?.course || 'calculus';
 let unit='',chapter='';
 let list=[],current,draft;
 const queueFlags=['wrong','review','due'];
@@ -913,14 +932,14 @@ $('card').onclick=async e=>{
   }
   syncMarks(u);sidebar();
 };
-async function start(){
+async function start(first){
   const token=++switchId;
   $('load-notice').textContent='';
-  try{await loadBank(course);}
+  try{await (first??loadBank(course));}
   catch(e){
     if(token===switchId){
       $('card').textContent='题库暂时无法打开，检查离线包或网络后可重新加载。';
-      retryLoad(e.message,start);
+      retryLoad(e.message,()=>start());
     }
     return;
   }
@@ -947,7 +966,7 @@ async function start(){
     filter(params.get('id')?course+':'+params.get('id'):read(prefix+'last:'+course,''));
   }
 }
-await start();
+await start(firstBank);
 })().catch(error=>{
   document.getElementById('card').textContent='练习页未能载入，请刷新页面或重新构建离线版。';
   console.error(error);

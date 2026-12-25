@@ -10,7 +10,8 @@ function ensureCore(){
   return coreReady??=reviewAsset(globalThis.studyWasmURL).catch(e=>{coreReady=null;throw e;});
 }
 function makeDispatcher(){
-  const bytes = Uint8Array.from(atob(examCoreWasm), character => character.charCodeAt(0));
+  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(examCoreWasm) :
+    Uint8Array.from(atob(examCoreWasm), character => character.charCodeAt(0));
   const core = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
   const encode = new TextEncoder();
   const decode = new TextDecoder();

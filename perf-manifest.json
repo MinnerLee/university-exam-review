@@ -1,12 +1,21 @@
 {
+  "calculus-titles": {
+    "course": "calculus",
+    "type": "titles",
+    "id": "calculus-titles",
+    "file": "chunks/calculus-titles-5a93cae19f0b.js",
+    "sha256": "5a93cae19f0b8723f0f30f15413d9a47ed45538501b735398ce52d1ab4d987a6",
+    "bytes": 48981,
+    "gzip": 15140
+  },
   "calculus-search": {
     "course": "calculus",
     "type": "search",
     "id": "calculus-search",
-    "file": "chunks/calculus-search-cc2d8a1409dc.js",
-    "sha256": "cc2d8a1409dc0341788dd66d7dc0cee8a348ce4246e036265e416b660850c50a",
-    "bytes": 425781,
-    "gzip": 148373
+    "file": "chunks/calculus-search-72a3c6304df7.js",
+    "sha256": "72a3c6304df7f1495efb80c6c2b706a32dcc9aa3ed0dcd1ac144893044794c65",
+    "bytes": 419535,
+    "gzip": 147872
   },
   "calculus-note-0": {
     "course": "calculus",
@@ -246,19 +255,19 @@
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-26",
-    "file": "chunks/calculus-note-26-f5fdc2b96a5a.js",
-    "sha256": "f5fdc2b96a5ae1da88517d9bb7d7248ecdd3e86892516ef219516b569fc3112c",
-    "bytes": 47923,
-    "gzip": 4969
+    "file": "chunks/calculus-note-26-b3f4f5b3a105.js",
+    "sha256": "b3f4f5b3a105b1ff33fb4e049a2334bfb3d416412c1b0516b3fd00d004196e02",
+    "bytes": 97060,
+    "gzip": 8965
   },
   "calculus-note-27": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-27",
-    "file": "chunks/calculus-note-27-a73d40d48751.js",
-    "sha256": "a73d40d487510ac70d206348036f9c144f87048dc7418b7d7c2f50289623e8a9",
-    "bytes": 6398,
-    "gzip": 2175
+    "file": "chunks/calculus-note-27-03b1b8605900.js",
+    "sha256": "03b1b86059001ec73d515297cf3acfbebab91861dcd6de1e08202346e2090e29",
+    "bytes": 7496,
+    "gzip": 2493
   },
   "calculus-note-28": {
     "course": "calculus",
@@ -273,10 +282,10 @@
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-29",
-    "file": "chunks/calculus-note-29-a69a2a0e7ec6.js",
-    "sha256": "a69a2a0e7ec652e21fc945949110f484eaba2e65672292a73c2911f4188f55e1",
-    "bytes": 163985,
-    "gzip": 11192
+    "file": "chunks/calculus-note-29-c6eb55c69f10.js",
+    "sha256": "c6eb55c69f10397ccb3327eb447ba2ac085142722cd8b75ae54aa4653fc5bb8d",
+    "bytes": 179389,
+    "gzip": 12561
   },
   "calculus-note-30": {
     "course": "calculus",
@@ -291,415 +300,451 @@
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-31",
-    "file": "chunks/calculus-note-31-2f2fc3e2849d.js",
-    "sha256": "2f2fc3e2849d8a3fa9698f2a893d9ed21c2bb618394ba2552cc3919d569d1fc3",
-    "bytes": 171102,
-    "gzip": 14141
+    "file": "chunks/calculus-note-31-5c6e55454a2a.js",
+    "sha256": "5c6e55454a2a091f01be5cea26ac1871d50beee96cef8717096ab892281db3be",
+    "bytes": 64970,
+    "gzip": 5958
   },
   "calculus-note-32": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-32",
-    "file": "chunks/calculus-note-32-82420a520cbd.js",
-    "sha256": "82420a520cbd1bbb27dd160581fe5e29d476dffaccee36f851648419cc7f2b90",
-    "bytes": 197291,
-    "gzip": 12765
+    "file": "chunks/calculus-note-32-3387930935c8.js",
+    "sha256": "3387930935c8cab4996783a7ef13661d7f24ec205cbdd95b586fa1231df3725e",
+    "bytes": 122091,
+    "gzip": 10245
   },
   "calculus-note-33": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-33",
-    "file": "chunks/calculus-note-33-0fef3e8260d1.js",
-    "sha256": "0fef3e8260d1683a5e8f4081cfb8926c1b37c16e984d06a0be3515a0bd3796d6",
-    "bytes": 198392,
-    "gzip": 12797
+    "file": "chunks/calculus-note-33-066e4252bfd8.js",
+    "sha256": "066e4252bfd8435a8d2f0cae7a925204dfe7683eab8738649f0630fb968e8195",
+    "bytes": 197291,
+    "gzip": 12765
   },
   "calculus-note-34": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-34",
-    "file": "chunks/calculus-note-34-3a6a0682b3bd.js",
-    "sha256": "3a6a0682b3bd9f2fc9d9caf626e93a42d4c72ee66fd1aa37de521b767976b299",
-    "bytes": 68264,
-    "gzip": 4936
+    "file": "chunks/calculus-note-34-bb5f68dcf372.js",
+    "sha256": "bb5f68dcf3721d041a0649bff8832fda92a6b0877ea80aff3c5a8f471bf97bf1",
+    "bytes": 198392,
+    "gzip": 12797
   },
   "calculus-note-35": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-35",
-    "file": "chunks/calculus-note-35-79024c201661.js",
-    "sha256": "79024c2016618e8585b719738635db88479e78e2c3c47de9a503ac2bfbe82067",
-    "bytes": 118068,
-    "gzip": 9927
+    "file": "chunks/calculus-note-35-f1e3737f2e7b.js",
+    "sha256": "f1e3737f2e7bbc4a5284b4f54d516c1e46b42484969b04e3b162e8f82b199248",
+    "bytes": 68264,
+    "gzip": 4935
   },
   "calculus-note-36": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-36",
-    "file": "chunks/calculus-note-36-d639c7bdbe17.js",
-    "sha256": "d639c7bdbe17fc041552adf62c9125642efae958ab6420c20b5379cf067a532e",
-    "bytes": 176818,
-    "gzip": 10743
+    "file": "chunks/calculus-note-36-ed06f166c2af.js",
+    "sha256": "ed06f166c2af4f78d5538cd332837a8afb3edf3cb54944c4d82d8a301a071068",
+    "bytes": 131803,
+    "gzip": 10781
   },
   "calculus-note-37": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-37",
-    "file": "chunks/calculus-note-37-d68328c2fa15.js",
-    "sha256": "d68328c2fa154bb6e17ca2be66792639b05c05db888320be3aeeaf4309b6e80c",
-    "bytes": 143630,
-    "gzip": 10718
+    "file": "chunks/calculus-note-37-c6fc9fa6eedc.js",
+    "sha256": "c6fc9fa6eedcb7ebdcf7b97deb1982b06a77a1a5ca7492c1f3c5f97ab6be206f",
+    "bytes": 176818,
+    "gzip": 10743
   },
   "calculus-note-38": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-38",
-    "file": "chunks/calculus-note-38-9be26f15283f.js",
-    "sha256": "9be26f15283fbc2454357095d3065ab9d4b018e744857cc923818a8c615df6aa",
-    "bytes": 86787,
-    "gzip": 5959
+    "file": "chunks/calculus-note-38-fd48a9a0d43c.js",
+    "sha256": "fd48a9a0d43c64a1e4da4beda788558f5cc9a99322b6ba38f1415eab26b6ecce",
+    "bytes": 143630,
+    "gzip": 10718
   },
   "calculus-note-39": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-39",
-    "file": "chunks/calculus-note-39-ccb90debec46.js",
-    "sha256": "ccb90debec46bad2fcf8ec461bec1c9c5aa6b98080af5a19e7cbf120e277490a",
-    "bytes": 189267,
-    "gzip": 12122
+    "file": "chunks/calculus-note-39-f834036e2bbc.js",
+    "sha256": "f834036e2bbc1faf0c45b21b21c9431ea7a636447a868b25208800ebc94e4252",
+    "bytes": 86787,
+    "gzip": 5959
   },
   "calculus-note-40": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-40",
-    "file": "chunks/calculus-note-40-ceeeed8aa2e0.js",
-    "sha256": "ceeeed8aa2e0045d377213c0b6538cffe7047382f659208cc115b11b920d0f6a",
-    "bytes": 386394,
-    "gzip": 25810
+    "file": "chunks/calculus-note-40-66ca8346b32c.js",
+    "sha256": "66ca8346b32c1bad76a7201a21c0d0f34aed1e898b2d068266ed58bace51ee2e",
+    "bytes": 189267,
+    "gzip": 12122
   },
   "calculus-note-41": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-41",
-    "file": "chunks/calculus-note-41-5e438347b3ed.js",
-    "sha256": "5e438347b3eddceff34fa7620fedc5617556b9003c2ce35f5d2b7e42f3ed2d00",
-    "bytes": 465698,
-    "gzip": 27335
+    "file": "chunks/calculus-note-41-becc2b8e01ec.js",
+    "sha256": "becc2b8e01ec90ec3a64914b2e9d18223ff3c01396b4690d917d8a8bec0b106c",
+    "bytes": 386394,
+    "gzip": 25809
   },
   "calculus-note-42": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-42",
-    "file": "chunks/calculus-note-42-d600aa19f99c.js",
-    "sha256": "d600aa19f99c2ff01d661a889f32cad93688fbe6978bae52fa0170358c823dba",
-    "bytes": 29828,
-    "gzip": 4470
+    "file": "chunks/calculus-note-42-b9e72e0a0379.js",
+    "sha256": "b9e72e0a037937b8d6af653d8072cae5333422440a63a014d43ed0863324edbe",
+    "bytes": 465698,
+    "gzip": 27335
   },
   "calculus-note-43": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-43",
-    "file": "chunks/calculus-note-43-3c588d263aab.js",
-    "sha256": "3c588d263aab091d13a6d272660ab3d433706bdb3bb8e2008f994a28538cbe97",
-    "bytes": 332248,
-    "gzip": 23729
+    "file": "chunks/calculus-note-43-276c463e2d93.js",
+    "sha256": "276c463e2d934f3aca3213e8f104d1b7e2b943f61f87a971a24b31344c0d1a5a",
+    "bytes": 45204,
+    "gzip": 6096
   },
   "calculus-note-44": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-44",
-    "file": "chunks/calculus-note-44-6e1799a8e426.js",
-    "sha256": "6e1799a8e426e205d899b6a1ab4028264192df38ba380fa8ef8121aaef6e223d",
-    "bytes": 246509,
-    "gzip": 17634
+    "file": "chunks/calculus-note-44-c8e3c9a72a0c.js",
+    "sha256": "c8e3c9a72a0ccca43ec09ed22a20a05e7669cdd55c4266cad6cac562cc20f363",
+    "bytes": 332248,
+    "gzip": 23729
   },
   "calculus-note-45": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-45",
-    "file": "chunks/calculus-note-45-ea03e633d867.js",
-    "sha256": "ea03e633d867cdcc8872b95720e41d8ab24d76672bbedea143ce7954c5cbcc37",
-    "bytes": 229307,
-    "gzip": 16362
+    "file": "chunks/calculus-note-45-93e0b89bf8bb.js",
+    "sha256": "93e0b89bf8bb1e3df29fb57fd9e0945f73e0dd60d3b04a4a3804242c44fef283",
+    "bytes": 246509,
+    "gzip": 17634
   },
   "calculus-note-46": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-46",
-    "file": "chunks/calculus-note-46-00c9a168b749.js",
-    "sha256": "00c9a168b7491de9a4fe7788d9bf9de3a978d5698cc2004c9501b1d216b59875",
-    "bytes": 79665,
-    "gzip": 8455
+    "file": "chunks/calculus-note-46-4818dc8f2eec.js",
+    "sha256": "4818dc8f2eec4a9166e930142a58fbff4a18fe2ce2ff67883595bf970798ced8",
+    "bytes": 229307,
+    "gzip": 16362
   },
   "calculus-note-47": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-47",
-    "file": "chunks/calculus-note-47-56fa34941ea9.js",
-    "sha256": "56fa34941ea9fe934527ddf84ccb696f11c2b96f4895362071c9e0ffe3937082",
-    "bytes": 52736,
-    "gzip": 5023
+    "file": "chunks/calculus-note-47-e93a24d404e1.js",
+    "sha256": "e93a24d404e132902b73071dfa0d2309d2ac40c56d90bcc967f49500d3d0628e",
+    "bytes": 79665,
+    "gzip": 8455
   },
   "calculus-note-48": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-48",
-    "file": "chunks/calculus-note-48-94536863f663.js",
-    "sha256": "94536863f663077225bf412f40399c81b01dc9644f58eed2bc7de85394fc2f19",
-    "bytes": 635,
-    "gzip": 392
+    "file": "chunks/calculus-note-48-5c73e7b5b8f6.js",
+    "sha256": "5c73e7b5b8f6ce64c1eed35e789ebe5ee5d1e102ee64c4ce520dfdb40c2d78e6",
+    "bytes": 156559,
+    "gzip": 13075
   },
   "calculus-note-49": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-49",
-    "file": "chunks/calculus-note-49-b7a20862c8a6.js",
-    "sha256": "b7a20862c8a6885ea0c4e2ecec40e85f43669caf21f6008cec32efd640b5dff3",
-    "bytes": 103317,
-    "gzip": 7217
+    "file": "chunks/calculus-note-49-25413cfc7809.js",
+    "sha256": "25413cfc780970afcf86af66e667b56f8c07636db79dc900d9d18376130870fa",
+    "bytes": 635,
+    "gzip": 392
   },
   "calculus-note-50": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-50",
-    "file": "chunks/calculus-note-50-80ec708ecf86.js",
-    "sha256": "80ec708ecf86a2406b62b66ed08f6a65a762ead338a2559b4575db1afedcf7fb",
-    "bytes": 77815,
-    "gzip": 5512
+    "file": "chunks/calculus-note-50-a77888645c6c.js",
+    "sha256": "a77888645c6ce11bc23c40eef11ccab227572f5ed3085cd016868a9945769727",
+    "bytes": 103317,
+    "gzip": 7217
   },
   "calculus-note-51": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-51",
-    "file": "chunks/calculus-note-51-a20a3da32758.js",
-    "sha256": "a20a3da32758d471c15377c34e37978b282172e02e7dad58507c38f9f4030bb8",
-    "bytes": 46503,
-    "gzip": 3761
+    "file": "chunks/calculus-note-51-13264e106284.js",
+    "sha256": "13264e106284f5a920a912d9acd29f96d84ad17f8f095b2224e704f818538160",
+    "bytes": 77815,
+    "gzip": 5512
   },
   "calculus-note-52": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-52",
-    "file": "chunks/calculus-note-52-0d33f1e16572.js",
-    "sha256": "0d33f1e165721c9172e69c74c323be38db287aa025c1404bb9a662db0302834c",
-    "bytes": 13117,
-    "gzip": 2722
+    "file": "chunks/calculus-note-52-8c0a81406c0f.js",
+    "sha256": "8c0a81406c0f5c1e334c54796c2d0b594d8cbede879fd75618eb8c467add2a1b",
+    "bytes": 46503,
+    "gzip": 3762
   },
   "calculus-note-53": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-53",
-    "file": "chunks/calculus-note-53-dba7833557dd.js",
-    "sha256": "dba7833557dd8ab0c9edf60a4f7638822d3233c801ae415ae4c4fbecde1e1638",
-    "bytes": 507,
-    "gzip": 324
+    "file": "chunks/calculus-note-53-24d5d4d2c059.js",
+    "sha256": "24d5d4d2c05982d49aaf8c6c7a8fa9ca05402afe3900bd9c13bbfaaa76f054b9",
+    "bytes": 13117,
+    "gzip": 2722
   },
   "calculus-note-54": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-54",
-    "file": "chunks/calculus-note-54-89c5c2963b46.js",
-    "sha256": "89c5c2963b460f06144909d9f29c3ec2fef9239050d3d21e70204ac6d78e79d6",
-    "bytes": 7723,
-    "gzip": 1129
+    "file": "chunks/calculus-note-54-a72a0a2c03e5.js",
+    "sha256": "a72a0a2c03e5ec42d361bd9e5fa3c9ed2acc2c10fe9d1afda3509f6ff0ea07ce",
+    "bytes": 507,
+    "gzip": 324
   },
   "calculus-note-55": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-55",
-    "file": "chunks/calculus-note-55-3b16983309c4.js",
-    "sha256": "3b16983309c42a709dbc5a4aaa2a6cf3e756f62fea47653c182efcb49055d201",
-    "bytes": 10671,
-    "gzip": 1735
+    "file": "chunks/calculus-note-55-d78318d8df7a.js",
+    "sha256": "d78318d8df7a9d10c4a71e40751466936395273cd4d640f80b2c1563a8145967",
+    "bytes": 7723,
+    "gzip": 1129
   },
   "calculus-note-56": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-56",
-    "file": "chunks/calculus-note-56-26fdcdfe3fc8.js",
-    "sha256": "26fdcdfe3fc8836959d5dcfffbdcc5cecf0b7aa7a9e45baf81070e369f776761",
-    "bytes": 161,
-    "gzip": 177
+    "file": "chunks/calculus-note-56-fd9ed9458650.js",
+    "sha256": "fd9ed945865047c41a1887468b6c03fb1d2caee0be13f618ab11b1c093b89a09",
+    "bytes": 10671,
+    "gzip": 1735
   },
   "calculus-note-57": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-57",
-    "file": "chunks/calculus-note-57-febe62f29928.js",
-    "sha256": "febe62f29928252b3569e99eb4808da91e11d2314bd4a5a12aa451a995d83751",
-    "bytes": 6825,
-    "gzip": 2188
+    "file": "chunks/calculus-note-57-7094adec1f8f.js",
+    "sha256": "7094adec1f8fe3a230c293a7c4af2411f1ee02aa8e0625aa4074772814963f6a",
+    "bytes": 161,
+    "gzip": 177
   },
   "calculus-note-58": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-58",
-    "file": "chunks/calculus-note-58-f89650ab6938.js",
-    "sha256": "f89650ab69386d5b8a0617272de8d111a77406f506a576f4989cdc68107f4284",
-    "bytes": 4952,
-    "gzip": 1526
+    "file": "chunks/calculus-note-58-3dd82d04fa5b.js",
+    "sha256": "3dd82d04fa5b2d4acfcb58b24a931f1980939008b8c31ad7c950e93a518fbff1",
+    "bytes": 6825,
+    "gzip": 2188
   },
   "calculus-note-59": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-59",
-    "file": "chunks/calculus-note-59-1d78900fa367.js",
-    "sha256": "1d78900fa36791a73e901a911f792d0da0940c04bcb0165f793e7be96b51d3be",
-    "bytes": 20867,
-    "gzip": 3256
+    "file": "chunks/calculus-note-59-7825d40657d4.js",
+    "sha256": "7825d40657d4d20e046a00d24ef4bf8bf489526de4ef6c94f3679b1a584061bb",
+    "bytes": 4952,
+    "gzip": 1526
   },
   "calculus-note-60": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-60",
-    "file": "chunks/calculus-note-60-260555c867fe.js",
-    "sha256": "260555c867fe1dd2cdd413b46888444ab08b3aa07508cff16171696044ca1947",
-    "bytes": 353601,
-    "gzip": 21633
+    "file": "chunks/calculus-note-60-1afc4d66e868.js",
+    "sha256": "1afc4d66e868f39e6574ad47f09bfc91acc33f851928b0c6762077ddfb763ce4",
+    "bytes": 20867,
+    "gzip": 3256
   },
   "calculus-note-61": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-61",
-    "file": "chunks/calculus-note-61-50cd8d97a66e.js",
-    "sha256": "50cd8d97a66edd1e732df779395866450afbf40e073509b30c3f0bfac7ac784e",
-    "bytes": 353308,
-    "gzip": 20345
+    "file": "chunks/calculus-note-61-4e8fd5862bd8.js",
+    "sha256": "4e8fd5862bd8848648fc18cba4fee87abc0b52edfa5c4c81825eb015b27290ae",
+    "bytes": 353601,
+    "gzip": 21633
   },
   "calculus-note-62": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-62",
-    "file": "chunks/calculus-note-62-31a4012707e6.js",
-    "sha256": "31a4012707e63cec3535c6e187394d3b7e5bd4298e7bd9aa6137f24c91c46cee",
-    "bytes": 360215,
-    "gzip": 22968
+    "file": "chunks/calculus-note-62-19c98af2be01.js",
+    "sha256": "19c98af2be016df3d2d297a641f076a1535c4751bd0ed13072b9cf1102b6cf48",
+    "bytes": 353308,
+    "gzip": 20345
   },
   "calculus-note-63": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-63",
-    "file": "chunks/calculus-note-63-1e3fa47efa4b.js",
-    "sha256": "1e3fa47efa4be00dcce43e0a74873a4b7e4d8ee35c98b9152a9a8f07069f8c17",
-    "bytes": 362866,
-    "gzip": 23013
+    "file": "chunks/calculus-note-63-c8930d727f7e.js",
+    "sha256": "c8930d727f7ec1a96aa58a17a0d8e6c8c4739f763ee16dd66a0152383093ca5d",
+    "bytes": 360215,
+    "gzip": 22968
   },
   "calculus-note-64": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-64",
-    "file": "chunks/calculus-note-64-480bbe55b5d4.js",
-    "sha256": "480bbe55b5d479011749a966bac3d0b2354846f4488289b5500220ae991e2321",
-    "bytes": 359275,
-    "gzip": 22122
+    "file": "chunks/calculus-note-64-597873e28649.js",
+    "sha256": "597873e28649bc31338c537f888f999790646730600aafb3e2003a3c90dd8142",
+    "bytes": 378690,
+    "gzip": 24272
   },
   "calculus-note-65": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-65",
-    "file": "chunks/calculus-note-65-ba5a3cc0bcdb.js",
-    "sha256": "ba5a3cc0bcdbad5dea59567502962686575d4e89e4a6a26decfb9d3f887a11ca",
-    "bytes": 361688,
-    "gzip": 20919
+    "file": "chunks/calculus-note-65-5184651b64b2.js",
+    "sha256": "5184651b64b28afd3056bfa951e6eadd875b67d979fab812d9ef326163bfb1a0",
+    "bytes": 359275,
+    "gzip": 22122
   },
   "calculus-note-66": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-66",
-    "file": "chunks/calculus-note-66-646a8c4076f2.js",
-    "sha256": "646a8c4076f27292d8778f52385b663d0f01b0758686fd0d84f0f20c97dbdfc4",
-    "bytes": 369258,
-    "gzip": 21983
+    "file": "chunks/calculus-note-66-d5503d9ef022.js",
+    "sha256": "d5503d9ef022409c720660a2c466f295c4ae2c0dc1882bea7698d922bdb083ed",
+    "bytes": 361688,
+    "gzip": 20919
   },
   "calculus-note-67": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-67",
-    "file": "chunks/calculus-note-67-a88f9b633ff5.js",
-    "sha256": "a88f9b633ff5d869e6eec277ac74e3982829e0f784822d73cf5a0e56a2ad7b9e",
-    "bytes": 358773,
-    "gzip": 20896
+    "file": "chunks/calculus-note-67-269406d9367f.js",
+    "sha256": "269406d9367ff9006a4f30d2e0db2680616d3bedeb4a9b82d2f963ce14d1c47a",
+    "bytes": 369258,
+    "gzip": 21983
   },
   "calculus-note-68": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-68",
-    "file": "chunks/calculus-note-68-826cfb640bdc.js",
-    "sha256": "826cfb640bdc6b2fffcd63b111936d6fdaa36ef9e859eba21878d98fc4c067bc",
-    "bytes": 370544,
-    "gzip": 20677
+    "file": "chunks/calculus-note-68-49a6c4a36f7a.js",
+    "sha256": "49a6c4a36f7a676b266c823e7811fbef67f4176099743b421d6dc53323aa0d0a",
+    "bytes": 358773,
+    "gzip": 20896
   },
   "calculus-note-69": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-69",
-    "file": "chunks/calculus-note-69-d5fae148cc6d.js",
-    "sha256": "d5fae148cc6dcd95bf12cc67fe8862483453ab5b338605271fb21a32870ee7bb",
-    "bytes": 371468,
-    "gzip": 23032
+    "file": "chunks/calculus-note-69-a54bbaeafc96.js",
+    "sha256": "a54bbaeafc96d60f5043f8b513df096e03e1d1e5b171cee99304e4e2901739ca",
+    "bytes": 370544,
+    "gzip": 20677
   },
   "calculus-note-70": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-70",
-    "file": "chunks/calculus-note-70-ade8f6d204d4.js",
-    "sha256": "ade8f6d204d47fe4d01a72c5889d340a3478195f75527ce6848d7423fee51ad6",
-    "bytes": 364728,
-    "gzip": 22473
+    "file": "chunks/calculus-note-70-2a1230cb2158.js",
+    "sha256": "2a1230cb215816d01a998cd16d12c71326ff4e0c08c98df6d53e55762568e16c",
+    "bytes": 371468,
+    "gzip": 23032
   },
   "calculus-note-71": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-71",
-    "file": "chunks/calculus-note-71-f06f3fd6bdc1.js",
-    "sha256": "f06f3fd6bdc105b109546bdc0d366b6ccce192d54a66f86610732bc7cd816e18",
-    "bytes": 379668,
-    "gzip": 23187
+    "file": "chunks/calculus-note-71-ff54f10ce808.js",
+    "sha256": "ff54f10ce808d58b67b387671eeab101d21384574c4ef58379cb031085f9fff3",
+    "bytes": 364728,
+    "gzip": 22473
   },
   "calculus-note-72": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-72",
-    "file": "chunks/calculus-note-72-aab6c597b245.js",
-    "sha256": "aab6c597b245a4e1ef66e2d91be742d9a100e65cebc0ebacf658d248e7e34d7c",
-    "bytes": 352734,
-    "gzip": 20597
+    "file": "chunks/calculus-note-72-7db7c59712fb.js",
+    "sha256": "7db7c59712fb1892e198ecbe558b58e11b69263ab7ed87c42ea73811cceb0291",
+    "bytes": 379668,
+    "gzip": 23186
   },
   "calculus-note-73": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-73",
-    "file": "chunks/calculus-note-73-a0c20a061b82.js",
-    "sha256": "a0c20a061b82a2e19dff3b0d0a6002ff029c197050f9235726d631d59ab018d5",
-    "bytes": 366910,
-    "gzip": 21522
+    "file": "chunks/calculus-note-73-e951e1a6f694.js",
+    "sha256": "e951e1a6f694532ca2bfe66e35c9aac63a2135365530633c516571593964137a",
+    "bytes": 371073,
+    "gzip": 20804
   },
   "calculus-note-74": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-74",
-    "file": "chunks/calculus-note-74-eafeae0a1b60.js",
-    "sha256": "eafeae0a1b60cf3aab51295b0c1c7d54dddc7cf956419bbdeedb3809a85c3490",
-    "bytes": 380033,
-    "gzip": 23496
+    "file": "chunks/calculus-note-74-da73ef58d819.js",
+    "sha256": "da73ef58d819316cd1d98def5ed171a9c12112e42f541191f9a0705107d76923",
+    "bytes": 355914,
+    "gzip": 19968
   },
   "calculus-note-75": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-75",
-    "file": "chunks/calculus-note-75-d00ae911f7be.js",
-    "sha256": "d00ae911f7be4482b0fbc0105442d9bfbd2c522f6dd7c74560b252b8ec5c260a",
-    "bytes": 376865,
-    "gzip": 21420
+    "file": "chunks/calculus-note-75-e0304927aa70.js",
+    "sha256": "e0304927aa7087ce15cce21c955af116ef125d75c06467e199adb1eacafb7cc1",
+    "bytes": 359634,
+    "gzip": 23480
   },
   "calculus-note-76": {
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-76",
-    "file": "chunks/calculus-note-76-669ca5a5ec02.js",
-    "sha256": "669ca5a5ec0271c80594998843984365b3e1d44ea76ba4525a46d2e0acb44f73",
-    "bytes": 186193,
-    "gzip": 11698
+    "file": "chunks/calculus-note-76-df9ed6d3c0bd.js",
+    "sha256": "df9ed6d3c0bde147fec0c88ea6dfe13e0f82de95ce5b3bd87d456008c6ffb6fa",
+    "bytes": 366672,
+    "gzip": 26313
+  },
+  "calculus-note-77": {
+    "course": "calculus",
+    "type": "note",
+    "id": "calculus-note-77",
+    "file": "chunks/calculus-note-77-7bdf1ad4f2c4.js",
+    "sha256": "7bdf1ad4f2c46c14f1b805bd215c65bb7543aee392294e6fe06d437aac14bc1f",
+    "bytes": 358405,
+    "gzip": 23050
+  },
+  "calculus-note-78": {
+    "course": "calculus",
+    "type": "note",
+    "id": "calculus-note-78",
+    "file": "chunks/calculus-note-78-ecc1f9ca4fd4.js",
+    "sha256": "ecc1f9ca4fd4e49a57e4172a624ea595a47b47b7db67dcd441658819677e4a49",
+    "bytes": 375153,
+    "gzip": 23501
+  },
+  "calculus-note-79": {
+    "course": "calculus",
+    "type": "note",
+    "id": "calculus-note-79",
+    "file": "chunks/calculus-note-79-9342b32379ca.js",
+    "sha256": "9342b32379caa73fb38552e1eff05d2c8451ac20c10359a0d8519ede299d08bb",
+    "bytes": 375110,
+    "gzip": 21128
+  },
+  "calculus-note-80": {
+    "course": "calculus",
+    "type": "note",
+    "id": "calculus-note-80",
+    "file": "chunks/calculus-note-80-1b68d327a070.js",
+    "sha256": "1b68d327a070ca36f1c89190fecc61244963c2cdc2825839ca051b6b04f094be",
+    "bytes": 332523,
+    "gzip": 19562
   },
   "calculus-questions-0": {
     "course": "calculus",
@@ -975,10 +1020,10 @@
     "course": "calculus",
     "type": "directory",
     "id": "calculus-directory",
-    "file": "chunks/calculus-directory-2885f5245cdd.js",
-    "sha256": "2885f5245cddd49eef76e2126a4dcbbdcd7fe283ce9b8ae13eeea20d068241bf",
-    "bytes": 188524,
-    "gzip": 26779
+    "file": "chunks/calculus-directory-ad766d2bbe84.js",
+    "sha256": "ad766d2bbe8447c1fe701883decdda3c77354c9f5a2cb83091a3dfc86eaf6add",
+    "bytes": 207870,
+    "gzip": 28976
   },
   "calculus-quiz": {
     "course": "calculus",
@@ -989,23 +1034,14 @@
     "bytes": 195772,
     "gzip": 19107
   },
-  "calculus-examples": {
-    "course": "calculus",
-    "type": "examples",
-    "id": "calculus-examples",
-    "file": "chunks/calculus-examples-38c052604c1e.js",
-    "sha256": "38c052604c1e316203276607c147e1ef3f95e5f072ba6422ecec79add56b77d3",
-    "bytes": 214454,
-    "gzip": 74394
-  },
   "calculus-review": {
     "course": "calculus",
     "type": "review",
     "id": "calculus-review",
-    "file": "chunks/calculus-review-ebf692789a9f.js",
-    "sha256": "ebf692789a9f27fce88c217580bfa44dc94c25470498f65f24a80ac9c7624d3f",
-    "bytes": 271192,
-    "gzip": 21368
+    "file": "chunks/calculus-review-09f986d2d9e6.js",
+    "sha256": "09f986d2d9e656cf22aa63555988328c61db295830d90cedcd440c9553659c37",
+    "bytes": 141813,
+    "gzip": 10646
   },
   "calculus-paper-engineering-analysis-midterm-2026": {
     "course": "calculus",
@@ -1502,14 +1538,23 @@
     "bytes": 123576,
     "gzip": 37173
   },
+  "linalg-titles": {
+    "course": "linalg",
+    "type": "titles",
+    "id": "linalg-titles",
+    "file": "chunks/linalg-titles-745542c89627.js",
+    "sha256": "745542c89627347295df6c9f99e208959a080166df67e06d96c51f70f9843eac",
+    "bytes": 15433,
+    "gzip": 5270
+  },
   "linalg-search": {
     "course": "linalg",
     "type": "search",
     "id": "linalg-search",
-    "file": "chunks/linalg-search-79604087da3a.js",
-    "sha256": "79604087da3a47b660f0a249c1ebf6bba16d24940c0c4bcd56b8b2c919d1a8b8",
-    "bytes": 479814,
-    "gzip": 147363
+    "file": "chunks/linalg-search-c60b2c3c3a2c.js",
+    "sha256": "c60b2c3c3a2c3c361eb0004d08a4a47b559a0a8f035233383a824675ae37f01d",
+    "bytes": 465002,
+    "gzip": 141725
   },
   "linalg-note-0": {
     "course": "linalg",
@@ -2501,23 +2546,14 @@
     "bytes": 26931,
     "gzip": 4201
   },
-  "linalg-examples": {
-    "course": "linalg",
-    "type": "examples",
-    "id": "linalg-examples",
-    "file": "chunks/linalg-examples-fb8a9314e44d.js",
-    "sha256": "fb8a9314e44dc11d6e625d5dc195feea9034f2d9af56b58cf74c654865d1d74e",
-    "bytes": 114541,
-    "gzip": 38675
-  },
   "linalg-review": {
     "course": "linalg",
     "type": "review",
     "id": "linalg-review",
-    "file": "chunks/linalg-review-d64a69eeec29.js",
-    "sha256": "d64a69eeec29b579b127be45baf70a318b18fb66be4ce4fc064dbf03bc3d3dc6",
-    "bytes": 85,
-    "gzip": 94
+    "file": "chunks/linalg-review-bd7150f93675.js",
+    "sha256": "bd7150f9367511a507b76ad134af3b3d2288a9e273de442ac9b5f791fbc4ff56",
+    "bytes": 120,
+    "gzip": 127
   },
   "linalg-paper-linalg-98": {
     "course": "linalg",
@@ -3014,14 +3050,14 @@
     "bytes": 360066,
     "gzip": 137809
   },
-  "shared-titles": {
-    "course": "shared",
+  "c-titles": {
+    "course": "c",
     "type": "titles",
-    "id": "shared-titles",
-    "file": "chunks/shared-titles-92afb0c6bc6b.js",
-    "sha256": "92afb0c6bc6b5f593116a65c42d8669bd6a8e32fac5867d8ebd3f0e19e862887",
-    "bytes": 116244,
-    "gzip": 32306
+    "id": "c-titles",
+    "file": "chunks/c-titles-7c96db8e55a2.js",
+    "sha256": "7c96db8e55a2de17cfeced581cc83174936cb50de0ad522dbfbf1ebb462b3a1c",
+    "bytes": 55971,
+    "gzip": 14291
   },
   "c-practice-text": {
     "course": "c",
