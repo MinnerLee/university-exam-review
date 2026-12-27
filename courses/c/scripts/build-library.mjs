@@ -1,9 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
+import { labFields } from './read-third-lab.mjs';
+import { paperGuides, examTopicLinks } from './paper-guides.mjs';
+import { reviewChecks } from './review-checks.mjs';
 
 const input = new URL('../notes/c-study-notes.md', import.meta.url);
 const extension = new URL('../notes/c-course-guide.md', import.meta.url);
 const matrixPractice = new URL('../notes/c-matrix-practice.md', import.meta.url);
+const thirdLab = new URL('../notes/c-lab-3.md', import.meta.url);
 const output = new URL('../docs/assets/generated/library.js', import.meta.url);
 const markdown = new MarkdownIt({ html: false });
 const { escapeHtml } = markdown.utils;
@@ -11,7 +15,7 @@ const chapters = new Map([
   ['选学 模块化与工程', ['modules', '选学 · 模块化与工程', '跟着素数对、交通灯和循环链表，练习拆分源文件、链接和测试。']],
   ['选学 文件读写', ['files', '选学 · 文件读写', '从一行文本到定长账户，学会检查每次读写、定位和关闭的结果。']],
   ['单元五 数据结构初步与指针', ['pointer-course', '单元五 · 指针七讲', '从交换两个数到用函数指针排序。先手算，再展开答案与解析。']],
-  ['阅读路线与题型索引', ['index', '题型索引', '按题号、专题和知识点查找练习。']],
+  ['阅读路线与题型索引', ['index', '按题号查作业', '题型索引涵盖数组作业、函数练习和其他习题，可按题号或知识点找题解。']],
   ['基础知识与算法速查', ['basics', '基础知识与算法速查', '从字符输入、质数筛到常用算法。']],
   ['数组题专题', ['arrays', '数组习题详解', '从数组交换到有序插入，按题复习。']],
   ['字符串专题', ['strings', '字符串详解', '字符数组、整行输入、字符串函数和动态数组。']],
@@ -19,8 +23,8 @@ const chapters = new Map([
   ['函数练习专题', ['functions', '函数习题详解', '多结果输出、求和、表达式解析与阿克曼函数。']],
   ['递归与位运算专题', ['recursion', '递归与位运算详解', '调用图、汉诺塔、进制转换和位掩码。']],
   ['网格搜索专题', ['grid', '网格搜索详解', '油田、消除星星与连通块计数。']],
-  ['课程知识点与考前复习', ['exam', '考前知识点详解', '课程复习路线、概念判读、单选与简答。']],
-  ['做题检查与自测', ['checks', '做题检查与自测', '边界、自测和排错方法。']],
+  ['课程知识点与考前复习', ['exam', '概念与笔试自测', '考前知识点详解，从编译、表达式到函数调用，附选择、填空与简答自测。']],
+  ['做题检查与自测', ['checks', '代码检查与排错', '先确认输入和输出规则，再用边界数据手算，最后定位编译或运行错误。']],
   ['环境搭建与调试实训', ['toolchain', '环境搭建与调试实训', '从 Hello World 到断点、输入与链接问题。']],
   ['数制、类型与表达式讲义', ['language', '数制、类型与表达式讲义', '按位权手算、补码、类型转换、求值和宏。']],
   ['流、字符与字符串讲义', ['streams', '流、字符与字符串讲义', '看输入流里的字节，补上整行读入和字符串边界。']],
@@ -38,15 +42,17 @@ const chapters = new Map([
   ['数组课件：排序、查找与二维应用', ['array-course', '数组 · 排序、查找与二维应用', '字符数组、二分、转置、鞍点与迷宫。']],
   ['二维数组与动态字符串实训', ['matrix-practice', '二维数组与动态字符串实训', '从两种字符串排序到网格模拟，逐题练习 7-13 至 7-25。']],
   ['约瑟夫环课件：缩圈后怎样还原编号', ['josephus', '约瑟夫环 · 从模拟到递推', '缩圈重编号、样例推导与 C11 程序。']],
-  ['第一次上机考试：五道题的复盘', ['first-lab', '第一次上机考试 · 五题复盘', '生肖、抽奖、达标、跨日时间差和行程解码。']],
-  ['历年期中期末全考点', ['all-exam-topics', '历年期中期末全考点', '按七个知识块回查历年考点、推导、边界和卷次题号。']],
-  ['2026–2027 学年第一学期期中复盘', ['autumn-2026', '2026–2027 学年第一学期期中复盘', '逐题对应知识、考场推导及机试边界。']],
+  ['第一次上机考试：五道题的复盘', ['first-lab', '第一次机考', '生肖、抽奖、达标、跨日时间差和行程解码。']],
+  ['第二次上机考试', ['second-lab', '第二次机考', '整数重组、分数加法、李白买酒、数字长度和密码锁。']],
+  ['第三次上机考试', ['third-lab', '第三次机考', '两道函数题，三道编程题。先做题，再展开提示、手算和参考代码。']],
+  ['历年期中期末全考点', ['all-exam-topics', '历年考点串讲', '按七个主题梳理期中和期末考法。每节都能回看讲义、练同类题或自测。']],
+  ['2026–2027 学年第一学期期中复盘', ['autumn-2026', '2026 秋 · 期中复盘', '2026–2027 学年第一学期，含期中和第二次机考共 19 题。']],
 ]);
 
-const [studyNotes, courseGuide, practice] = (await Promise.all([input, extension, matrixPractice].map((file) => readFile(file, 'utf8'))))
+const [studyNotes, courseGuide, practice, lab] = (await Promise.all([input, extension, matrixPractice, thirdLab].map((file) => readFile(file, 'utf8'))))
   .map((document) => document.replace(/\r\n/g, '\n').trimEnd());
 const guideStart = studyNotes.split('\n').length + 1;
-const source = [studyNotes, courseGuide, practice]
+const source = [studyNotes, courseGuide, practice, lab]
   .map((document, index) => index ? document.replace(/^# [^\n]+\n+/, '') : document)
   .join('\n\n') + '\n';
 const lines = source.split('\n');
@@ -95,10 +101,11 @@ for (const [index, heading] of levelTwo.entries()) {
   }
 
   if (cleanLines.slice(heading.end, introEnd).join('\n').trim()) {
-    addSection('overview', '本章概览', heading.end, introEnd, subheads.filter((item) => item.start < introEnd));
+    const label = ['second-lab', 'third-lab'].includes(slug) ? '场次说明' : '本章概览';
+    addSection('overview', label, heading.end, introEnd, subheads.filter((item) => item.start < introEnd));
   }
   for (const [number, root] of roots.entries()) {
-    const sectionId = slug === 'matrix-practice' ? root.text.split(' ')[0] : 'part-' + (number + 1);
+    const sectionId = ['matrix-practice', 'second-lab', 'third-lab'].includes(slug) ? root.text.split(' ')[0] : 'part-' + (number + 1);
     const finish = roots[number + 1]?.start ?? end;
     targets.set(root.start, { url: '#' + id + '/' + sectionId });
     destinations.set(originalSlug(root.text), '#' + id + '/' + sectionId);
@@ -114,7 +121,7 @@ for (const [line, name] of sourceAnchors) {
   if (!target) throw new Error('Unresolved note anchor: ' + name);
   const url = targets.get(target.start).url;
   destinations.set(name, url);
-  if (/^(?:exam-all-|2026-exam-|matrix-7-)/.test(name)) examNoteLinks[name] = url;
+  if (/^(?:exam-all-|2026-exam-|matrix-7-|lab3-)/.test(name)) examNoteLinks[name] = url;
 }
 
 const originalLink = markdown.renderer.rules.link_open;
@@ -122,13 +129,13 @@ const unresolved = new Set();
 markdown.renderer.rules.link_open = (list, index, options, env, renderer) => {
   const token = list[index];
   const href = token.attrGet('href');
-  if (href && /^(?:c-(?:study-notes|course-guide|matrix-practice)\.md)?#/.test(href)) {
+  if (href && /^(?:c-(?:study-notes|course-guide|matrix-practice|lab-3)\.md)?#/.test(href)) {
     const key = decodeURIComponent(href.slice(href.indexOf('#') + 1));
     if (destinations.has(key)) token.attrSet('href', destinations.get(key));
     else unresolved.add(key);
   } else if (href && /^\.\.\/docs\/paper-2026-midterm\.html(?:#q-[2678]-\d+)?$/.test(href)) {
     token.attrSet('href', href.slice('../docs/'.length));
-  } else if (href && /^\.\.\/docs\/exam\.html\?(?:source=matrix-practice|question=matrix-7-\d+)$/.test(href)) {
+  } else if (href && /^\.\.\/docs\/exam\.html\?(?:source=(?:matrix-practice|lab3)|question=matrix-7-\d+)$/.test(href)) {
     token.attrSet('href', href.slice('../docs/'.length));
   } else if (href && !href.startsWith('https://')) {
     throw new Error('Unsupported outbound link: ' + href);
@@ -201,9 +208,31 @@ const caseBooks = {
   'notes-files': { key: 'file', label: '选学 · 文件读写', subject: '文件读写' },
 };
 const caseIds = new Set();
-function renderSection(chapter, start, finish) {
+const topicLinks = examTopicLinks(examNoteLinks);
+function renderSection(chapter, sectionId, start, finish, subsectionEntries) {
   const text = cleanLines.slice(start, finish).join('\n');
   const render = value => markdown.render(value, { offset: start });
+  if (chapter === 'notes-exam' && sectionId === 'part-9') {
+    return { body: reviewChecks(markdown, text, subsectionEntries, topicLinks) };
+  }
+  if (chapter === 'notes-exam' && sectionId === 'overview') {
+    return { body: render(text.replace(/^\*\*复习入口\*\*.*$/m, '')) };
+  }
+  if (chapter === 'notes-third-lab') {
+    // The site already builds the five links in the outline. Keep the table in the Markdown only.
+    if (sectionId === 'overview') return { body: render(text.trim().split(/\n\s*\n/)[0]) };
+    const fields = labFields(text);
+    const show = name => fields[name] ? render('**' + name + '** ' + fields[name]) : '';
+    const fold = (name, body) => '<details class="machine-detail"><summary>' + name + '</summary>' + body + '</details>';
+    return { body: ['题意', '输入', '输出', '函数接口', '提交要求'].map(show).join('') +
+      '<div class="machine-sample">' + ['样例输入', '样例输出'].map(name =>
+        '<div><strong>' + name + '</strong>' + render(fields[name]) + '</div>').join('') + '</div>' +
+      (fields['测试主程序'] ? fold('测试主程序 · 无需提交', render(fields['测试主程序'])) : '') +
+      fold('思路提示', render(fields['思路提示'])) +
+      fold('关键一步', render(fields['关键一步'])) +
+      fold('答案与分步解析', show('答案') + render(fields['分步解析']) + show('复杂度') + show('易错点') +
+        '<p><strong>' + (fields['函数接口'] ? '只提交以下函数' : '完整程序') + '</strong></p>' + render(fields['参考代码'])) };
+  }
   const book = caseBooks[chapter];
   if (!book) return { body: render(text) };
   const [intro, ...parts] = text.split(/(?=^\*\*例 \d+ · )/m);
@@ -232,11 +261,12 @@ const library = book.map(({ id, title, summary, guide, sections }) => ({
     id: sectionId,
     title: sectionTitle,
     subsections: subsectionEntries.map(({ id, title }) => ({ id, title })),
-    ...renderSection(id, start, finish),
+    ...renderSection(id, sectionId, start, finish, subsectionEntries),
   })),
 }));
 if (unresolved.size) throw new Error('Unresolved internal links: ' + [...unresolved].join(', '));
 if (library.length !== chapters.size) throw new Error('One or more chapters are missing from the notes.');
+library.push(...paperGuides(topicLinks, escapeHtml));
 await writeFile(output, '/* Generated by npm run build:notes from the public study notes. */\nconst detailedLessons = ' +
   JSON.stringify(library) + ';\nconst examNoteLinks = ' + JSON.stringify(examNoteLinks) + ';\n');
 console.log(library.length + ' chapters and ' + library.flatMap((chapter) => chapter.sections).length + ' sections built.');

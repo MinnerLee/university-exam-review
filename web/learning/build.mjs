@@ -58,7 +58,8 @@ function cLanguage(site){
   for(const file of ['data/content','data/exam-practice','data/exam-content','assets/generated/exam-bank','data/review-topics','assets/scripts/review']){
     vm.runInContext(read('courses/c/docs/'+file+'.js'),ctx,{filename:file});
   }
-  const {bank,topics,patterns,byId}=vm.runInContext('({bank:buildExamBank(), topics:examTopics, patterns:reviewPatterns, byId:reviewQuestionIdsByPattern})',ctx);
+  const {bank,topics,patterns,byId,machineExams}=vm.runInContext('({bank:buildExamBank(), topics:examTopics, patterns:reviewPatterns, byId:reviewQuestionIdsByPattern,machineExams})',ctx);
+  site.machineExams=machineExams;
   site.summary.c={available:bank.filter(q=>!q.sourceMissing).length};
   for(const [chapter,name,anchor] of topics){
     site.chapters.c[chapter]=name;
@@ -75,6 +76,7 @@ function cLanguage(site){
     if(!p && q.paper?.collectionLabel && /^(byr25cs|byr25ee)-/.test(q.id))continue;
     if(!p||q.missing)throw Error('Check C question '+q.id);
     const x=q.exercise, paper=q.paperQuestion;
+    const sitting=machineExams.find(s=>s.ids.includes(q.id));
     const kind=({blank:'fill','code-blank':'code_blank'})[q.type]||q.type;
     const options=['choice','judge'].includes(kind)?q.choices:[];
     const solution=x?.steps.join('\n')||q.reason;
@@ -86,13 +88,14 @@ function cLanguage(site){
     const prompt=[q.prompt,...parts.slice(1).filter(Boolean)].join('\n');
     site.catalog.questions.push({schema:1,course:'c',id:q.id,unit:p.id,disputed,related:related.filter(t=>t!==p).map(t=>t.id),
       title:q.title||p.title,kind,level:({basic:'L1',intermediate:'L2',advanced:'L3'})[q.difficulty],
-      tags:[p.title],source:[q.paper?.title||q.provenance||'课程练习',q.location].filter(Boolean).join(' · '),
+      tags:[p.title],source:[q.paper?.title||q.provenance||'课程练习',sitting&&sitting.id!==q.paper?.id?sitting.title:null,q.location].filter(Boolean).join(' · '),
       prompt,options,
-      explanation:{hint,step,answer,solution,pitfall}});
+      explanation:q.guide??{hint,step,answer,solution,pitfall}});
     // Source shown before submission is independent of the reference program used by the lab.
     const driver=['closest-ceiling','compact-string'].includes(x?.id)
       ? '#include <stdio.h>\n'+x.signature+'\n'+x.driver.trim() : paper?.judge;
-    site.c[q.id]={partLengths:parts.slice(1).some(Boolean)?parts.map(part=>part?.length||0):undefined,
+    site.c[q.id]={note:sitting?'#'+sitting.chapter+'/'+q.location:undefined,
+      partLengths:parts.slice(1).some(Boolean)?parts.map(part=>part?.length||0):undefined,
       fixedOrder:!!q.figure||!!q.diagram||disputed,figure:q.figure,questionCode:paper?.questionCode,signature:x?.signature,instruction:paper?.instruction,
       samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,judge:driver};
   }
@@ -147,7 +150,7 @@ export function buildLearning(bundle){
     questions:site.catalog.questions.map(({id,course,unit,kind})=>({id,course,unit,kind}))
   };
   writeFileSync(path.join(bundle,'learn-index.js'),'globalThis.reviewData='+JSON.stringify({
-    catalog:directory,chapters:site.chapters,notes:site.notes,packs:{},c:{},paths
+    catalog:directory,chapters:site.chapters,notes:site.notes,machineExams:site.machineExams,packs:{},c:{},paths
   })+';\n');
   for(const course of Object.keys(site.chapters)){
     const pack={units:site.catalog.units.filter(u=>u.meta.course===course),

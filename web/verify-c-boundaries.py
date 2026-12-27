@@ -1,5 +1,6 @@
 """Compile only repository-authored reference programs from a trusted local build."""
 import json
+from math import comb
 import os
 from pathlib import Path
 import subprocess
@@ -38,6 +39,28 @@ with tempfile.TemporaryDirectory() as folder:
             else:
                 assert run.returncode == 0 and run.stdout.strip() == expected, stdin
         print("best_score boundary checks passed", len(cases))
+
+# Large cases stay out of the public samples and the browser's input field.
+triangle = "\n".join(" ".join(str(comb(m, n)) for n in range(m + 1)) for m in range(25))
+snake = "\n".join(" ".join(map(str, range(i * 100 + 1, i * 100 + 101)[::1 if i % 2 == 0 else -1]))
+                  for i in range(100))
+lab_cases = {
+    "lab3-6-1": ("25", triangle),
+    "lab3-6-2": ("F" * 4999 + "B" * 4999 + "LL", "LL"),
+    "lab3-7-1": ("100 100\n" + snake, "10000"),
+    "lab3-7-2": ("200000\n" + "200000 " * 200000, "200017"),
+    "lab3-7-3": ("100000 1000000000\n" + "0 " * 99998 + "-500000000 -500000000", "1000000000"),
+}
+with tempfile.TemporaryDirectory() as folder:
+    for key, (stdin, expected) in lab_cases.items():
+        item = programs[key]
+        binary = str(Path(folder) / (key + ".exe"))
+        source = item.get("judge", "") + "\n" + item["code"]
+        result = compile_c(source, "-O2", "-Wall", "-Wextra", "-Werror", "-o", binary)
+        assert result.returncode == 0, (key, result.stderr)
+        run = subprocess.run([binary], input=stdin + "\n", text=True, capture_output=True, timeout=5)
+        assert run.returncode == 0 and run.stdout == expected + "\n", (key, run.stdout, run.stderr)
+    print("Third machine exam maximum inputs passed", len(lab_cases))
 
 # These six recalled paper questions have reference solutions in the original
 # exam view, but are outside the lab's public sample suite.

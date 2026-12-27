@@ -189,7 +189,7 @@ function splitC(read,write,chunk){
   const {examQuestionTypes:kinds,examPaperSources:sources,compiledCoreItems:items,compiledExamBank:bank}=
     vm.runInNewContext(raw+';({examQuestionTypes,examPaperSources,compiledCoreItems,compiledExamBank})');
   const src='assets/generated/exam-bank.js?v='+createHash('sha256').update(raw).digest('hex').slice(0,12);
-  const papers=Object.fromEntries(sources.map(({id})=>[id,items.filter(q=>!q.missing&&q.source===id).map(q=>q.id)]));
+  const papers=Object.fromEntries(sources.map(({id,ids})=>[id,ids??items.filter(q=>!q.missing&&q.source===id).map(q=>q.id)]));
   write(dir+'exam-directory.js','globalThis.examDirectory='+JSON.stringify({src,kinds,sources,papers,ids:bank.map(q=>q.id)})+';\n');
   write('c/exam.html',read('c/exam.html').replace('generated/exam-bank.js','generated/exam-directory.js'));
   const {detailedLessons,examNoteLinks}=vm.runInNewContext(read(dir+'library.js')+';({detailedLessons,examNoteLinks})');

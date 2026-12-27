@@ -66,8 +66,8 @@ const reviewPatterns = [
 
 const patternChapter = {
   id: 'patterns',
-  title: '题型复习',
-  summary: '按知识块查解法、例题推导和易错点。',
+  title: '按题型找解法',
+  summary: '进入例题库，按题型查解法、看推导，再做同类练习。',
   sections: [lesson('map', '题型目录', ''), ...reviewPatterns.map((pattern) =>
     lesson(pattern.id, pattern.title, [pattern.cue, pattern.method, pattern.pitfall].map(htmlEscape).join(' ')))]
 };
@@ -174,6 +174,7 @@ function mountPatternReview(root, bank) {
       </header>
       <div class="review-toolbar">
         <label class="pattern-search"><span>搜索题型</span><input id="pattern-search" type="search" placeholder="例如补码、归并、链表" autocomplete="off"></label>
+        <a class="button" href="index.html#home/topic-machine-exams">按场次看机考</a>
         <a class="button" href="exam.html#exam-modes">进入整卷模拟</a>
         <a class="button" href="exam.html?view=mistakes">进入错题本</a>
         <button id="review-print" class="button" type="button">打印复习讲义</button>
@@ -194,7 +195,8 @@ function mountPatternReview(root, bank) {
   const blocks = [...root.querySelectorAll('[data-pattern-group]')];
   const haystacks = reviewPatterns.map((pattern) => [pattern.id, [
     pattern.title, pattern.cue, pattern.method, pattern.pitfall, pattern.prompt, ...pattern.steps,
-    topicTitle(pattern.topic), ...getQuestions(pattern).map(questionLabel)
+    topicTitle(pattern.topic), ...getQuestions(pattern).map(q =>
+      [questionLabel(q), q.location, q.paper?.title, machineExams.find(s=>s.ids.includes(q.id))?.title].join(' '))
   ].join(' ').normalize('NFKC').toLowerCase()]);
 
   function updateMastery() {

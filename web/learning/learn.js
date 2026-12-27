@@ -278,7 +278,7 @@ function orderFor(q){
 const narrow=matchMedia('(max-width:980px)');
 $('rail').open=!narrow.matches;
 narrow.onchange=()=>{$('rail').open=!narrow.matches;};
-let mode=read(prefix+'mode','test');
+let mode=params.get('mode')==='test'?'test':read(prefix+'mode','test');
 let unit='',chapter='';
 let list=[],current,draft;
 const queueFlags=['wrong','review','due'];
@@ -452,7 +452,8 @@ function sidebar(){
 }
 function setKinds(){
   $('lab-filter').hidden=$('lab-trace').hidden=course!=='c';
-  const labOption=course==='c'?'<option value="lab">编程实训</option>':'';
+  const labOption=course==='c'?'<option value="lab">编程实训</option><optgroup label="按场次练习">'+
+    reviewData.machineExams.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')+'</optgroup>':'';
   const present=new Set(catalog.questions.filter(q=>q.course===course).map(q=>q.kind));
   $('kind').innerHTML='<option value="">全部题型</option>'+labOption+Object.entries(kinds).filter(([k])=>present.has(k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 }
@@ -514,13 +515,16 @@ function filter(prefer){
   if(!ready||!canLeave())return;
   if($('mastery').value==='draft')resetRecords();
   const now=Date.now()/1000;
-  const labOnly=course==='c'&&$('kind').value==='lab';
+  const sitting=course==='c'&&reviewData.machineExams.find(s=>s.id===$('kind').value);
+  const labOnly=course==='c'&&($('kind').value==='lab'||!!sitting);
   $('lab-filter').setAttribute('aria-pressed',labOnly);
   const query={q:$('q').value,entity:'question',course,chapter:chapter||null,unit:unit||null,kind:labOnly?null:$('kind').value||null,level:$('level').value||null};
   list=engine(1,query).map(k=>questions.get(key(k))).filter(q=>{
+    if(sitting&&!sitting.ids.includes(q.id))return false;
     if(labOnly&&!reviewData.c[q.id]?.code)return false;
     return inQueue(q,now);
   });
+  if(sitting)list.sort((a,b)=>sitting.ids.indexOf(a.id)-sitting.ids.indexOf(b.id));
   for(const b of document.querySelectorAll('[data-flag]'))b.setAttribute('aria-pressed',flags.has(b.dataset.flag));
   openQuestion(list.find(q=>key(q)===prefer)||list[0]);
 }
@@ -674,7 +678,7 @@ function render(){
     <div class="row meta"><span>${names[q.course]}</span><span>${esc(q.source)}</span><span>${esc(q.id)}</span><span class="badge ${q.level}">${q.level} ${labels[q.level]}</span><span>${kinds[q.kind]}</span>
     <span id="marks" class="row">${badges(state)}</span><button id="edit-filters" type="button" aria-label="返回筛选区">筛选 ↑</button></div>
     ${!test?learningPath(u,q):''}${focus}<h2>${esc(q.title)}</h2>
-    <div class="row meta"><button id="scope">${esc(u.title)} · 练同类题</button><a href="${esc(noteLink(u))}">回看笔记 ↗</a></div>
+    <div class="row meta"><button id="scope">${esc(u.title)} · 练同类题</button><a href="${esc(extra.note?'c/index.html?nav=links'+extra.note:noteLink(u))}">回看笔记 ↗</a></div>
     ${q.disputed?'<p class="block warning disputed">题意有歧义 · 保留原卷措辞。请核对假设后自评，系统不会按选项自动判错。 <a href="learn.html#course=c&id=finite-search" target="_blank" rel="noopener">练条件明确的变式 ↗</a></p>':''}
     <div class="prompt">${m?m.prompt:promptBlocks(q.prompt,extra.partLengths)}${givenCode}
       ${extra.figure?`<figure><img style="max-width:100%" src="c/${esc(extra.figure.src)}" alt="${esc(extra.figure.alt)}"></figure>`:''}
@@ -804,7 +808,7 @@ document.addEventListener('keydown',e=>{
 });
 $('reset').onclick=reset;
 $('lab-filter').onclick=()=>{
-  $('kind').value=$('kind').value==='lab'?'':'lab';
+  $('kind').value=$('lab-filter').getAttribute('aria-pressed')==='true'?'':'lab';
   filter(current&&key(current));
 };
 $('q').oninput=e=>{if(!e.isComposing)filter();};

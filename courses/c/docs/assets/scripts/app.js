@@ -11,6 +11,9 @@ const catalog = select('top-catalog');
 const reviewLessons = [...lessons, patternChapter, examChapter];
 const chapters = [...reviewLessons, ...detailedLessons];
 const byId = new Map(chapters.map((chapter) => [chapter.id, chapter]));
+const studyGroups = lessonGroups.filter(group => group.review);
+const revisionGroups = lessonGroups.filter(group => !group.review);
+const readable = chapters.filter(chapter => !chapter.paperCount && chapter.id !== 'patterns');
 const groupsByChapter = new Map(lessonGroups.flatMap((group) => group.chapters.map((id) => [id, group])));
 const catalogHash = (group) => '#home/topic-' + group.id;
 const chapterUrl = (id, section) => id === 'home' ? '#home/course-guide' : id === 'patterns'
@@ -35,6 +38,7 @@ function setMenu(open) {
   sidebar.toggleAttribute('data-open', open);
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? '关闭章节目录' : '打开章节目录');
+  if (open) revealCurrentLink();
 }
 menu.addEventListener('click', () => setMenu(!sidebar.hasAttribute('data-open')));
 catalog.addEventListener('click', () => {
@@ -51,14 +55,32 @@ document.querySelector('.skip').addEventListener('click', (event) => {
 function drawSidebar(activeId, activeGroup) {
   const opened = new Set([...sidebar.querySelectorAll('.sidebar-group[open]')].map((item) => item.dataset.group));
   const scroll = sidebar.scrollTop;
-  const link = (id, label) => `<a href="${chapterUrl(id)}"${id === activeId ? ' aria-current="page"' : ''}>${label}${progress.has(id) ? '<span class="state" aria-label="已复习">✓</span>' : ''}</a>`;
-  sidebar.innerHTML = `<nav>${link('home', '复习目录')}
-    ${lessonGroups.map((group) => `<details class="sidebar-group" data-group="${group.id}"${group === activeGroup || opened.has(group.id) ? ' open' : ''}>
+  function link(id, label) {
+    const count = byId.get(id)?.paperCount;
+    const status = count ? `<span class="paper-count">${count} 套</span>` :
+      progress.has(id) ? '<span class="state" aria-label="已复习">✓</span>' : '';
+    return `<a href="${chapterUrl(id)}"${id === activeId ? ' aria-current="page"' : ''}>${htmlEscape(label)}${status}</a>`;
+  }
+  function renderGroup(group) {
+    const revision = revisionGroups.includes(group);
+    const keepOpen = opened.has(group.id) && !(revision && revisionGroups.includes(activeGroup));
+    return `<details class="sidebar-group" data-group="${group.id}"${revision ? ' name="revision"' : ''}${group === activeGroup || keepOpen ? ' open' : ''}>
       <summary>${group.title}</summary>
       ${group.chapters.map((id) => link(id, byId.get(id).title)).join('')}
-    </details>`).join('')}
+    </details>`;
+  }
+  sidebar.innerHTML = `<nav>${link('home', '复习目录')}
+    ${studyGroups.map(renderGroup).join('')}
+    <div class="revision-groups" role="group" aria-labelledby="revision-heading">
+      <a id="revision-heading" href="#home/revision-guide">备考与练习</a>
+      ${revisionGroups.map(renderGroup).join('')}
+    </div>
   </nav>`;
   sidebar.scrollTop = scroll;
+  revealCurrentLink();
+}
+
+function revealCurrentLink() {
   const current = sidebar.querySelector('[aria-current="page"]');
   if (current && sidebar.clientHeight) {
     const bounds = sidebar.getBoundingClientRect();
@@ -69,12 +91,15 @@ function drawSidebar(activeId, activeGroup) {
 }
 
 function outlineLinks(chapterId, sections) {
-  return sections.map((item) => `<a href="#${chapterId}/${item.id}">${htmlEscape(item.title)}</a>`).join('');
+  if (chapterId === 'exam') sections = sections.filter(item => !codingExercises.some(ex => ex.id === item.id));
+  return sections.map((item) => `<a href="#${chapterId}/${item.id}">${htmlEscape(item.shortTitle || item.title)}</a>`).join('');
 }
 
 const catalogSections = [
   { id: 'course-guide', title: '复习目录' },
-  ...lessonGroups.map((group) => ({ id: 'topic-' + group.id, title: group.title })),
+  ...studyGroups.map((group) => ({ id: 'topic-' + group.id, title: group.title })),
+  { id: 'revision-guide', title: '备考与练习' },
+  ...revisionGroups.map((group) => ({ id: 'topic-' + group.id, title: group.title })),
   { id: 'exam-knowledge', title: '历年考点地图' },
   { id: 'quick-links', title: '常查知识点' },
 ];
@@ -82,11 +107,12 @@ const catalogSections = [
 const oldCatalogSections = new Set(['', 'study-path', 'chapter-list', 'detailed-library']);
 
 function drawCatalog() {
+  const completed = readable.filter(chapter => progress.has(chapter.id)).length;
   main.innerHTML = `
     <section class="home-section" id="course-guide">
       <h1>复习目录</h1>
-      <p class="progress-text">C 语言 · 已复习 ${progress.size} / ${chapters.length} 章</p>
-      <div class="home-topics">${lessonGroups.map((group) => `
+      <p class="progress-text">C 语言 · 已复习 ${completed} / ${readable.length} 章　<a href="#home/revision-guide">备考与练习 ↓</a></p>
+      <div class="home-topics">${studyGroups.map((group) => `
         <details class="home-topic" id="topic-${group.id}">
           <summary><span class="home-topic-title">${group.title}</span><span class="home-topic-count">${group.chapters.length} 章</span>
             <span class="home-topic-description">${group.summary}</span></summary>
@@ -94,25 +120,66 @@ function drawCatalog() {
             const chapter = byId.get(id);
             return `<li><a href="${chapterUrl(id)}">${chapter.title}${progress.has(id) ? ' ✓' : ''}</a><p>${chapter.summary}</p></li>`;
           }).join('')}</ul>
+          <a class="topic-to-exam" href="${examNoteLinks[examKnowledgeAnchors[group.review]]}">查看本章历年考点 →</a>
         </details>
       `).join('')}</div>
     </section>
+    <section class="home-section" id="revision-guide">
+      <h2>备考与练习</h2>
+      <div class="revision-grid">${revisionGroups.map(group => `
+        <details class="home-topic revision-topic" id="topic-${group.id}" open>
+          <summary>${group.title}</summary>
+          <ul>${group.chapters.map(id => {
+            const chapter = byId.get(id);
+            const info = chapter.paperCount ? chapter.paperCount + ' 套' : progress.has(id) ? '已复习' : '→';
+            return `<li><a href="${chapterUrl(id)}">${htmlEscape(chapter.title)}<span>${info}</span></a></li>`;
+          }).join('')}</ul>
+        </details>`).join('')}
+      </div>
+    </section>
     <section class="home-section" id="exam-knowledge">
       <h2>历年考点地图</h2>
-      <p>选一个考点查看讲义，或按卷次查找原题。</p>
+      <p>从考点进入讲义，再看同类例题或做自测。</p>
       <div class="hero-actions">
         ${examTopics.map(([id, title]) => `<a class="button" href="${examNoteLinks[examKnowledgeAnchors[id]]}">${title}</a>`).join('')}
       </div>
       <div class="hero-actions exam-knowledge-papers">
-        <a class="button" href="paper-2026-midterm.html">26–27 上学期期中</a>
         <a class="button" href="${examNoteLinks['exam-all-sources']}">历年卷次对照</a>
-        <a class="button" href="${examNoteLinks['2026-exam-index']}">26–27 上期中逐题索引</a>
+        <a class="button" href="${examNoteLinks['exam-all-answers']}">纸笔与机试作答要点</a>
       </div>
     </section>
     <section class="home-section" id="quick-links">
       <h2>常查知识点</h2>
       <div class="hero-actions"><a class="button" href="#io/fgets">fgets 行边界</a><a class="button" href="#recursion/hanoi">汉诺塔演示</a><a class="button" href="#primes/goldbach">P1304 题解</a></div>
     </section>`;
+}
+
+function examTopicPath(chapter, section) {
+  const target = '#' + chapter.id + '/' + section.id;
+  const topic = examTopics.find(([id]) => examNoteLinks[examKnowledgeAnchors[id]] === target);
+  if (!topic) return '';
+  const [id, title, notes] = topic;
+  return `<nav class="revision-route" aria-label="${title}练习路径">
+    <a href="${notes}">回看讲义</a>
+    <a href="review.html#topic-${id}">看例题与解法</a>
+    <a href="exam.html?topic=${id}">本考点自测 →</a>
+  </nav>`;
+}
+
+function chapterShortcuts(chapter) {
+  const routes = {
+    'notes-exam': [['#notes-exam/part-1', '复习路线'], ['#notes-exam/part-9', '开始笔试自测'], ['#exam/short-answers', '核对简答得分点']],
+    'notes-autumn-2026': [['paper-2026-midterm.html', '原题与解析'], ['#notes-second-lab', '第二次机考'], ['exam.html?source=mid26', '整卷自测']],
+    'notes-checks': [['#notes-checks/part-1', '核对题意'], ['#notes-checks/part-2', '手算边界'], ['#notes-checks/part-3', '定位错误']],
+    'notes-index': [['#notes-index/part-1', '数组作业'], ['#notes-index/part-2', '函数练习'], ['#notes-index/part-4', '按知识点反查']]
+  };
+  const links = chapter.paperCount ? [
+    ['#papers-midterm', '期中试卷'], ['#papers-final', '期末试卷'],
+    [examNoteLinks['exam-all-sources'], '卷次与考点对照']
+  ] : routes[chapter.id];
+  if (!links) return '';
+  return `<nav class="revision-route" aria-label="复习入口">${links.map(([href, label]) =>
+    `<a href="${href}"${href === '#' + chapter.id ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
 }
 
 function drawChapter(chapter) {
@@ -122,27 +189,63 @@ function drawChapter(chapter) {
   const last = collection[position - 1];
   const next = collection[position + 1];
   const locationLabel = `<a href="#home/course-guide">复习目录</a> / <a href="${catalogHash(group)}">${group.title}</a>`;
-  const practiceLink = group.review ? 'exam.html?topic=' + encodeURIComponent(group.review) : 'exam.html';
+  const sitting = machineExams.find(paper => paper.chapter === chapter.id);
+  const integrated = document.documentElement.dataset.course === 'c';
+  const practiceLink = chapter.id === 'notes-autumn-2026' ? 'exam.html?source=mid26' :
+    sitting ? 'exam.html?source=' + sitting.id :
+    group.review ? 'exam.html?topic=' + encodeURIComponent(group.review) : 'exam.html';
+  function codeLink(id, label) {
+    if (!sitting || !integrated) return '';
+    return `<a class="button primary" href="../learn.html#course=c&amp;kind=${sitting.id}&amp;id=${id}&amp;mode=test">${label}</a>`;
+  }
+  function sectionMarkup(item) {
+    const title = `<h2>${htmlEscape(item.title)}</h2>`;
+    if (chapter.paperCount) return `<section class="paper-row" id="${item.id}">${title}${item.body}</section>`;
+    if (sitting && item.id === 'overview') {
+      return `<section id="overview" class="machine-overview" aria-label="场次说明">
+        <div class="hero-actions">${codeLink(sitting.ids[0], '按顺序练 5 题')}<a class="button" href="${practiceLink}">整卷自测</a></div>
+        ${item.body}</section>`;
+    }
+    const question = sitting && sitting.prefix + '-' + item.id;
+    if (!sitting?.ids.includes(question)) return `<section id="${item.id}">${title}${examTopicPath(chapter, item)}${item.body}</section>`;
+    return `<section id="${item.id}" class="machine-task">
+      <div class="machine-task-head">${title}
+        <div class="actions">${codeLink(question, '写代码')}<a class="button" href="exam.html?question=${question}">单题自测</a></div>
+      </div>${item.body}</section>`;
+  }
 
   main.innerHTML = `<article class="article">
     <div class="breadcrumb">${locationLabel} / ${htmlEscape(chapter.title)}</div>
     <h1>${chapter.title}</h1><p class="lede">${chapter.summary}</p>
-    <details class="mobile-outline"><summary>本章目录</summary><nav aria-label="本章目录">${outlineLinks(chapter.id, chapter.sections)}</nav></details>
-    <div class="article-body">${chapter.sections.map((item) => `<section id="${item.id}"><h2>${htmlEscape(item.title)}</h2>${item.body}</section>`).join('')}</div>
-    <nav class="study-connections" aria-label="本章学习路径">
+    ${chapterShortcuts(chapter)}
+    <details class="mobile-outline"><summary>${chapter.paperCount ? '按学年定位' : '本章目录'}</summary><nav aria-label="本章目录">${outlineLinks(chapter.id, chapter.sections)}</nav></details>
+    <div class="article-body">${chapter.sections.map(sectionMarkup).join('')}</div>
+    ${chapter.paperCount ? '' : `<nav class="study-connections" aria-label="本章学习路径">
       <div class="study-practice"><h2>学完就练</h2><div class="actions">
         ${chapter.caseBook ? `<a class="button" href="review.html#${chapter.caseBook.key}-cases">按题名找${htmlEscape(chapter.caseBook.subject)}例题</a>` : ''}
         <a class="button" href="review.html${group.review ? '#topic-' + group.review : ''}">${group.review ? '本主题例题' : '题型复习'}</a>
-        <a class="button primary" href="${practiceLink}">${group.review ? '做本主题自测' : '选择试卷'}</a>
+        ${group.review ? `<a class="button" href="${examNoteLinks[examKnowledgeAnchors[group.review]]}">历年考点</a>` : ''}
+        <a class="button primary" href="${practiceLink}">${sitting || chapter.id === 'notes-autumn-2026' ? '整卷自测' : group.review ? '做本主题自测' : '选择试卷'}</a>
       </div></div>
-    </nav>
+    </nav>`}
     <div class="article-footer">
       ${last ? `<a href="${chapterUrl(last.id)}">上一篇 · ${last.title}</a>` : `<a href="${catalogHash(group)}">返回主题目录</a>`}
-      <button class="button" type="button" id="mark-complete"></button>
+      ${chapter.paperCount ? '' : '<button class="button" type="button" id="mark-complete"></button>'}
       ${next ? `<a href="${chapterUrl(next.id)}">下一篇 · ${next.title}</a>` : ''}
     </div>
   </article>`;
 
+  if (chapter.paperCount) return;
+  if (chapter.id === 'notes-checks') {
+    for (const cell of main.querySelectorAll('[id="part-2"] tbody td:last-child')) {
+      const reveal = document.createElement('details');
+      const label = document.createElement('summary');
+      label.textContent = '核对结果';
+      reveal.className = 'check-result';
+      reveal.append(label, ...cell.childNodes);
+      cell.append(reveal);
+    }
+  }
   const mark = select('mark-complete');
   function showProgress() {
     const completed = progress.has(chapter.id);
@@ -199,9 +302,8 @@ async function drawRoute() {
     try { history.replaceState(history.state, '', '#home/course-guide'); } catch {}
   }
   const activeGroup = chapter ? groupsByChapter.get(active) : lessonGroups.find((group) => 'topic-' + group.id === section);
-  const routeGroup = active === 'exam' ? 'exam' : 'notes';
   document.querySelectorAll('.top-nav a').forEach((link) => {
-    if (link.dataset.nav === routeGroup) link.setAttribute('aria-current', 'page');
+    if (link.dataset.nav === 'notes') link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   const brand = document.documentElement.dataset.course === 'c' ? 'MinnerLee 的课程复习簿' : 'C 语言复习手册';
@@ -216,7 +318,8 @@ async function drawRoute() {
     outline.innerHTML = `<div class="outline-label">本页内容</div><nav>${outlineLinks(active, sections)}</nav>`;
     visibleChapter = active;
   }
-  const parent = sections.find((item) => item.id === section || item.examples?.some(ex => ex.id === section) || item.subsections?.some((nested) => nested.id === section));
+  const parentId = active === 'exam' && codingExercises.some(ex => ex.id === section) ? 'coding' : section;
+  const parent = sections.find((item) => item.id === parentId || item.examples?.some(ex => ex.id === section) || item.subsections?.some((nested) => nested.id === section));
   outline.querySelectorAll('a').forEach((link) => {
     if (parent && link.getAttribute('href') === '#' + active + '/' + parent.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');

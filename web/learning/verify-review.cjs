@@ -2,6 +2,136 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {pathToFileURL}=require('node:url');
 const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__dirname,'../site')).href+'/';
+async function checkRevisionGuide(p,fit){
+  const index=base+'c/index.html';
+  await p.goto(index+'#home/revision-guide');
+  await p.waitForSelector('.revision-grid');
+  const groups=await p.locator('.revision-groups [data-group]').evaluateAll(nodes=>
+    nodes.map(n=>[n.dataset.group,[...n.querySelectorAll('a')].map(a=>a.href)]));
+  assert.deepEqual(groups.map(([id,links])=>[id,links.length]),
+    [['exam-prep',3],['exercise-guide',3],['exam-practice',3],['machine-exams',3]]);
+  for(const [id,links] of groups){
+    assert.deepEqual(await p.locator('#topic-'+id+' li a').evaluateAll(ns=>ns.map(n=>n.href)),links);
+  }
+  await fit();
+  await p.click('#topic-exam-practice [href="#papers-midterm"]');
+  await p.waitForSelector('#paper-mid26');
+  assert.equal(await p.locator('.paper-row').count(),5);
+  assert.equal(await p.locator('#mark-complete').count(),0);
+  await p.click('.revision-route [href="#papers-final"]');
+  await p.waitForSelector('#paper-byr25cs');
+  assert.equal(await p.locator('.paper-row').count(),7);
+  assert((await p.innerText('#paper-byr25cs')).includes('缺编程第 3 题'));
+  assert((await p.innerText('#paper-byr25ee')).includes('9 题可作答'));
+  await p.click('#paper-byr25cs .paper-actions a.primary');
+  await p.waitForSelector('#exam-directory input');
+  assert.equal(await p.inputValue('#exam-paper'),'byr25cs');
+  assert.equal(await p.locator('#exam-directory input:enabled').count(),18);
+  await p.goto(index+'#papers-final');
+  await p.click('#paper-byr25cs .paper-focus a:first-of-type');
+  await p.waitForSelector('#part-5 .revision-route');
+  assert(p.url().endsWith('#notes-all-exam-topics/part-5'));
+  assert.equal(await p.locator('.article-body .revision-route').count(),7);
+  await p.click('#part-5 .revision-route a[href*="topic=memory"]');
+  await p.waitForSelector('#exam-directory input');
+  assert.equal(await p.inputValue('#exam-topic'),'memory');
+  await p.goto(index+'#notes-exam/part-9');
+  await p.waitForSelector('.prep-item');
+  assert.equal(await p.locator('.prep-item').count(),31);
+  assert.equal(await p.locator('.prep-options input').count(),48);
+  assert.equal(await p.locator('.prep-item details[open]').count(),0);
+  const first=p.locator('.prep-item').first();
+  await first.locator('input[value="A"]').check();
+  await first.locator('summary').click();
+  assert((await first.innerText()).includes('选 A'));
+  await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));
+  assert.equal(await p.locator('.prep-item details[open]').count(),31);
+  await fit();
+  await p.evaluate(()=>dispatchEvent(new Event('afterprint')));
+  assert.equal(await p.locator('.prep-item details[open]').count(),1);
+  await first.locator('a').click();
+  await p.waitForSelector('#part-1 .revision-route');
+  assert(p.url().endsWith('#notes-all-exam-topics/part-1'));
+  await p.goto(index+'#notes-checks/part-2');
+  await p.waitForSelector('.check-result');
+  assert.equal(await p.locator('.check-result').count(),19);
+  await p.locator('.check-result summary').first().click();
+  assert((await p.innerText('.check-result[open]')).includes('0'));
+  await p.click('#menu-button');
+  await p.click('[data-group="exam-practice"] summary');
+  assert.equal(await p.locator('.revision-groups details[open]').count(),1);
+  await p.click('#sidebar [href="#papers-final"]');
+  await p.waitForSelector('#paper-byr25cs');
+  assert.equal(await p.getAttribute('#menu-button','aria-expanded'),'false');
+  console.log('C revision guide passed: categories, papers, topic links and written practice');
+}
+async function checkMachineExams(p,fit){
+  const numbers=['6-1','6-2','7-1','7-2','7-3'];
+  const ids=numbers.map(n=>'lab3-'+n);
+  await p.goto(base+'c/review.html');
+  await p.fill('#pattern-search','第三次机考');
+  await p.waitForSelector('#pattern-results:has-text("5 个专题")');
+  await p.click('.review-toolbar a[href$="#home/topic-machine-exams"]');
+  await p.waitForSelector('#topic-machine-exams[open]');
+  const sidebar=p.locator('#sidebar [data-group="machine-exams"] a');
+  assert.deepEqual(await sidebar.allTextContents(),['第一次机考','第二次机考','第三次机考']);
+  assert.equal(await p.locator('#sidebar [data-group="exam-practice"], #sidebar [data-group="exam-prep"]').count(),2);
+  await p.click('#topic-machine-exams a[href$="#notes-third-lab"]');
+  await p.waitForSelector('.machine-task');
+  assert.deepEqual(await p.locator('.machine-task').evaluateAll(rows=>rows.map(r=>r.id)),numbers);
+  assert.equal(await p.locator('.machine-detail[open]').count(),0);
+  assert.equal(await p.locator('.machine-detail').count(),17);
+  await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));
+  assert.equal(await p.locator('.machine-detail[open]').count(),17);
+  await fit();
+  await p.evaluate(()=>dispatchEvent(new Event('afterprint')));
+  assert.equal(await p.locator('.machine-detail[open]').count(),0);
+  await p.click('#overview a[href*="kind=lab3"]');
+  for(const [i,id] of ids.entries()){
+    await p.waitForSelector('.meta span:text-is("'+id+'")');
+    assert.equal(await p.inputValue('#kind'),'lab3');
+    assert.equal(await p.getAttribute('[data-mode=test]','aria-pressed'),'true');
+    assert((await p.innerText('#count')).includes((i+1)+' / 5'));
+    assert.equal(await p.locator('.answer details[open]').count(),0);
+    const link='a[href$="#notes-third-lab/'+numbers[i]+'"]';
+    assert.equal(await p.locator('main '+link).count(),1);
+    if(i<2){
+      await p.click('#lab-template');
+      const code=await p.inputValue('#response');
+      assert(code.startsWith(i ? 'void getPath(char s[]) {' : 'int triangle(int m, int n) {'));
+      assert(!code.includes('main('));
+    }
+    await p.click('.answer [data-stage="3"] summary');
+    await p.waitForSelector('.answer .solution');
+    assert((await p.innerText('.answer')).includes('复杂度'));
+    if(i<4)await p.click('#next');
+    else await p.click('main '+link);
+  }
+  await p.waitForSelector('[id="7-3"] .machine-task-head');
+  assert(await p.locator('[id="7-3"]').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
+  await p.click('[id="7-3"] a[href*="question="]');
+  await p.waitForSelector('[data-question="lab3-7-3"]');
+  await p.click('#exam-attempt [data-action="check"]');
+  await p.waitForSelector('.exam-explanation:has-text("分步解析")');
+  assert((await p.innerText('.exam-explanation')).includes('need + 2 * d'));
+  await fit();
+  for(const [source,size] of [['mid26',19],['lab2',5],['lab3',5]]){
+    await p.goto(base+'c/exam.html?source='+source);
+    await p.waitForSelector('#exam-directory input');
+    assert.equal(await p.inputValue('#exam-paper'),source);
+    assert.equal(await p.locator('#exam-directory input').count(),size);
+    if(source!=='mid26')assert.deepEqual(await p.locator('#exam-directory input').evaluateAll(ns=>ns.map(n=>n.value)),
+      source==='lab3'?ids:numbers.map(n=>'mid26-'+n));
+  }
+  await p.click('#exam-start-paper');
+  await p.waitForSelector('[data-question="lab3-6-1"]');
+  assert.equal(await p.locator('#exam-numbers button').count(),5);
+  assert.equal(await p.locator('#exam-attempt a[href*="paper-2026"], #exam-attempt .exam-explanation').count(),0);
+  await p.click('#exam-submit');
+  await p.waitForSelector('.exam-explanation');
+  await fit();
+  console.log('Machine exams passed: notes, filters, templates, practice order, return links and mock paper');
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
   try{
@@ -167,6 +297,8 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
       await p.setViewportSize({width:360, height:800});
     }
     console.log('C elective examples, search, deep links, print, progress and layout passed');
+    await checkRevisionGuide(p,fit);
+    await checkMachineExams(p,fit);
     for(const [topic,count] of [['integral-calculus',122],['textbook-integral-methods',50],['textbook-integral-apps',13]]){
       await p.goto(base+'index.html#calculus/'+topic);
       await p.locator('main a[href$="source=workbook"]').first().click();

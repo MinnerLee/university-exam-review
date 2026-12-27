@@ -61,7 +61,7 @@ function mountSampleChecks(root) {
 }
 
 const examChapter = {
-  id: 'exam', title: '期中与期末复习', summary: '按历年回忆卷梳理考点，练单选、填空、简答、函数题和编程题。',
+  id: 'exam', title: '简答与编程精讲', summary: '结合回忆卷练习简答得分点、算法推导和机试样例，附 C11 参考代码。',
   sections: [
     lesson('review', '考点与练习入口', `
       <p>考试自测页收录历年试卷题目、BYR Docs 回忆卷题意及同考点练习。可按当前复习范围选做。</p>
@@ -97,7 +97,7 @@ const examChapter = {
         '</summary><p>' + htmlEscape(answer) + '</p></details>').join('')}`),
     lesson('coding', '算法设计与机试练习目录', `
       <p>按题型选择。先写出函数接口，用样例检查思路，再查看提示和参考实现。<a href="#exam/algorithm-plan">查看算法推导步骤</a></p>
-      <ul>${codingExercises.map((exercise) => `<li><a href="#exam/${exercise.id}">${exercise.title}</a> <span class="exam-type">${exercise.type}</span></li>`).join('')}</ul>`),
+      <details><summary>按题名定位 · ${codingExercises.length} 题</summary><ul>${codingExercises.map((exercise) => `<li><a href="#exam/${exercise.id}">${exercise.title}</a> <span class="exam-type">${exercise.type}</span></li>`).join('')}</ul></details>`),
     ...codingExercises.map((exercise) => lesson(exercise.id, exercise.title, codingExerciseMarkup(exercise)))
   ]
 };

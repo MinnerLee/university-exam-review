@@ -21,7 +21,7 @@ const examPaperSources = [
   ['matrix-practice', '二维数组与动态字符串实训', 'practice']
 ].map(([id, title, stage, slug, collectionLabel, coverage]) => ({
   id, title, stage, collectionLabel, coverage, url: slug ? 'https://wiki.byrdocs.org/exam/' + encodeURIComponent(slug) + '/' : ''
-}));
+})).concat(machineExams);
 
 const topicTitle = (topic) => examTopics.find(([id]) => id === topic)[1];
 
@@ -61,6 +61,7 @@ function buildExamBank() {
   const types = { '函数题': 'function', '算法设计': 'design', '编程题': 'coding' };
   const autumnPaper = examPaperSources.find(({ id }) => id === 'mid26');
   const matrixPractice = examPaperSources.find(({ id }) => id === 'matrix-practice');
+  const thirdLab = examPaperSources.find(({ id }) => id === 'lab3');
   return [
     ...autumn2026Paper.sections.flatMap(({ title, questions }) => questions.map(question => ({
       id: 'mid26-' + question.id, location: question.id, paper: autumnPaper,
@@ -72,6 +73,7 @@ function buildExamBank() {
     ...pdfExamQuestions,
     ...webExamQuestions,
     ...matrixQuestions.map(question => ({ ...question, paper: matrixPractice, stage: matrixPractice.stage })),
+    ...thirdLabQuestions.map(question => ({ ...question, paper: thirdLab, stage: thirdLab.stage })),
     ...examQuestions,
     {"id": "finite-search", "title": "穷举的充分条件", "type": "choice", "stage": "final", "topic": "algorithms", "prompt": "按以下约定判断有几项错误。① 经典五部件为输入、输出、内存、外存和 CPU。② 结构化程序宜减少循环的额外出口。③ 每个函数应承担尽可能多的职责。④ 候选有限、能逐个枚举且能在有限步内判定每个候选是否合格时，可用穷举判断是否有解。", "choices": ["1", "2", "3", "4"], "correct": 1, "reason": "① 把存储器拆开并把控制器、运算器合为 CPU，不符合经典五部件划分。③ 违背单一职责。② 是设计建议，④ 保证枚举和判定均能终止。因此恰有两项错误。", "provenance": "同型改编"},
     {"id": "array-conversion", "title": "数组何时不转换", "type": "choice", "stage": "final", "topic": "memory", "prompt": "在定义 int a[4] = {0}; 的同一作用域中，哪一项的表达式类型是 int (*)[4]？", "choices": ["a + 0", "&a[0]", "&a", "sizeof a"], "correct": 2, "reason": "一元 & 的操作数 a 保留数组类型，取地址得到指向整个数组的指针。a + 0 和 &a[0] 都是 int *。sizeof a 也保留数组对象来计算大小，但结果类型是 size_t。", "provenance": "本站自编"},

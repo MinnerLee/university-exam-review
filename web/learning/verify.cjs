@@ -36,7 +36,7 @@ await p.selectOption('#kind','proof');
 if(await p.locator('#response').count()){
  await p.fill('#response','proof');await click('#submit');await click('#right');await has('自评结果');
 }
-await pick('c');await has('276 题');
+await pick('c');await has('281 题');
 // Compare against the paper itself so losing a field during export fails the test.
 const paper=require('node:vm').runInNewContext(require('node:fs').readFileSync(
   path.resolve(__dirname,'../../courses/c/docs/data/paper-2026-data.js'),'utf8')+'\nautumn2026Paper');
@@ -118,7 +118,7 @@ const report=await sweep.evaluate(async()=>{
   return {n,visited:visited.size,misses,broken,flags};
 });
 console.log(report);
-assert.equal(report.n,676);
+assert.equal(report.n,681);
 assert.equal(report.visited,report.n);
 for(const key of ['misses','broken','flags'])assert.deepEqual(report[key],[]);
 assert.deepEqual(errors,[]);
