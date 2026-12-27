@@ -7,6 +7,13 @@ const htmlEscape = (text) => String(text).replace(/[&<>"']/g, (character) => ({
 const codeBlock = (source) => '<div class="code-block"><div class="code-head"><span>C11</span><button class="copy-code" type="button">复制</button></div><pre><code>' + htmlEscape(source.trim()) + '</code></pre></div>';
 const tree = (source) => '<pre class="tree">' + htmlEscape(source.trim()) + '</pre>';
 const lesson = (id, title, body) => ({ id, title, body });
+// The second sitting shares its five question IDs with the midterm.
+const machineExams = [
+  { id: 'lab2', title: '第二次机考', chapter: 'notes-second-lab', prefix: 'mid26' },
+  { id: 'lab3', title: '第三次机考', chapter: 'notes-third-lab', prefix: 'lab3' }
+].map(paper => ({ ...paper, stage: 'lab',
+  ids: ['6-1', '6-2', '7-1', '7-2', '7-3'].map(no => paper.prefix + '-' + no)
+}));
 const lessonGroups = [
   { id: 'getting-started', review: 'computer', title: '计算机基础与编译', summary: '课程路线、计算机组成、操作系统、多文件编译与工程实践。',
     chapters: ['notes-course-intro', 'notes-lecture-1', 'notes-exam-guide', 'notes-toolchain', 'notes-modules'] },
@@ -22,8 +29,14 @@ const lessonGroups = [
     chapters: ['notes-methods', 'primes', 'notes-basics', 'notes-josephus'] },
   { id: 'recursion-search', review: 'recursion', title: '递归、回溯与搜索', summary: '调用树、汉诺塔、斐波那契、迷宫和连通块。',
     chapters: ['recursion', 'notes-recursion-course', 'notes-algorithm-guide', 'notes-recursion', 'grid', 'notes-grid'] },
-  { id: 'exam-practice', title: '历年试卷与考前复习', summary: '按卷次回查考点，做题型练习、上机复盘和错题自测。',
-    chapters: ['notes-all-exam-topics', 'notes-autumn-2026', 'notes-first-lab', 'patterns', 'exam', 'notes-exam', 'notes-index', 'notes-checks'] }
+  { id: 'exam-prep', title: '考前复习', summary: '串讲七个主题，练概念辨析、简答和程序推导。',
+    chapters: ['notes-all-exam-topics', 'notes-exam', 'exam'] },
+  { id: 'exercise-guide', title: '题型与作业', summary: '按解题方法选题，按作业题号查题，提交前排错。',
+    chapters: ['patterns', 'notes-index', 'notes-checks'] },
+  { id: 'exam-practice', title: '历年试卷', summary: '按学期选期中卷或期末卷，回看原题对应的考点。',
+    chapters: ['papers-midterm', 'papers-final', 'notes-autumn-2026'] },
+  { id: 'machine-exams', title: '上机考试', summary: '按场次复盘，每场 5 题。第二、三次可逐题写代码、运行样例。',
+    chapters: ['notes-first-lab', 'notes-second-lab', 'notes-third-lab'] }
 ];
 
 const quizQuestions = [

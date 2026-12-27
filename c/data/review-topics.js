@@ -237,13 +237,22 @@ const diagnosticQuestions = {
   ]
 };
 
+const thirdLabPatterns = {
+  'recursive-math': 'lab3-6-1',
+  'string-operations': 'lab3-6-2',
+  'matrix-window': 'lab3-7-1',
+  'algorithm-invariants': 'lab3-7-2',
+  'state-search': 'lab3-7-3'
+};
+
 const reviewQuestionIdsByPattern = new Map([
   ...Object.entries(legacyReviewMetadata).map(([id, [, ids]]) => [id, ids]),
   ...reviewTopicDefinitions.map(([id, , , , , , , , , ids]) => [id, ids])
 ].map(([id, ids]) => [id, [
   ...ids.split(' ').filter(Boolean),
   ...(diagnosticQuestions[id] ?? []),
-  ...(autumnReviewQuestions[id]?.split(' ').map(number => 'mid26-' + number) ?? [])
+  ...(autumnReviewQuestions[id]?.split(' ').map(number => 'mid26-' + number) ?? []),
+  ...(thirdLabPatterns[id] ? [thirdLabPatterns[id]] : [])
 ]]));
 
 const reviewPatternTitle = (id) => reviewTopicDefinitions.find(([patternId]) => patternId === id)?.[1];

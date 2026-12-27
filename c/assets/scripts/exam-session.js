@@ -32,8 +32,14 @@ async function mountQuiz() {
   let scope = reviewQuestionIdsByPattern.get(params.get('pattern')) ?? null;
   let view, eligible = [];
   const options = entries => entries.map(([id, title]) => `<option value="${htmlEscape(id)}">${htmlEscape(title)}</option>`).join('');
-  const sources = options(paperSources.map(({id, title}) => [id, title]));
-  const papers = options(paperSources.filter(({stage}) => stage !== 'practice').map(({id, title}) => [id, title]));
+  const stages = { midterm: '期中', final: '期末', lab: '上机考试', practice: '课程实训' };
+  const paperOptions = includePractice => Object.entries(stages).map(([key, title]) => {
+    if (!includePractice && key === 'practice') return '';
+    const rows = paperSources.filter(p => p.stage === key).map(p => [p.id, p.title]);
+    return rows.length ? `<optgroup label="${title}">${options(rows)}</optgroup>` : '';
+  }).join('');
+  const sources = paperOptions(true);
+  const papers = paperOptions(false);
   const finals = paperSources.filter(({collectionLabel}) => collectionLabel);
   root.innerHTML = `
     <div id="exam-modes" class="exam-mode-grid">
@@ -76,7 +82,7 @@ async function mountQuiz() {
         <label>知识块 <select id="exam-topic"><option value="">全部</option>${options(examTopics)}</select></label>
         <label>题型 <select id="exam-type"><option value="">全部</option>${options(Object.entries(questionTypes))}</select></label>
         <label>难度参考 <select id="exam-difficulty"><option value="">全部</option>${options(Object.entries(difficultyLabels))}</select></label>
-        <label>范围 <select id="exam-stage"><option value="">全部</option><option value="midterm">期中</option><option value="final">期末</option><option value="practice">课程实训</option></select></label>
+        <label>范围 <select id="exam-stage"><option value="">全部</option>${options(Object.entries(stages))}</select></label>
         <label>题目来源 <select id="exam-source"><option value="">全部</option>${sources}</select></label>
         <label>状态 <select id="exam-history"><option value="all">全部</option><option value="unseen">未做</option><option value="mistakes">错题</option><option value="favorites">收藏</option></select></label>
         <label>搜索 <input id="exam-search" type="search" placeholder="题名、题号或出处"></label>
@@ -143,6 +149,8 @@ async function mountQuiz() {
 
   function currentPaper() {
     const source=select('exam-paper').value;
+    const sitting = machineExams.find(p => p.id === source);
+    if (sitting) return sitting.ids;
     if(directory)return directory.papers[source]??[];
     return compiledCoreItems.filter(q=>source&&q.source===source&&!q.missing).map(q=>q.id);
   }
@@ -164,11 +172,19 @@ async function mountQuiz() {
     const state = history.value;
     const limits = state === 'mistakes' ? [...mistakes] : state === 'favorites' ? [...favorites] :
       state === 'unseen' ? bank.filter(({id}) => !seen.has(id)).map(({id}) => id) : null;
+    const source = select('exam-source').value, stage = select('exam-stage').value;
+    const sitting = machineExams.find(p => p.id === source);
+    let subset = scope && limits ? limits.filter(id => scope.includes(id)) : scope ?? limits;
+    // A sitting may also belong to a larger paper. Keep a single stored ID per answer.
+    if (sitting || stage === 'lab') {
+      const pool = sitting?.ids ?? machineExams.flatMap(p => p.ids);
+      subset = subset ? pool.filter(id => subset.includes(id)) : pool;
+    }
     const ids = studyCore({op: 'filter', filter: {
-      source: select('exam-source').value, stage: select('exam-stage').value, topic: select('exam-topic').value,
+      source: sitting ? '' : source, stage: stage === 'lab' ? '' : stage, topic: select('exam-topic').value,
       kind: select('exam-type').value || null, difficulty: select('exam-difficulty').value || null,
       query: normalizeStudyText(select('exam-search').value),
-      scope: scope && limits ? limits.filter(id => scope.includes(id)) : scope ?? limits
+      scope: subset
     }});
     eligible = ids.filter(id => !byId.get(id).sourceMissing);
     matches=ids;
@@ -339,10 +355,12 @@ async function mountQuiz() {
       `<label class="exam-option"><input type="radio" name="response" data-response value="${index}" ${response === String(index) ? 'checked' : ''}${lock}> <span>${htmlEscape(option)}</span></label>`).join('') :
       q.type === 'blank' && !q.manual ? `<label>答案 <input class="exam-input" data-response value="${htmlEscape(response)}"${lock}></label>` :
       `<label>${code ? '代码作答（C11）' : '文字作答'}<textarea data-response class="${code ? 'exam-code-editor' : ''}" rows="${code ? 15 : 8}" spellcheck="false"${lock}>${response ? '\n' + htmlEscape(response) : ''}</textarea></label>`;
-    const destination = examNoteLinks[q.noteAnchor ?? (q.paperQuestion ? '2026-exam-index' : examKnowledgeAnchors[q.topic])];
+    const sitting = machineExams.find(p => p.ids.includes(q.id));
+    const destination = sitting ? '#' + sitting.chapter + '/' + q.location :
+      examNoteLinks[q.noteAnchor ?? (q.paperQuestion ? '2026-exam-index' : examKnowledgeAnchors[q.topic])];
     const reference = q.exercise ? codingExerciseMarkup(q.exercise) : `<p class="exam-solution-text">${htmlEscape(q.reason ?? '')}</p>
       ${q.diagram ? tree(q.diagram) : ''}${q.referenceCode ? codeBlock(q.referenceCode) : ''}`;
-    const origin = q.paperQuestion ? `<a href="paper-2026-midterm.html?nav=links#q-${q.location}">查看卷中原题</a>` :
+    const origin = q.paper?.id === 'mid26' ? `<a href="paper-2026-midterm.html?nav=links#q-${q.location}">查看卷中原题</a>` :
       q.paper ? (q.paper.url ? `<a href="${htmlEscape(q.paper.url)}">${htmlEscape(q.paper.title)}</a>` : htmlEscape(q.paper.title)) :
       q.source ? examReferences(q.source) : '';
     select('exam-station').hidden = false;
@@ -362,6 +380,8 @@ async function mountQuiz() {
         ${origin ? '<p class="exam-reference">' + (q.provenance ? htmlEscape(q.provenance) + ' · ' : '') + origin + '</p>' : ''}
         ${q.paper?.collectionLabel ? '<p class="exam-reference">题意据 BYR Docs 维基真题整理 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>' : ''}
         <a href="index.html?nav=links${destination}">查看关联考点</a>
+        ${sitting && !mock && document.documentElement.dataset.course === 'c'
+          ? ` · <a href="../learn.html#course=c&amp;kind=${sitting.id}&amp;id=${q.id}&amp;mode=test">去编程实训运行代码</a>` : ''}
         ${showAnswer ? `<details class="exam-explanation" open>
           <summary>详细解析${graded === undefined ? '' : graded ? ' · 正确' : ' · 错误'}</summary>
           ${objective(q) ? `<p>参考答案 ${htmlEscape(q.type === 'blank' ? q.choices[0] : q.choices[q.correct])}</p>` : ''}
