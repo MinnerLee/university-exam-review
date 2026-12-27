@@ -2,11 +2,11 @@
 const legacyReviewPatterns = [
   {
     id: 'line-input', title: '整行输入与换行', cue: '题目要求保留空格，或者数字之后还要读一整行。',
-    method: '先确定读取单位。检查 fgets 的返回值，只在需要时移除行末换行。',
+    method: '读数字用 %d。想保留空格时用 scanf("%c", &ch) 逐个读，先检查返回值，再判断是否换行。',
     prompt: '输入流是 42↵red fox↵。执行 scanf("%d", &n) 成功后，马上用容量足够的 fgets 读入。缓冲区中第一个字符是什么？怎样读到 red fox 这一行？',
     steps: ['%d 只消耗组成整数的字符，紧随 42 的换行还在流里。', '这一轮 fgets 遇到换行就结束，所以缓冲区为 \\n\\0。下一次 fgets 可读到 red fox 及其换行。'],
-    answer: '第一个字符是换行。若目标就是下一行，先读完当前行余下字符，再用 fgets。',
-    pitfall: '当前行可能还有空格或别的字符，只调用一次 getchar 不能保证消耗整行。用 int 接住 getchar 的返回值。',
+    answer: '第一个字符是换行。要用 scanf 读 red fox，先以 %c 读完数字行，再以 %c 逐个保存下一行，末尾补零。',
+    pitfall: '数字后可能还有空格，只读一个字符未必能到下一行。要保留行首空格时，%c 前不要加空格。',
     source: '自编例题 · 对照《C 语言学习笔记汇编》字符输入专题', href: '#notes-streams/part-1'
   },
   {
@@ -81,8 +81,21 @@ function mountPatternReview(root, bank) {
   const groups = examTopics.map(([id, title, notes]) => ({
     id, title, notes, patterns: reviewPatterns.filter((pattern) => pattern.topic === id)
   }));
-  const pointerCases = detailedLessons.find(ch => ch.id === 'notes-pointer-course').sections
-    .flatMap(section => section.examples.map(ex => ({ ...ex, topic: section.title })));
+  const books = detailedLessons.filter(ch => ch.caseBook).map(ch => ({
+    ...ch.caseBook, chapter: ch.id,
+    group: lessonGroups.find(group => group.chapters.includes(ch.id)).review,
+    examples: ch.sections.flatMap(section => section.examples.map(ex => ({
+      ...ex, search: [ch.title, section.title, ex.title, ex.prompt].join(' ').normalize('NFKC').toLowerCase()
+    })))
+  }));
+
+  function exampleIndex(group) {
+    return books.filter(book => book.group === group).map(({ key, label, chapter, examples }) =>
+      `<details class="pointer-cases" id="${key}-cases">
+        <summary>${htmlEscape(label)}例题与解析（${examples.length} 题）</summary>
+        <div>${examples.map(ex => `<a href="index.html?nav=links#${chapter}/${ex.id}">${ex.number} · ${htmlEscape(ex.title)}</a>`).join('')}</div>
+      </details>`).join('');
+  }
   const practiceUrl = (pattern) => 'exam.html?nav=links&pattern=' + encodeURIComponent(pattern.id);
   const scopeLinks = groups.map(({ id, title }) =>
     `<a href="#topic-${id}">${htmlEscape(title)}</a>`).join('');
@@ -169,10 +182,7 @@ function mountPatternReview(root, bank) {
       <details class="pattern-mobile-nav"><summary>知识块目录</summary><nav aria-label="移动端知识块目录">${scopeLinks}</nav></details>
       ${groups.map(({ id, title, notes, patterns }) => `<section class="pattern-group" id="topic-${id}" data-pattern-group="${id}">
         <header><h2>${htmlEscape(title)}</h2><a href="index.html?nav=links${examNoteLinks[examKnowledgeAnchors[id]]}">查看历年考点</a></header>
-        ${id === 'memory' ? `<details class="pointer-cases" id="pointer-cases">
-          <summary>单元五 · 指针例题与解析（${pointerCases.length} 题）</summary>
-          <div>${pointerCases.map(ex => `<a href="index.html?nav=links#notes-pointer-course/${ex.id}">${ex.number} · ${htmlEscape(ex.title)}</a>`).join('')}</div>
-        </details>` : ''}
+        ${exampleIndex(id)}
         <div class="pattern-entries">${patterns.map((pattern) => patternMarkup(pattern, notes)).join('')}</div>
       </section>`).join('')}
     </article>
@@ -192,9 +202,10 @@ function mountPatternReview(root, bank) {
     for (const input of root.querySelectorAll('[data-mastered]')) input.checked = mastered.has(input.dataset.mastered);
   }
 
-  const caseList = root.querySelector('.pointer-cases');
-  const caseLinks = [...caseList.querySelectorAll('a')];
-  const caseKeys = pointerCases.map(ex => ['指针', ex.topic, ex.title, ex.prompt].join(' ').normalize('NFKC').toLowerCase());
+  const indexes = books.map(book => {
+    const list = select(book.key + '-cases');
+    return { ...book, list, links: [...list.querySelectorAll('a')] };
+  });
   function filter() {
     const query = search.value.trim();
     const words = query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
@@ -204,16 +215,19 @@ function mountPatternReview(root, bank) {
       card.hidden = !words.every((word) => haystack.includes(word));
       if (!card.hidden) matches++;
     }
-    let count = 0;
-    caseLinks.forEach((link, i) => {
-      link.hidden = !words.every(word => caseKeys[i].includes(word));
-      if (!link.hidden) count++;
-    });
-    caseList.hidden = count === 0;
-    caseList.open = Boolean(query && count);
-    caseList.querySelector('summary').textContent = `单元五 · 指针例题与解析（${count} 题）`;
+    const found = matches ? [`${matches} 个专题`] : [];
+    for (const { list, links, examples, label, subject } of indexes) {
+      let count = 0;
+      links.forEach((link, i) => {
+        link.hidden = !words.every(word => examples[i].search.includes(word));
+        if (!link.hidden) count++;
+      });
+      list.hidden = count === 0;
+      list.open = Boolean(query && count);
+      list.querySelector('summary').textContent = `${label}例题与解析（${count} 题）`;
+      if (count) found.push(`${count} 道${subject}例题`);
+    }
     for (const block of blocks) block.hidden = !block.querySelector('.pattern-entry:not([hidden]), .pointer-cases:not([hidden])');
-    const found = [matches && `${matches} 个专题`, count && `${count} 道指针例题`].filter(Boolean);
     status.textContent = query ? (found.length ? '找到 ' + found.join('、') : '没有匹配的题型。') : '';
   }
 

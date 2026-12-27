@@ -8,12 +8,12 @@ const codeBlock = (source) => '<div class="code-block"><div class="code-head"><s
 const tree = (source) => '<pre class="tree">' + htmlEscape(source.trim()) + '</pre>';
 const lesson = (id, title, body) => ({ id, title, body });
 const lessonGroups = [
-  { id: 'getting-started', review: 'computer', title: '计算机基础与编译', summary: '课程路线、计算机组成、操作系统与 C 程序的构建和运行。',
-    chapters: ['notes-course-intro', 'notes-lecture-1', 'notes-exam-guide', 'notes-toolchain'] },
+  { id: 'getting-started', review: 'computer', title: '计算机基础与编译', summary: '课程路线、计算机组成、操作系统、多文件编译与工程实践。',
+    chapters: ['notes-course-intro', 'notes-lecture-1', 'notes-exam-guide', 'notes-toolchain', 'notes-modules'] },
   { id: 'language', review: 'language', title: '类型、表达式与控制流', summary: '数制、补码、运算规则、分支与循环。',
     chapters: ['basics', 'notes-language', 'notes-lecture-2', 'bits'] },
-  { id: 'input-output', review: 'strings', title: '输入输出与字符串', summary: '格式串、整行读取、字符数组和字符串函数。',
-    chapters: ['io', 'notes-streams', 'notes-strings'] },
+  { id: 'input-output', review: 'strings', title: '输入输出与字符串', summary: '格式串、整行读取、字符数组、字符串函数与文件读写。',
+    chapters: ['io', 'notes-streams', 'notes-strings', 'notes-files'] },
   { id: 'array-data', review: 'arrays', title: '数组、矩阵与结构体', summary: '一维与二维数组、排序查找、PTA 题解和记录建模。',
     chapters: ['arrays', 'notes-array-course', 'notes-matrix-practice', 'notes-array-patterns', 'notes-arrays', 'notes-records'] },
   { id: 'functions-memory', review: 'memory', title: '函数、指针与内存', summary: '参数传递、活动记录、数组指针和动态分配。',
@@ -231,7 +231,7 @@ const beginningLessons = [
       lesson('scanf', 'scanf 与 printf 的格式', `
         <p><strong>知识联系</strong>　判断输入会不会越界时，先把缓冲区画成一排格子。复习<a href="#arrays">数组与字符串</a>，给结束符单独留一格。</p>
         <p><code>scanf("%d", &amp;n)</code> 需要 <code>int *</code>，<code>scanf("%lf", &amp;d)</code> 需要 <code>double *</code>。<code>printf("%f", d)</code> 打印 <code>double</code>。<code>scanf</code> 的返回值表示赋值成功了几项。</p>
-        <p><code>scanf("%9s", word)</code> 需要至少 10 格，余下一格留给结束符。<code>%c</code> 会读换行和空格，<code>" %c"</code> 先跳过连续空白。</p>
+        <p><code>scanf("%9s", word)</code> 需要至少 10 格，余下一格留给结束符。<code>%c</code> 会读换行和空格，<code>" %c"</code> 先跳过连续空白。读整行时用 <code>scanf("%c", &amp;ch) == 1</code> 判断成功，碰到换行就停。<a href="#notes-basics/part-3">看输入示例</a></p>
       `),
       lesson('fgets', 'fgets 与行边界', String.raw`
         <p><code>fgets(buf, sizeof buf, stdin)</code> 把输入写进可写数组。容量为 6 时最多存 5 个输入字节，第 6 格留给 <code>'\0'</code>。换行能装下时也会进入数组。</p>
@@ -674,15 +674,15 @@ int above_mean(const int values[], int n, int out[]) {
     hint: '用一个下标读、一个下标写，查表记录字母有没有见过。写完补结束符。',
     steps: ['遇到未出现的字母才写回。已写入的长度始终不超过已读长度。', '写下最后的 \\0，避免输出旧尾巴。题目约定 ASCII。'],
     driver: String.raw`
-#include <string.h>
-
 int main() {
-    char s[82];
-    if (fgets(s, sizeof s, stdin)) {
-        s[strcspn(s, "\r\n")] = '\0';
-        keep_first(s);
-        puts(s);
+    char s[81], ch;
+    int n = 0;
+    while (n < 80 && scanf("%c", &ch) == 1 && ch != '\n' && ch != '\r') {
+        s[n++] = ch;
     }
+    s[n] = '\0';
+    keep_first(s);
+    puts(s);
 
     return 0;
 }`,
@@ -775,26 +775,25 @@ int main() {
     title: '整行切换字母大小写',
     prompt: '输入一行最多 100 个可打印 ASCII 字符。将字符中的大写字母变小写、小写字母变大写，原样输出空格、数字和标点。',
     cases: [['Meet at 9!', 'mEET AT 9!'], ['', ''], ['  a B  ', '  A b  ']],
-    hint: '使用 fgets 读整行。给输入正文、换行和字符串结束符留足容量。',
+    hint: '用 scanf("%c", &ch) 读到行末。%c 前不要加空格，空格本身也要输出。',
     steps: ['用 islower 和 isupper 判断字母，调用 toupper 和 tolower 转换。', 'ctype.h 的参数应为 EOF 或可表示为 unsigned char 的值。'],
     code: String.raw`
 #include <ctype.h>
 #include <stdio.h>
 
 int main() {
-    char line[103];
-    if (!fgets(line, sizeof line, stdin)) {
-        return 0;
-    }
-    for (int i = 0; line[i] != '\0'; i++) {
-        unsigned char ch = (unsigned char)line[i];
-        if (islower(ch)) {
-            line[i] = (char)toupper(ch);
-        } else if (isupper(ch)) {
-            line[i] = (char)tolower(ch);
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n' && ch != '\r') {
+        unsigned char c = (unsigned char)ch;
+        if (islower(c)) {
+            putchar(toupper(c));
+        } else if (isupper(c)) {
+            putchar(tolower(c));
+        } else {
+            putchar(c);
         }
     }
-    fputs(line, stdout);
+    putchar('\n');
 
     return 0;
 }`
