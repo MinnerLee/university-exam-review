@@ -203,7 +203,7 @@ function splitC(read,write,chunk){
   write(dir+'note-links.js',links);
   write(dir+'note-catalog.js',links+'const detailedLessons='+JSON.stringify(lite)+';\n'+
     'globalThis.studyTextURL="../'+body+'";\n');
-  write(dir+'review-links.js',links+'const detailedLessons='+JSON.stringify(lite.filter(ch=>ch.id==='notes-pointer-course'))+';\n');
+  write(dir+'review-links.js',links+'const detailedLessons='+JSON.stringify(lite.filter(ch=>ch.caseBook))+';\n');
   for(const [name,file] of Object.entries({index:'note-catalog',exam:'note-links',review:'review-links'})){
     const page='c/'+name+'.html';
     write(page,read(page).replace('generated/library.js','generated/'+file+'.js')

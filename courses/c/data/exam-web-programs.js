@@ -432,8 +432,8 @@ int main() {
     if (scanf("%d", &n) != 1 || n < 1 || n > MAX_STUDENTS) {
         return 0;
     }
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
     }
 
     spool = tmpfile();
@@ -441,11 +441,22 @@ int main() {
         return 1;
     }
     for (int i = 0; i < n; i++) {
-        if (!fgets(line, sizeof line, stdin)) {
+        int len = 0, result;
+        while ((result = scanf("%c", &ch)) == 1 && ch != '\n') {
+            if (ch == '\r') {
+                continue;
+            }
+            if (len >= 9999) {
+                fclose(spool);
+                return 1;
+            }
+            line[len++] = ch;
+        }
+        if (result != 1 && len == 0) {
             fclose(spool);
             return 1;
         }
-        line[strcspn(line, "\r\n")] = '\0';
+        line[len] = '\0';
         int length = 0;
         for (size_t j = 0; line[j] && length < 10; j++) {
             if (line[j] >= 'A' && line[j] <= 'E') {
@@ -856,15 +867,23 @@ int main() {
     if (scanf("%d", &n) != 1 || n < 1 || n > 10) {
         return 0;
     }
-    char line[128];
-    fgets(line, sizeof line, stdin);
+    char line[128], ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
+    }
 
     for (int i = 0; i < n; i++) {
-        if (!fgets(line, sizeof line, stdin)) {
-            return 0;
+        int len = 0;
+        while (scanf("%c", &ch) == 1 && ch != '\n') {
+            if (ch == '\r') {
+                continue;
+            }
+            if (len >= (int)sizeof line - 1) {
+                return 1;
+            }
+            line[len++] = ch;
         }
         Singer *s = &singers[i];
-        char *end = line + strcspn(line, "\r\n");
+        char *end = line + len;
         *end = '\0';
         /* Read the last six fields, leaving the name at the start. */
         for (int j = 5; j >= 0; j--) {

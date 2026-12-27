@@ -131,7 +131,7 @@ function drawChapter(chapter) {
     <div class="article-body">${chapter.sections.map((item) => `<section id="${item.id}"><h2>${htmlEscape(item.title)}</h2>${item.body}</section>`).join('')}</div>
     <nav class="study-connections" aria-label="本章学习路径">
       <div class="study-practice"><h2>学完就练</h2><div class="actions">
-        ${chapter.id === 'notes-pointer-course' ? '<a class="button" href="review.html#pointer-cases">按题名找指针例题</a>' : ''}
+        ${chapter.caseBook ? `<a class="button" href="review.html#${chapter.caseBook.key}-cases">按题名找${htmlEscape(chapter.caseBook.subject)}例题</a>` : ''}
         <a class="button" href="review.html${group.review ? '#topic-' + group.review : ''}">${group.review ? '本主题例题' : '题型复习'}</a>
         <a class="button primary" href="${practiceLink}">${group.review ? '做本主题自测' : '选择试卷'}</a>
       </div></div>

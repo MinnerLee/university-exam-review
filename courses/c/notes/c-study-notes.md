@@ -9,6 +9,7 @@
 | 查题解 | [阅读路线与题型索引](#阅读路线与题型索引) |
 | 学基础 | [基础知识与算法速查](#基础知识与算法速查) · [数组题专题](#数组题专题) · [字符串专题](#字符串专题) · [二维数组与动态字符串实训](c-matrix-practice.md#二维数组与动态字符串实训) |
 | 练函数和指针 | [单元五 · 课件与例题](#单元五-数据结构初步与指针) · [指针入门专题](#指针入门专题) · [函数练习专题](#函数练习专题) |
+| 选学实训 | [模块化与工程](#选学-模块化与工程) · [文件读写](#选学-文件读写) |
 | 练算法 | [递归与位运算专题](#递归与位运算专题) · [网格搜索专题](#网格搜索专题) |
 | 考前复习 | [期中复习路线](#review-midterm) · [历年期中期末全考点](c-course-guide.md#历年期中期末全考点) · [26–27 上期中逐题索引](c-course-guide.md#2026-exam-index) · [做题检查与自测](#做题检查与自测) |
 
@@ -196,31 +197,34 @@ int main() {
 
 #### 先读整数，再读下一整行
 
-`scanf("%d", &n)` 跳过开头的空白并读整数，整数后面的换行通常还在流里。比如输入 `3\nhello world\n`，如果立刻调用 `fgets`，它读到的是 `"\n"`。当题目明确要求正文从下一行开始时，用 `getchar` 循环读完数量行，连同行末可能出现的空格一起消费。`ch` 用 `int` 保存，才能区分字符和 `EOF`。
+`scanf("%d", &n)` 跳过开头的空白并读整数，整数后面的换行通常还在流里。输入 `3\nhello world\n`，马上调用 `scanf("%c", &ch)` 就会拿到换行。要读下一整行，先循环读到数量行末尾，再用 `%c` 接住下一行的每一个字符。不要给第二个 `%c` 加前导空格，否则空行和开头的空格都会被跳过。
 
-下面是完整示例，假设第二行包含行结束符在内能放进缓冲区。输出中的方括号便于看出前导和尾随空格有没有保留。
+下面的完整示例最多保存 127 字节正文。输出两边的方括号可以检查首尾空格。读到换行算读到一行，直接遇到 EOF 且没有正文才算缺行。
 
 ```c
 #include <stdio.h>
-#include <string.h>
 
 int main() {
-    int n;
-    char line[128];
-
+    int n, len = 0, result;
+    char line[128], ch;
     if (scanf("%d", &n) != 1) {
         return 1;
     }
-
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
     }
-
-    if (fgets(line, sizeof line, stdin) == NULL) {
+    while ((result = scanf("%c", &ch)) == 1 && ch != '\n') {
+        if (ch == '\r') {
+            continue;
+        }
+        if (len == 127) {
+            return 1;
+        }
+        line[len++] = ch;
+    }
+    if (result != 1 && len == 0) {
         return 1;
     }
-
-    line[strcspn(line, "\r\n")] = '\0';
+    line[len] = '\0';
     printf("%d [%s]\n", n, line);
 
     return 0;
@@ -274,7 +278,7 @@ int main() {
 
 循环条件 `(ch = getchar()) != EOF` 先读取并保存返回值，再判断是否退出。圆括号很重要，`ch = getchar() != EOF` 会按 `ch = (getchar() != EOF)` 分组，留在 `ch` 里的只会是 `0` 或 `1`。末尾的 `fflush(stdout)` 把缓冲中的输出提交出去，也让程序能检查这个阶段的写入错误。
 
-如果只想跳过当前行余下的内容，可以用 `while ((ch = getchar()) != '\n' && ch != EOF) {}`。这个循环会把换行也读掉，所以下一次读取从下一行开始。前面 [先读整数，再读下一整行](#c-input) 的例子用的就是这段循环。由于它会丢弃当前行剩下的所有字符，只在确实要跳到下一行时用。
+如果只想跳过当前行余下的内容，前面[先读整数，再读下一整行](#c-input)用的是 `char ch; while (scanf("%c", &ch) == 1 && ch != '\n') {}`。题目专门考 `getchar` 时，等价循环为 `int ch; while ((ch = getchar()) != '\n' && ch != EOF) {}`。两者都会消耗当前行的换行，前者检查成功赋值数，后者检查返回的字符值。
 
 #### 4.3 用 ungetc 把多读的一个字符放回去
 
@@ -1084,10 +1088,9 @@ int main() {
 
 ```c
 #include <stdio.h>
-#include <string.h>
 
 struct Student {
-    char name[23];
+    char name[21];
     char id[21];
     int scores[5];
     double average;
@@ -1095,9 +1098,8 @@ struct Student {
 };
 
 void skip_line() {
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
-        continue;
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
     }
 }
 
@@ -1105,16 +1107,32 @@ int main() {
     int n;
     struct Student students[100];
 
-    scanf("%d", &n);
+    if (scanf("%d", &n) != 1 || n < 0 || n > 100) {
+        return 1;
+    }
     for (int i = 0; i < n; i++) {
         skip_line();
-        fgets(students[i].name, sizeof students[i].name, stdin);
-        students[i].name[strcspn(students[i].name, "\r\n")] = '\0';
-        scanf("%20s", students[i].id);
+        char ch;
+        int len = 0;
+        while (scanf("%c", &ch) == 1 && ch != '\n') {
+            if (ch == '\r') {
+                continue;
+            }
+            if (len >= 20) {
+                return 1;
+            }
+            students[i].name[len++] = ch;
+        }
+        students[i].name[len] = '\0';
+        if (scanf("%20s", students[i].id) != 1) {
+            return 1;
+        }
 
         students[i].total = 0;
         for (int j = 0; j < 5; j++) {
-            scanf("%d", &students[i].scores[j]);
+            if (scanf("%d", &students[i].scores[j]) != 1) {
+                return 1;
+            }
             students[i].total += students[i].scores[j];
         }
         students[i].average = students[i].total / 5.0;
@@ -1139,7 +1157,7 @@ int main() {
 ```
 
 - **先选学生，再选成员。** `students[i]` 表示下标为 `i` 的学生，`students[i].scores` 是他的 5 门成绩，`students[i].scores[j]` 取下标为 `j` 的那门。点号 `.` 访问结构体成员。
-- **姓名按整行读，学号按字符串读。** 每人读姓名前，`skip_line()` 消费数值输入那一行的剩余内容。第一次清理的是 `n` 所在行，以后清理的是上一人的成绩行。姓名数组留 23 格，能容纳 20 个正文字符、`\r\n` 和 `'\0'`。`strcspn` 用来去掉行结束符，姓名中的空格保留。`%20s` 把学号的前导零原样读入。
+- **姓名按整行读，学号按字符串读。** `skip_line()` 先用 `%c` 读完数量行或上一人的成绩行。姓名最多 20 字节，下一轮用 `scanf("%c", &ch)` 把姓名中的空格也存进去，行末手动补 `'\0'`。`%20s` 把学号的前导零原样读入。
 - **每人独立累加。** 读 5 门成绩前把这一人的 `total` 置零。总分只用 `int`，平均分用 `total / 5.0` 做浮点除法，再用 `%.2f` 显示两位小数。比如总分 401 时，平均分为 `80.20`。
 - **按输出样例写标签。** 四行分别以 `Name:`、`ID:`、`Score:`、`average:` 开头。冒号后立即接数据，最后一行的平均值与 `total:` 之间有一个空格。`Score:` 每名学生只打印一次，放在成绩循环前。
 - **最后一门成绩后换行。** 第一门成绩紧跟 `Score:`。从第二门起，`j > 0` 成立，先输出一个空格，再输出成绩。循环结束后只换一次行。平均分和总分之后的 `\n\n` 先结束当前行，再留一个空行。最后一名学生后也照样留空行。
@@ -1674,7 +1692,7 @@ if (scanf("%9s", s) == 1) {
 
 `%s` 跳过开头的空白字符，读到空格、制表符或换行就停止，并自动添加 `\0`。`%9s` 最多读 9 个字符，为长度为 10 的数组留出结束符的位置；剩余输入仍留在输入流中。`scanf` 的返回值为成功赋值的项目数，应检查是否为 1。数组传给 `%s` 时写 `s`，不用写 `&s`。
 
-读取包含空格的一整行可以使用 `fgets`：
+需要保留空格时，按[逐字符读行](#c-input)的写法用 `scanf("%c", &ch)`，把每个字符存入数组，最后补上 `'\0'`。作为对照，下面演示 `fgets` 怎样保留行末换行。
 
 ```c
 char line[100];
@@ -2094,10 +2112,29 @@ int main() {
 #include <string.h>
 
 static void skip_line(void) {
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
-        continue;
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
     }
+}
+
+static int read_line(char buf[], size_t size) {
+    char ch;
+    size_t len = 0;
+    while (scanf("%c", &ch) == 1) {
+        if (ch == '\n') {
+            buf[len] = '\0';
+            return 1;
+        }
+        if (ch == '\r') {
+            continue;
+        }
+        if (len + 1 >= size) {
+            return 0;
+        }
+        buf[len++] = ch;
+    }
+    buf[len] = '\0';
+    return len > 0;
 }
 
 static int cmp(const void *p, const void *q) {
@@ -2127,15 +2164,10 @@ int main() {
     char buf[1000];
     size_t count = 0;
     for (; count < n; count++) {
-        if (fgets(buf, sizeof buf, stdin) == NULL) {
+        if (!read_line(buf, sizeof buf)) {
             break;
         }
-        if (strchr(buf, '\n') == NULL) {
-            skip_line();
-        }
-
-        size_t len = strcspn(buf, "\r\n");
-        buf[len] = '\0';
+        size_t len = strlen(buf);
         a[count] = (char *)malloc(sizeof(char) * (len + 1));
         if (a[count] == NULL) {
             break;
@@ -2196,12 +2228,16 @@ a
 
 - `scanf("%d", &input_n)` 需要 `int` 变量的地址。返回 1 表示完成了一次赋值。`scanf(...) != 1 || input_n <= 0` 从左到右判断。如果读取失败，左边为真，右边就跳过，因此不会读一个尚未赋值的 `input_n`。
 - `scanf` 读完数字，通常会把后面的换行留给下一次读取。第一处 `skip_line()` 读完数量所在的行。跳过范围到本行换行结束，因此下一行的前导空格会保留。
-- `getchar()` 每次从标准输入取一个字符，读不到时返回 `EOF`，所以用 `int ch` 接收。`(ch = getchar())` 会赋值并产生该值，`&&` 左右两项都成立时才继续。函数里的 `continue` 会回到 `while` 条件，取下一字符。
-- `fgets(buf, sizeof buf, stdin)` 从标准输入按行读，结果中可以有空格。它最多装 `sizeof buf - 1` 个输入字符，再写一个 `'\0'`。读到换行且还有空间时，也会把换行存进数组。若开头就读不到字符，返回 `NULL`，所以代码先检查返回值再使用 `buf`。
+- `scanf("%c", &ch)` 每次只读一个字符，返回 1 才能使用 `ch`。这里不能写 `" %c"`，前面的空格会越过换行和开头的空格，也不能用 `%s`，它会在单词之间停下。
+- `read_line` 把本行的普通字符依次写进 `buf`。遇到换行立即补零，哪怕这一行没有正文也算成功。末行没有换行时，已经读到正文就接受它。若还没读到任何字符就到达 EOF，这次没有新行。
 
 <a name="pta-dynamic-boundary"></a>
 
 #### 3. 999 字符边界与两个字符串函数
+
+现在用 `%c` 逐个读。`buf[0]` 到 `buf[998]` 能放 999 个正文字符，`buf[999]` 留给 `'\0'`。程序先判断新读到的字符是不是换行，再检查空间，所以恰好 999 个字符后紧跟换行仍能成功。若第 1000 个还是正文就返回失败。`strlen(buf)` 只数结束符前的字节。
+
+对比以前用 `fgets` 读同一份输入，就能看出为什么两种写法处理换行的时机不同。
 
 | 一行内容（以 LF 换行举例） | `fgets` 一次装进去的内容 | 接下来的动作 |
 | --- | --- | --- |
@@ -2286,14 +2322,14 @@ const char *text = *slot;
 
 | 语法 | 怎么读 | 在本题的作用 |
 | --- | --- | --- |
-| `void skip_line()` | 定义一个执行后不返回值的函数，括号里没有参数 | 调用 `skip_line();` 时从当前输入位置读到换行或 EOF |
+| `void skip_line(void)` | 前一个 `void` 表示不返回值，括号内的 `void` 表示不接受参数 | 调用 `skip_line();` 时从当前输入位置读到换行或 EOF |
 | `int cmp(const void *p, const void *q)` | 定义一个返回 `int` 的函数，接收两个通用地址 | 符合 `qsort` 的比较函数类型。`qsort` 用返回值的正负或零判断次序 |
 | `int main()` | 程序入口，返回类型是 `int` | 前面的 `return 0;` 提前结束程序，末尾的 `return 0;` 报告正常结束 |
 | `{ ... }` 与 `;` | 大括号把多条语句组成一个块，分号结束一条简单语句 | `for` 里读取、分配、复制是一个块。只有一条语句的 `if` 和 `for` 体可省略大括号 |
-| `(ch = getchar())` | 先调用函数并给 `ch` 赋值，赋值表达式的值就是写进去的值 | 同一个字符可以拿来和 `'\n'`、`EOF` 判断 |
+| `scanf("%c", &ch) == 1` | 把字符写到 `ch`，返回本次成功赋值的个数 | 先判断成功，再比较 `ch` 与换行符 |
 | `!=`、`==`、`<=`、`<`、`>` | 比较运算，条件成立得到 1，其他情况得到 0 | `!=` 用于读取结果或退出条件，`== NULL` 检查失败，`count < n` 控制读入次数 |
-| `&&` 与 `\|\|` | 且、或，均从左到右短路计算 | `ch != '\n' && ch != EOF` 要同时成立。`scanf(...) != 1 \|\| input_n <= 0` 的左边为真时，直接进入失败分支 |
-| `continue;`、`break;` | `continue` 直接开始准备下一轮，`break` 立即离开最近一层循环 | `skip_line` 每次直接回到 `while` 条件读下一字符。读行或分配失败时，`break` 保留已成功保存的行数 |
+| `&&` 与 `\|\|` | 且、或，均从左到右短路计算 | 读到字符并且字符不是换行才继续跳过。`scanf(...) != 1 \|\| input_n <= 0` 的左边为真时，直接进入失败分支 |
+| `continue;`、`break;` | `continue` 直接开始准备下一轮，`break` 立即离开最近一层循环 | `read_line` 遇到回车用 `continue` 读取下一字符。读行或分配失败时，`break` 保留已成功保存的行数 |
 
 在函数定义里，括号用来写形参。如果写 `int cmp(...)`，括号中的类型说明函数接收什么。函数调用里的括号则用来写实参，例如 `strcmp(x, y)`。`qsort(..., cmp)` 里只传函数名，因为要把函数留给 `qsort` 调用。
 
@@ -2320,7 +2356,7 @@ const char *text = *slot;
 
 - `size_t count = 0;` 是定义变量并初始化。`a[count] = (char *)malloc(sizeof(char) * (len + 1));` 是给已经存在的格子赋值。`=` 表示初始化或赋值的写法，条件里判断相等用 `==`。
 - `for (初始化; 条件; 更新)` 的三个位置分别负责进入循环前的准备、每轮开始的检查、一轮正常结束后的更新。`for (; count < n; count++)` 在外部已初始化 `count`，第一个位置留空但分号保留。`count++` 让计数加一，遇到 `break` 的那轮会跳过更新。
-- `fgets(buf, sizeof buf, stdin) == NULL` 比较函数调用的返回值。`stdin` 是标准输入流，`buf` 在这个调用里转换成首元素指针。所以直接写 `buf`。前面的 `scanf` 需要写 `&input_n`，因为它接收的是普通整数变量的地址。
+- `read_line(buf, sizeof buf)` 在调用处把数组地址和容量一起传给函数。这里的 `buf` 自动转换为首元素指针。`scanf` 读取一个整数或字符时则要传 `&input_n` 或 `&ch`。
 - `buf[len] = '\0';` 会修改缓冲区的一个字符，写入位置之后的旧字节不必清零。接下来的 `memcpy(..., len + 1)` 按指定字节数把正文和刚写进去的结束符复制过去。
 - `if (count == n) { ... }` 用相等比较保护排序和输出。内部 `qsort(a, n, sizeof *a, cmp)` 把函数作为参数。每次 `puts(a[i])` 取出一个 `char *` 交给输出函数。
 - 两次清理对应两次分配。`for (size_t i = 0; i < count; i++)` 中 `i` 的作用域在这个循环内。`free(a[i])` 释放一行，`free(a)` 释放所有指针格占用的那一整块内存。
@@ -2333,13 +2369,13 @@ const char *text = *slot;
 
 | 头文件 | 本题用到的名字 | 对应代码和类型 |
 | --- | --- | --- |
-| `<stdio.h>` | `scanf`、`getchar`、`fgets`、`puts`、`stdin`、`EOF` | `scanf("%d", &input_n)` 的 `%d` 对应 `int *`。`getchar()` 返回 `int`，可用来检查 `EOF`。`fgets(..., stdin)` 从标准输入读，成功时返回缓冲区首地址。`puts` 输出字符串并补换行 |
+| `<stdio.h>` | `scanf`、`puts` | `%d` 对应 `int *`，`%c` 对应 `char *`。`puts` 输出字符串并补换行 |
 | `<stdlib.h>` | `malloc`、`free`、`qsort` | `malloc` 参数是字节数，返回 `void *`。`free` 接收分配得到的指针。`qsort` 最后一个参数的类型是 `int (*)(const void *, const void *)`，即指向比较函数的指针 |
-| `<string.h>` | `strchr`、`strcspn`、`memcpy`、`strcmp` | `strchr` 返回字符位置或 `NULL`。`strcspn` 返回 `size_t` 类型的长度。`memcpy` 的顺序是目标、来源、字节数。`strcmp` 返回 `int`，用符号判断大小 |
+| `<string.h>` | `strlen`、`memcpy`、`strcmp` | `strlen` 返回 `size_t` 类型的长度。`memcpy` 的顺序是目标、来源、字节数。`strcmp` 返回 `int`，用符号判断大小 |
 | `<stdint.h>` | `SIZE_MAX` | 表示 `size_t` 能表示的最大值，用在乘法前的边界检查 |
 | `<stddef.h>` 可直接提供 | `size_t`、`NULL` | 本程序已经通过所包含的标准头文件获得这两个名字。`size_t` 是大小类型，`NULL` 用于表示空指针 |
 
-C 中 `malloc` 返回的 `void *` 可以直接赋给 `char **` 或 `char *`。`qsort` 传给比较器的是通用地址，代码要先转换成正确的指针类型，再解引用取出字符串地址。这是同一个 `void` 关键字在两种类型中的不同用途。`void skip_line()` 中的 `void` 说明函数没有返回值，`void *` 中的 `*` 说明它仍然是一个指针。
+C 中 `malloc` 返回的 `void *` 可以直接赋给 `char **` 或 `char *`。`qsort` 传给比较器的是通用地址，代码要先转换成正确的指针类型，再解引用取出字符串地址。这是同一个 `void` 关键字在两种类型中的不同用途。`void skip_line(void)` 中的第一个 `void` 说明函数没有返回值，`void *` 中的 `*` 说明它仍然是一个指针。
 
 <a name="pta-dynamic-check"></a>
 
@@ -2347,7 +2383,7 @@ C 中 `malloc` 返回的 `void *` 可以直接赋给 `char **` 或 `char *`。`q
 
 1. `a[1] = "abc"` 时，`a[1][2]` 是什么？答 `'c'`，`a[1][3]` 是 `'\0'`。用于本题真正分配的内存时，`a[1]` 应保存 `malloc` 返回的地址。
 2. 为何不能把所有 `a[i]` 直接指向 `buf`？答 指针格里保存的是地址，同一个地址只能看到同一份缓冲区内容。
-3. 若只有一行长度正好是 999，最后再有换行，读取它时会发生什么？答 `fgets` 存完 999 字符并补结束符，`skip_line()` 再吃掉换行。
+3. 若只有一行长度正好是 999，最后再有换行，读取它时会发生什么？答 `read_line` 读到换行，把零写在下标 999，不用额外跳过下一行。
 4. 给出 `"abc"`、`"Abc"`、`"abc d"`、`" abc"` 的顺序。答 `" abc"`、`"Abc"`、`"abc"`、`"abc d"`。
 5. `qsort` 回调中的 `p` 类似于 `a[i]` 还是 `&a[i]`？答 `&a[i]`，解引用一次才是字符串首地址。
 
@@ -2359,7 +2395,7 @@ C 中 `malloc` 返回的 `void *` 可以直接赋给 `char **` 或 `char *`。`q
 
 | 轮次 | 从空白处写什么 | 怎样知道这轮过关 |
 | --- | --- | --- |
-| 1. 只读行 | 读 `n`，跳过数量行余下的内容，用 `fgets` 读一行，去掉行结束符 | 用 `printf("[%s]\n", buf)` 临时包住字符串，肉眼检查前导空格、尾随空格和行内空格。给上一行放满 999 个字符，下一行只写一个 `B`，确认下一行仍是 `B` |
+| 1. 只读行 | 读 `n`，跳过数量行余下的内容，用 `%c` 逐个保存正文，行末补零 | 用 `printf("[%s]\n", buf)` 临时包住字符串，肉眼检查前导空格、尾随空格和行内空格。给上一行放满 999 个字符，下一行只写一个 `B`，确认下一行仍是 `B` |
 | 2. 存住所有行 | 分配 `n` 个指针格，每读一行就分配 `len+1` 字节并复制。读完再按输入顺序打印，最后释放 | 三行分别申请 5、6、4 字节。读完最后一行后，仍能从 `a[0]` 找回 `Bb b`，并且能指出每个 `free` 对应哪次 `malloc` |
 | 3. 先自己交换 | 按 `strcmp(a[i], a[j]) > 0` 决定是否用一个 `char *temp` 交换两格。小数据可以暂用熟悉的选择排序练习 | 能解释为什么交换地址后输出顺序会变，并得到 `Bb b`、`abc`、`abc d`。遇到内容相同的两行，比较结果是 0 |
 | 4. 换成完整解法 | 用 `qsort`，自己写比较器，补上读取失败或分配失败后的清理 | 看到 `p` 就能画出 `p → 指针格 → 字符串`。能从空白写完整程序，并在第三行读失败时说出 `count` 的值和应当释放的格子 |
@@ -4138,8 +4174,8 @@ akm(1,1) 最后返回 3
 #include <stdio.h>
 
 void print_reverse(void) {
-    int ch = getchar();
-    if (ch == '\n' || ch == EOF) {
+    char ch;
+    if (scanf("%c", &ch) != 1 || ch == '\n' || ch == '\r') {
         return;
     }
     print_reverse();
@@ -4165,7 +4201,7 @@ int main() {
 
 输出顺序是 `C → B → A`，最后由 `main` 补上换行。
 
-`getchar` 会读到空格，用 int 保存返回值可以同时判断普通字符和 EOF。输入空行时，第一层立即返回，main 输出一个换行。
+`scanf("%c", &ch)` 连空格也会读到。判断是否成功要看返回值是否为 1。输入空行时，第一层读到换行就返回，main 输出一个换行。
 
 <a name="practice-base-conversion"></a>
 
@@ -4227,12 +4263,12 @@ int main() {
 #include <stdio.h>
 
 void transform(void) {
-    int ch = getchar();
-    if (ch == '\n' || ch == EOF) {
+    char ch;
+    if (scanf("%c", &ch) != 1 || ch == '\n' || ch == '\r') {
         return;
     }
     transform();
-    putchar(ch ^ ((1 << 4) - 1));
+    putchar((unsigned char)ch ^ ((1 << 4) - 1));
 }
 
 int main() {
@@ -4708,12 +4744,12 @@ dfs(0, 0, 'A') 标记本格，count = 1
 | 读取 `float` / `double` | `scanf("%f", &f)` / `scanf("%lf", &d)` | 输入浮点时两种格式有区别 |
 | 输出两位小数 | `printf("%.2f\n", average)` | 小数在计算时就要保住，`%.2f` 控制显示 |
 | 读一个字符 | `scanf("%c", &ch)` | `%c` 会读取空格、换行；`" %c"` 会先跳过前导空白 |
-| 按词或按行读字符串 | `scanf("%99s", s)` / `fgets(s, sizeof s, stdin)` | 设定数组容量；`fgets` 读到的换行可能保留，`sizeof s` 要在 `s` 仍是数组的地方使用 |
+| 按词或按行读字符串 | `scanf("%99s", s)` / 循环 `scanf("%c", &ch)` | 单词用宽度限制，整行保留空格。存成字符串时都要为结束符留一格 |
 
 固定数量且题面保证输入合法时，可以按题意直接读取。读取次数少和数据是否合法是两件事。`while (scanf("%d%d%d", &a, &b, &c) == 3)` 适合组数未知、每组 3 个整数的输入。若题目另有结束标记，读完整组后先检查标记，再处理。用 `getchar()` 逐字符读时，用 `int` 接收才便于区分普通字符与 `EOF`。
 
 - 格式说明需要和传入类型匹配。`scanf("%d", &n)` 传整数的地址，`scanf("%9s", s)` 传字符数组转换得到的首元素地址，容量至少 10 格。`scanf("%d,%d", &a, &b)` 要读到格式中的逗号，返回值是成功赋值的项数。`printf("%.2f", f)` 接收提升成 `double` 的 `float` 值。 [C11 N1570 §6.5.2.2、§7.21.6](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
-- 转义序列 `\n` 是换行，`\t` 是制表，`\\` 表示一个反斜杠，`\0` 是零值字符。读数后要取下一个非空白字符时用 `" %c"`。如果题目要求从下一整行开始读，用 `getchar` 循环读到换行或 EOF。 [逐字符输入输出](#c-character-input) · [整行读取](#c-input)
+- 转义序列 `\n` 是换行，`\t` 是制表，`\\` 表示一个反斜杠，`\0` 是零值字符。读数后要取下一个非空白字符时用 `" %c"`。如果题目要求从下一整行开始读，用 `while (scanf("%c", &ch) == 1 && ch != '\n') {}` 读完当前行。 [逐字符输入输出](#c-character-input) · [整行读取](#c-input)
 
 #### 表达式、分支与循环
 
@@ -4857,7 +4893,7 @@ F(4) 返回 2
 - 一维数组的元素同类型、连续存放。容量为 `N` 时，下标范围为 `0` 到 `N-1`。同时记清实际读了几个数。`int a[4] = {1, 2}` 后面两项补 0。数组只在 `main` 使用且容量较小时，可以定义在 `main` 里。
 - 初学时先把“读下标”和“写下标”区分开。简化 2048 读到非零才写入，新数组初值为 0，朝左从左端扫和写，朝右从右端扫和写，相等数字各占一个格。奇偶重排用两遍从左到右的扫描，第一次追加偶数，第二次追加奇数，写下标接着使用。判断奇数用 `x % 2 != 0`，也适用于负数。
 - 长度至少为 1 的最长平台，从 `cur = best = 1` 开始。下标 `i` 从 1 开始，`a[i] == a[i-1]` 时增加 `cur`，否则把 `cur` 重置为 1。**每轮都更新 `best`**，最后一段最长时也能得到答案。例 `2 2 1 2 2 2` 的答案是 3。
-- C 字符串以 `'\0'` 结束。`"Hello"` 需要 6 个字符位置。`strlen` 数结束符之前的字符，`sizeof` 作用在实际数组上给总字节数。对 `char s[] = "program"`，`printf("%s", &s[3])` 输出 `gram`。`strcmp` 看返回值的正负或是否为零，复制或拼接前要检查目标数组的容量。整行读取用 `fgets`，`gets` 已从 C11 移除。
+- C 字符串以 `'\0'` 结束。`"Hello"` 需要 6 个字符位置。`strlen` 数结束符之前的字符，`sizeof` 作用在实际数组上给总字节数。对 `char s[] = "program"`，`printf("%s", &s[3])` 输出 `gram`。`strcmp` 看返回值的正负或是否为零，复制或拼接前要检查目标数组的容量。整行输入用 `%c` 逐字符保存，检查长度并补结束符。`gets` 已从 C11 移除。
 - 指针移动按所指类型步进。`p + i` 前进 `i` 个元素，`*(p + i)` 与 `p[i]` 等价。指向同一数组元素的两个指针可相减，结果以元素为单位。结构体对象用 `player.name` 访问成员，指向结构体的指针用 `p->name`，等价于 `(*p).name`。
 - 二维数组按行存放。若 `COLS` 是固定列数，形参可写 `int a[][COLS]`。对于真正声明为一维的平铺缓冲区，`rows × cols` 矩阵的 `(i,j)` 对应 `i*cols+j`。转置后有 `cols` 行、`rows` 列，所以用 `b[j*rows+i] = a[i*cols+j]`。使用二维下标时，直接写 `b[j][i] = a[i][j]`。
 
@@ -5417,7 +5453,7 @@ if (scanf("%9s", s) == 1 && strcmp(s, "Hello") == 0) {
 }
 ```
 
-**解析** 9 个输入字符外还需一个结束符，`%9s` 限制本次读取的字符数。`&&` 短路保证读取失败后不比较。超长单词剩余部分仍留在输入流。如果题目要求整行、允许空格或必须拒绝过长输入，改用带长度检查的 `fgets`。数组定义后不能用 `s = "Hello"` 赋值，可在容量足够时复制内容。
+**解析** 9 个输入字符外还需一个结束符，`%9s` 限制本次读取的字符数。`&&` 短路保证读取失败后不比较。超长单词剩余部分仍留在输入流。如果题目要求整行、允许空格或必须拒绝过长输入，用 `scanf("%c", &ch)` 逐字符读，并在写入前检查剩余容量。数组定义后不能用 `s = "Hello"` 赋值，可在容量足够时复制内容。
 
 ### 07 函数指针、回调与标准库排序（选学）
 
@@ -5516,3 +5552,1209 @@ int main() {
 ```
 
 自查时再输入 `1 2 7`，正确值为 −5。这个测试能查出参数次序颠倒，单测加法发现不了。
+
+## 选学 模块化与工程
+
+同学写了 `is_prime`，你负责列素数对。先约好输入和返回值，你就能写调用代码。要把两个人的程序合到一起，还要回答两个问题。两个文件里提到的名字指向谁？改完一行，要重新编译哪些文件？
+
+按《【选学】模块化与工程》实际幻灯片顺序标页，含封面与分隔页。例题按课件重讲，补充程序与边界测试。带文件路径的代码可按路径保存，同一目录内的文件组成一个程序。按 C11 编译，也可用课件的 C99。先读[函数接口](c-course-guide.md#先把子任务写成函数接口)，做完交通灯可以接着用[文件重定向](#选学-文件读写)重放输入。
+
+### 01 名字看得见，对象还在吗
+
+第 3–12 页。先用铅笔把每个变量的声明圈出来。遇到同名变量，先认清这里用的是哪一个，再追踪它的值。
+
+| 问题 | 判断方法 | 例子 |
+| --- | --- | --- |
+| 作用域 | 这一处代码能用哪个名字 | 内层声明遮住外层同名变量 |
+| 存储期 | 这个对象从何时存在到何时 | 函数返回后，局部静态对象仍在 |
+| 链接属性 | 两处声明是否能指同一个对象或函数 | 两个源文件可以共用一条及格线 |
+
+**四种作用域**。块内局部变量从声明处到该块结束，函数定义中的形参也属于块作用域。函数外的声明通常从声明处到本翻译单元末尾可见。原型 `int f(int n);` 的形参名 `n` 只到该函数声明符末尾。只有 `goto` 使用的标号一类名字具有函数作用域，前面就能跳向后面定义的标号。
+
+**按课件的 C99 分三类存储期**。普通块内变量通常是自动存储期，每次进入块都有自己的对象。文件作用域对象和块内 `static` 对象具有静态存储期，贯穿程序运行，未显式初始化的算术值初始为零。成功 `malloc` 得到的对象有分配存储期，需妥善释放。保存地址的局部指针与它指向的空间可以有不同的寿命。`auto` 通常省略，`register` 不保证使用寄存器，也不能对这种变量使用取址运算符。C11 另有线程存储期。
+
+**例 01 · 遮蔽和重新赋值，第三次各打印什么**
+
+下面是 `main` 内的片段。先写出输出，再把第二个 `int x = 7;` 换成 `x = 7;` 重算。
+
+```c
+int x = 5;
+printf("%d ", x);
+{
+    int x = 7;
+    printf("%d ", x);
+}
+printf("%d\n", x);
+```
+
+**答案** 原来是 `5 7 5`，修改后是 `5 7 7`。
+
+**解析** 第一次打印只看见外层的格子。原程序在内层新开了一个格子，填入 7，出块时该格子消失，外层仍装着 5。去掉 `int` 后没有新格子，第二句把外层的 5 改写成了 7。画图时给两个格子分别写 `x外` 和 `x内`，就能区分这两种情况。
+
+**例 02 · static 让连乘变成了阶乘吗**
+
+先遮住输出，手算三次 `visit`，再依次传入 3、3、2。为什么用 1、2、3 测试 `product` 容易误判？约定阶乘输入在 0 到 10 之间。
+
+**完整程序** `01_state/main.c`
+
+```c
+#include <stdio.h>
+
+static void visit(void) {
+    int a = 0;
+    static int b = 0;
+    ++a;
+    ++b;
+    printf("%d %d\n", a, b);
+}
+
+static unsigned long product(unsigned n) {
+    static unsigned long p = 1;
+    p *= n;
+    return p;
+}
+
+static unsigned long factorial(unsigned n) {
+    unsigned long p = 1;
+    for (unsigned i = 2; i <= n; i++) {
+        p *= i;
+    }
+    return p;
+}
+
+int main() {
+    unsigned a[] = {3, 3, 2};
+    for (int i = 0; i < 3; i++) {
+        visit();
+    }
+    for (int i = 0; i < 3; i++) {
+        printf("%lu %lu\n", product(a[i]), factorial(a[i]));
+    }
+
+    return 0;
+}
+```
+
+**答案** 执行结果如下，每行两个数。
+
+```text
+1 1
+1 2
+1 3
+3 6
+9 6
+18 2
+```
+
+**解析** 每次进入 `visit`，`a` 都重新置为 0，`b` 只初始化一次。连乘的 `p` 同样保留上次结果，先得 3，再算 3×3，最后算 9×2。阶乘每次重新从 1 乘到 n，重复传入 3 都得到 6，传入 0 不进循环，结果为 1。用 1、2、3 顺次试，历史乘积碰巧等于本次阶乘。检验函数是否依赖历史，试一组重复值或倒序值。
+
+**例 03 · 一次要返回体积和表面积，为什么会得到 60 和 6**
+
+旧版 `volume(l, w, h)` 返回体积，同时把表面积存入全局变量 `area`。先执行 `int v = volume(3, 4, 5);`，再执行 `volume(1, 1, 1);`，最后打印 `v` 和 `area`。怎样让调用者一直拿到配套的两个结果？
+
+**答案** 输出 `60 6`。第一次的正确组合是 `60 94`。用结构体一次返回两项，调用者分别保存。
+
+**解析** 第一次的六个面合计 2×(12+15+20)=94，体积 60 已复制给 `v`。第二次没有接收返回值，函数体仍会执行，覆盖共享的 `area`。下面的改法限定长宽高为正，且计算过程在 `int` 范围内。
+
+**完整程序** `02_box/main.c`
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    int volume, surface;
+} Result;
+
+static Result measure(int l, int w, int h) {
+    Result r = {l * w * h, 2 * (l * w + l * h + w * h)};
+    return r;
+}
+
+int main() {
+    Result a = measure(3, 4, 5);
+    Result b = measure(1, 1, 1);
+    printf("%d %d\n", a.volume, a.surface);
+    printf("%d %d\n", b.volume, b.surface);
+
+    return 0;
+}
+```
+
+### 02 跨文件声明、定义与链接属性
+
+第 13–19 页。把 `#include "grade.h"` 想成将头文件内容放到这一行。每个 `.c` 文件完成预处理后各自形成一个翻译单元。编译时要知道函数怎么调用，链接时要能找到实现。
+
+| 写法和位置 | 表示什么 | 放在哪里 |
+| --- | --- | --- |
+| `int passed(int score);` | 函数原型，供类型检查 | 公共头文件 |
+| `extern int pass_mark;` | 此处只声明共享变量 | 公共头文件 |
+| `int pass_mark = 60;` | 带初值的定义，外部链接 | 一个源文件 |
+| 文件顶层 `int pass_mark;` | 暂定定义，若本单元没有正式定义，最后按零初始化处理 | 避免写入公共头文件 |
+| 文件顶层 `static int limit;` | 内部链接，同名对象只在本翻译单元内共享 | 模块自己的源文件 |
+| 函数内 `static int times;` | 无链接，局部名字，静态存储期 | 需要记住历史的函数内 |
+
+普通局部变量也无链接。函数前的 `static` 限制链接范围。看到 `extern` 还要看初始化器，文件作用域的 `extern int x = 1;` 仍然是定义。
+
+**例 04 · 同一个 65 分为什么先及格后不及格**
+
+把三个文件放在同一目录。运行 `gcc -std=c11 -Wall -Wextra main.c grade.c -o grade`。预测两行输出。若两门课程标准不同，怎样避免互相改动及格线？
+
+**头文件** `03_grade/grade.h`
+
+```c
+#ifndef COURSE_GRADE_H
+#define COURSE_GRADE_H
+
+extern int pass_mark;
+int passed(int score);
+
+#endif
+```
+
+**实现** `03_grade/grade.c`
+
+```c
+#include "grade.h"
+
+int pass_mark = 60;
+
+static int valid_score(int score) {
+    return score >= 0 && score <= 100;
+}
+
+int passed(int score) {
+    return valid_score(score) && score >= pass_mark;
+}
+```
+
+**入口** `03_grade/main.c`
+
+```c
+#include <stdio.h>
+#include "grade.h"
+
+int main() {
+    printf("%d\n", passed(65));
+    pass_mark = 70;
+    printf("%d\n", passed(65));
+
+    return 0;
+}
+```
+
+**答案** 先输出 1，再输出 0。不同课程可把接口改为 `int passed(int score, int mark);`，调用时分别传入 60、70。
+
+**解析** 两边从 `grade.h` 看到同一声明，只有 `grade.c` 定义这一个对象。第一次比较 65 ≥ 60。主函数改写后，第二次比较 65 ≥ 70。若在头文件改成 `static int pass_mark = 60;`，两个翻译单元将各存一份，主函数写的值不会传到判分函数。若必须共用一条线，又需限制谁能改，可以在 `grade.c` 内使用私有静态变量，再提供检查 0 到 100 范围的设置函数。
+
+### 03 头文件、素数对与编译排错
+
+第 20–28、54 页。先约定 `is_prime` 接收任意 `int`，素数返回 1，其他返回 0。调用者只依赖这个约定。头文件里放原型，让调用方和实现方都包含它，改错参数时能尽早发现类型不一致。
+
+**例 05 · 素数对为什么要枚举到一半且包含等号**
+
+列出和为 10 的所有无序素数对，允许两数相等。若写成 `a < n / 2`，会漏掉哪一对？试除用 `d < n / d` 又有什么问题？
+
+**答案** 两行分别是 `10 = 3 + 7`、`10 = 5 + 5`。第一个严格小于漏掉 5+5。第二个会让 49 逃过 7 的整除检查。
+
+**解析** 令 `b = n - a`，只取 `a <= b`，于是 `2a <= n`。从 2 试到 5，排除 2+8 和 4+6。试除时若合数的两个因子都大于平方根，乘积就大于原数，因此必须查到平方根。正数情形写 `d <= n / d`，还能避免 `d * d` 超出 `int` 范围。先用 −1、0、1、2、47、49 检验单个函数，再看是否重计了 7+3。
+
+**例 06 · 课后题 count_pairs 要改哪几个文件**
+
+给上题增加 `int count_pairs(int n);`，分别测试 26、4、1、26。每次只统计本次的无序素数对数。下面给出可一起编译的工程，前两行输出用于核对例 05。
+
+**答案** 结果依次为 `3 1 0 3`。在 `mylib.h` 加声明，`mylib.c` 加定义，`main.c` 调用。三个文件放入同一目录。
+
+**解析** 26 可以分成 3+23、7+19、13+13。4 只有 2+2。1 连两个最小素数之和都达不到。第二次传入 26 时计数重新从零开始。枚举 O(n) 对候选数，每次试除最多 O(√n) 次，总时间上界 O(n√n)，额外空间 O(1)。
+
+**头文件** `04_prime/mylib.h`
+
+```c
+#ifndef COURSE_MYLIB_H
+#define COURSE_MYLIB_H
+
+int is_prime(int n);
+int count_pairs(int n);
+
+#endif
+```
+
+**实现** `04_prime/mylib.c`
+
+```c
+#include "mylib.h"
+
+int is_prime(int n) {
+    if (n < 2) {
+        return 0;
+    }
+    for (int d = 2; d <= n / d; d++) {
+        if (n % d == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int count_pairs(int n) {
+    int cnt = 0;
+    for (int a = 2; a <= n / 2; a++) {
+        if (is_prime(a) && is_prime(n - a)) {
+            ++cnt;
+        }
+    }
+    return cnt;
+}
+```
+
+**入口** `04_prime/main.c`
+
+```c
+#include <stdio.h>
+#include "mylib.h"
+
+int main() {
+    int n = 10;
+    for (int a = 2; a <= n / 2; a++) {
+        if (is_prime(a) && is_prime(n - a)) {
+            printf("%d = %d + %d\n", n, a, n - a);
+        }
+    }
+    int test[] = {26, 4, 1, 26};
+    for (int i = 0; i < 4; i++) {
+        printf("%d%c", count_pairs(test[i]), i == 3 ? '\n' : ' ');
+    }
+
+    return 0;
+}
+```
+
+**例 07 · 两个文件都能编译，为什么还报 undefined reference**
+
+在素数对目录执行前三条命令。如果第三条漏写 `mylib.o`，为什么前两条不报错？保护宏能防止所有重复定义吗？
+
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic -c main.c
+gcc -std=c11 -Wall -Wextra -pedantic -c mylib.c
+gcc main.o mylib.o -o pairs
+./pairs
+```
+
+**答案** `-c` 到目标文件就停，第三条链接时才需要函数定义。补回 `mylib.o`。保护宏只保证一个翻译单元内头文件内容展开一次。
+
+**解析** 首次包含时定义 `COURSE_MYLIB_H`，同一翻译单元再次包含会跳过。另一个源文件独立预处理，也会看到原型。如果头文件里直接写有外部链接的普通函数体，每个包含它的源文件都可能贡献一份定义。
+
+| 现象 | 先查哪一步 | 先动哪一处 |
+| --- | --- | --- |
+| 找不到 `mylib.h` | 预处理 | 文件名、大小写、头文件搜索路径 |
+| `is_prime` 实参太多 | 编译 | 原型、定义和调用三处对照 |
+| 缺函数定义或重复定义 | 链接 | 检查漏掉或重复加入的目标文件、头文件中的定义 |
+| 只有 3+7 | 运行结果 | 手算循环的最后一个 a |
+
+### 04 交通灯与状态机
+
+第 29–40 页。**概要设计**先定谁负责输入、谁改变状态、谁输出，约好数据类型、合法输入和错误处理。**详细设计**再写每个分支读写哪些字段、先调用谁、每步预期是什么。
+
+| 当前运动状态 | 输入 `R` | 输入 `G` |
+| --- | --- | --- |
+| 停车 | 仍停，坐标不变 | 改为运动，沿原方向走一格 |
+| 运动 | 停车，坐标不变 | 仍运动，继续走一格 |
+
+**例 08 · 交通灯 G R G，第三步凭什么知道往哪走**
+
+车在原点朝东，初始停车。输入 `G R G`，每次更新后打印运动状态与坐标。再试 `G G`、`R R`、`G X`。如果将来要把一次移动改为两格，应该改哪里？
+
+**答案** 三行见下。方向独立保存在 `dir`。只改步长时修改 `traffic.c`，只改显示文字时修改 `display.c`。
+
+```text
+MOVE 1 0
+STOP 1 0
+MOVE 2 0
+```
+
+**解析** 第一次绿灯改 `motion` 并加 1。红灯只改 `motion`，此时 `dir` 仍为东，`x` 仍为 1。第三步读到绿灯就能接着走。连续绿灯应走两次，连续红灯都停在原点。遇到 X 拒绝该步，前面合法的一行已输出。这样划分后，运动规则集中在一个模块，更新函数也无需知道输出到哪儿。这就是高内聚、低耦合。
+
+**状态接口** `05_traffic/traffic.h`
+
+```c
+#ifndef COURSE_TRAFFIC_H
+#define COURSE_TRAFFIC_H
+
+typedef enum {NORTH, WEST, SOUTH, EAST} Direction;
+typedef enum {RED, GREEN} Light;
+typedef enum {STOPPED, MOVING} Motion;
+typedef struct {
+    Direction dir;
+    Motion motion;
+    double x, y;
+} Car;
+
+void step(Car *car, Light light);
+
+#endif
+```
+
+**状态更新** `05_traffic/traffic.c`
+
+```c
+#include "traffic.h"
+
+void step(Car *car, Light light) {
+    if (light == RED) {
+        car->motion = STOPPED;
+        return;
+    }
+    car->motion = MOVING;
+    switch (car->dir) {
+        case EAST:  car->x += 1; break;
+        case WEST:  car->x -= 1; break;
+        case NORTH: car->y += 1; break;
+        case SOUTH: car->y -= 1; break;
+    }
+}
+```
+
+**输出接口** `05_traffic/display.h`
+
+```c
+#ifndef COURSE_DISPLAY_H
+#define COURSE_DISPLAY_H
+
+#include <stdio.h>
+#include "traffic.h"
+
+int show(FILE *out, const Car *car);
+
+#endif
+```
+
+**只读状态** `05_traffic/display.c`
+
+```c
+#include "display.h"
+
+int show(FILE *out, const Car *car) {
+    const char *s = car->motion == MOVING ? "MOVE" : "STOP";
+    return fprintf(out, "%s %.0f %.0f\n", s, car->x, car->y) >= 0;
+}
+```
+
+**入口** `05_traffic/main.c`
+
+```c
+#include "traffic.h"
+#include "display.h"
+
+int main() {
+    Car car = {EAST, STOPPED, 0, 0};
+    char c;
+    while (scanf(" %c", &c) == 1) {
+        if (c != 'R' && c != 'G') {
+            return 1;
+        }
+        step(&car, c == 'G' ? GREEN : RED);
+        if (!show(stdout, &car)) {
+            return 1;
+        }
+    }
+
+    return ferror(stdin) || fflush(stdout) != 0;
+}
+```
+
+在该目录运行 `gcc -std=c11 main.c traffic.c display.c -o traffic`。把 `G R G` 放入 `lights.txt`，在 Bash 下运行 `./traffic < lights.txt > result.txt`。Windows 的 PowerShell 用 `cmd /c ".\traffic.exe < lights.txt > result.txt"`。格式串 `" %c"` 中的空格会跳过灯色间的空白。
+
+**例 09 · 块注释中连续两个星号要回到正文吗**
+
+判断输入是否恰好是一整段 C 块注释。输入已经完成预处理前的字符转换，无需处理字符串和续行。分别判断 `/***/`、`/*a*/b`、`/**/` 和 `/*/`。
+
+**答案** 通过、拒绝、通过、拒绝。
+
+**解析** 先消耗开头的 `/*`，从第三个字符起才找结束符。记住一个状态“前一字符是星号”。再读到星号时状态保持，读到斜线时如果前面是星号就立刻检查后面是否已结束。不能跳过第一个 `*/` 去找后面的结束符。`/*/` 的开头星号已经用过了。时间 O(n)，额外空间 O(1)。
+
+**完整程序** `06_comment/main.c`
+
+```c
+#include <stdio.h>
+
+static int is_comment(const char *s) {
+    if (s[0] != '/' || s[1] != '*') {
+        return 0;
+    }
+    int star = 0;
+    for (int i = 2; s[i]; i++) {
+        if (star && s[i] == '/') {
+            return s[i + 1] == '\0';
+        }
+        star = s[i] == '*';
+    }
+    return 0;
+}
+
+int main() {
+    const char *s[] = {"/***/", "/*a*/b", "/**/", "/*/"};
+    for (int i = 0; i < 4; i++) {
+        printf("%d\n", is_comment(s[i]));
+    }
+
+    return 0;
+}
+```
+
+### 05 猴子选大王与循环链表
+
+第 41–48 页。想知道最后谁留下，可以回顾[约瑟夫环递推](c-course-guide.md#从出圈后的新起点推导递推式)。若题目还要每轮出列顺序，就直接在环上模拟。复习指针时抓住一个关系，`prev->next` 始终是本轮第一个报数者。
+
+**例 10 · 六只猴子报到 4 出列，prev 走几步**
+
+编号从 1 到 6，从 1 号开始报 1。每次删掉报 4 的结点，下一位重新报 1。列出出列顺序和胜者，解释为什么第一轮让 `prev` 指向 6 号。
+
+**答案** 走三步再删后继。出列依次为 4、2、1、3、6，留下 5。
+
+**解析** 尾结点 6 的后继就是 1。把 `prev` 从 6 移到 1、2、3，此时后继是 4。删 4 后让 3 直接指向 5，5 自然成为下一轮起点。不要再额外移动一次。
+
+| 轮次 | 报数的结点 | 删除 | 删除后下一个 |
+| --- | --- | --- | --- |
+| 1 | 1 2 3 4 | 4 | 5 |
+| 2 | 5 6 1 2 | 2 | 3 |
+| 3 | 3 5 6 1 | 1 | 3 |
+| 4 | 3 5 6 3 | 3 | 5 |
+| 5 | 5 6 5 6 | 6 | 5 |
+
+**例 11 · 为什么删除后继要传 Node 双重指针**
+
+实现 `ring_create(n)` 与 `ring_remove_after(&prev)`。若只剩一个结点、第三次分配失败或一开始人数为 0，各该怎样收尾？
+
+**答案** 删唯一结点时要把调用者的指针改为 `NULL`，所以传指针的地址。分配失败先拆掉已经建成的环再返回 `NULL`。人数非正直接返回 `NULL`，调用者不得解引用。下面程序输入正整数 n，固定报到 4，逐行输出出列编号，最后一行为胜者。
+
+**解析** 尾插时先让新结点指向原来的首结点，再把旧尾接到新结点。删除时先把编号存好，改链或置空，最后 `free`。幸存者也要释放。输入 1 直接得 `winner 1`，输入 2 先删 2 再得 `winner 1`。固定报到 4 时，建环与模拟都是 O(n) 时间，结点占 O(n) 空间。
+
+**结点类型** `07_ring/linkNode.h`
+
+```c
+#ifndef COURSE_LINK_NODE_H
+#define COURSE_LINK_NODE_H
+
+typedef struct Node {
+    int id;
+    struct Node *next;
+} Node;
+
+#endif
+```
+
+**接口** `07_ring/link.h`
+
+```c
+#ifndef COURSE_LINK_H
+#define COURSE_LINK_H
+
+#include "linkNode.h"
+
+Node *ring_create(int n);
+int ring_remove_after(Node **prev);
+
+#endif
+```
+
+**建环与删除** `07_ring/link.c`
+
+```c
+#include <stdlib.h>
+#include "link.h"
+
+int ring_remove_after(Node **prev) {
+    if (!prev || !*prev) {
+        return 0;
+    }
+    Node *p = (*prev)->next;
+    int id = p->id;
+    if (p == *prev) {
+        *prev = NULL;
+    } else {
+        (*prev)->next = p->next;
+    }
+    free(p);
+    return id;
+}
+
+Node *ring_create(int n) {
+    Node *tail = NULL;
+    for (int i = 0; i < n; i++) {
+        Node *p = malloc(sizeof *p);
+        if (!p) {
+            while (tail) {
+                ring_remove_after(&tail);
+            }
+            return NULL;
+        }
+        p->id = i + 1;
+        if (!tail) {
+            p->next = p;
+        } else {
+            p->next = tail->next;
+            tail->next = p;
+        }
+        tail = p;
+    }
+    return tail;
+}
+```
+
+**入口** `07_ring/main.c`
+
+```c
+#include <stdio.h>
+#include "link.h"
+
+int main() {
+    int n;
+    if (scanf("%d", &n) != 1 || n <= 0) {
+        return 1;
+    }
+    Node *prev = ring_create(n);
+    if (!prev) {
+        return 1;
+    }
+    while (prev->next != prev) {
+        for (int i = 1; i < 4; i++) {
+            prev = prev->next;
+        }
+        printf("%d\n", ring_remove_after(&prev));
+    }
+    printf("winner %d\n", ring_remove_after(&prev));
+
+    return 0;
+}
+```
+
+在目录里执行 `gcc -std=c11 -Wall -Wextra main.c link.c -o ring`。调试时可以在 `free(p)` 前看 `p->id` 和新的后继，释放后就不能再用 `p->next`。
+
+### 06 Makefile、增量构建与协作
+
+第 49–54 页。把工程依赖写成“目标依赖哪些文件，文件变化后怎么生成目标”。下面接例 06。命令行开头是一个真正的 Tab，文件名为 `Makefile`，不加 `.txt` 后缀。
+
+**构建规则** `04_prime/Makefile`
+
+```makefile
+CC = gcc
+CFLAGS = -std=c11 -Wall -Wextra -pedantic
+TARGET = pairs
+ifeq ($(OS),Windows_NT)
+TARGET = pairs.exe
+endif
+
+$(TARGET): main.o mylib.o
+	$(CC) main.o mylib.o -o $@
+
+main.o: main.c mylib.h
+	$(CC) $(CFLAGS) -c main.c
+
+mylib.o: mylib.c mylib.h
+	$(CC) $(CFLAGS) -c mylib.c
+```
+
+**例 12 · 只改 mylib.h 后，make 要执行几条命令**
+
+在首次成功构建后，每次只改一处。比较修改 `mylib.h`、只改 `mylib.c`、只删除目标程序，以及没有改动四种情况。假定文件时间戳能反映这些修改。规则里的 `$@` 表示当前目标名，在 Windows 上用 `pairs.exe`，避免程序已存在却总是重新链接。
+
+**答案** 分别为 3、2、1、0 条构建命令。可以用 `make -n` 预览，MinGW 环境可用 `mingw32-make -n`。
+
+**解析** 从改动处顺着依赖往上找。头文件是两个目标文件的共同前提，改头文件要编译两次再链接一次。只改实现就只重编 `mylib.o`，再链接。只缺目标程序时两份 `.o` 还有效，直接链接。都没有变化时无需动作。
+
+小组交付时带上接口约定、源码、构建命令和预期输出。换到一个只有源码的新目录，先编译并核对素数对，再用交通灯的 `G R G`、连续红灯和非法灯色复测。这样能发现漏交的头文件和依赖旧目标文件才能运行的问题。
+
+## 选学 文件读写
+
+关掉程序，刚才输入的成绩就找不到了。怎样把它交给下一次运行？把一条记录写成一行文字，或按约定的字节布局写进文件。再打开时，读的一方必须知道当时是怎么写的。
+
+按《【选学】文件》实际幻灯片顺序标页，含封面与分隔页。例题根据课件和备注重讲，补充程序与边界测试。先会读 `scanf` 的返回值，再学 `fscanf`。先会画数组下标，再算文件偏移。带路径的程序分别保存，使用本机 GCC 编译运行。以下示例只在独立的练习目录里试，重定向输出和写模式都可能覆盖已有文件。
+
+### 01 字段、记录、流和重定向
+
+第 3–9 页。一行 `1001 zhou 102.00` 中，账号、姓名、余额是三个**字段**，三者合起来是一条**记录**，许多记录可以组成一个文件。学号若要保留 `001` 的前导零，适合用字符串存。
+
+| 问什么 | 两种选择 | 看例子 |
+| --- | --- | --- |
+| 数据如何表示 | 文本、二进制对象表示 | 写出字符 `102.00`，或写出一个 `double` 的字节 |
+| 按什么顺序访问 | 顺序、随机 | 从第一条列到最后，或直接定位到第 3 个槽 |
+
+这两个问题可以分开回答。同一个定长二进制账户文件，既能按账号直接更新，也能从头逐条打印。
+
+`FILE *` 指向标准库管理流的对象。流记录当前位置、结束和错误等状态。程序写出的数据可能先留在缓冲区，等到刷新或关闭才交给系统。程序启动时已有三个标准流。
+
+| 流 | 用途 | 等价或常用写法 |
+| --- | --- | --- |
+| `stdin` | 正常输入 | `scanf("%d", &n)` 等价于 `fscanf(stdin, "%d", &n)` |
+| `stdout` | 题目要求的结果 | `printf("%d", n)` 等价于 `fprintf(stdout, "%d", n)` |
+| `stderr` | 诊断 | `fprintf(stderr, "bad input\n")`，单独用 `>` 时不会混进答案文件 |
+
+**例 01 · 写入 234 到底用了几个字节**
+
+假设每字节 8 位，数字采用 ASCII，`int` 为无填充的 4 字节小端整数。令 `int x = 234;`，对两个空文件分别执行 `fprintf(a, "%d", x)` 和 `fwrite(&x, sizeof x, 1, b)`。都成功时，文件里各有什么？第二个函数返回几？
+
+**答案** 第一个存 `32 33 34`，共 3 字节。第二个存 `EA 00 00 00`，共 4 字节。以上均为十六进制。`fwrite` 返回 1。
+
+**解析** 前者把百、十、个位转成三个数字字符，没要求换行，也不会把 C 字符串的结束符一并写出。后者把一个整数的对象表示写出，234 = 14×16+10，低字节为 EA，小端先写最低字节。最后一个 1 代表完整写出一个元素。若整数大小或字节序不同，第二个结果也可能变。
+
+**例 02 · 程序没有 fopen，为什么也能读写两个文件**
+
+把 `10 20 30 40 50` 放入 `data1.txt`。输出仍需五个数，数间一个空格，行末换行。只有四个数时应报告输入失败，不打印未赋值的元素。
+
+**答案** 让终端把输入流接到 `data1.txt`，把输出流接到另外的 `data2.txt`。正常时结果为 `10 20 30 40 50`，末尾有换行。缺数时返回非零。
+
+**解析** 先完成五次成功赋值，再输出。前四个数后接空格，最后一个后接换行。`fflush(stdout)` 再检查缓冲输出能否提交。终端重定向在程序启动前就生效，输入和输出千万不要用同一文件。
+
+**完整程序** `08_five/main.c`
+
+```c
+#include <stdio.h>
+
+int main() {
+    int a[5];
+    for (int i = 0; i < 5; i++) {
+        if (scanf("%d", &a[i]) != 1) {
+            fprintf(stderr, "bad input\n");
+            return 1;
+        }
+    }
+    for (int i = 0; i < 5; i++) {
+        if (printf("%d%c", a[i], i == 4 ? '\n' : ' ') < 0) {
+            return 1;
+        }
+    }
+
+    return fflush(stdout) != 0;
+}
+```
+
+编译 `gcc -std=c11 main.c -o five`。Bash 用 `./five < data1.txt > data2.txt`。Windows PowerShell 用 `cmd /c ".\five.exe < data1.txt > data2.txt"`。把上述 `scanf` 和 `printf` 换成显式传入 `FILE *` 的 `fscanf` 与 `fprintf`，同一组循环就能处理自己打开的文本流。
+
+### 02 打开模式、缓冲与关闭
+
+第 10–16 页。选模式前先问三件事。文件必须已经存在吗？旧数据要保留吗？每次写都必须在末尾吗？
+
+| 模式 | 已存在 | 不存在 | 能做什么 |
+| --- | --- | --- | --- |
+| `r` / `rb` | 保留，从头读 | 失败 | 只读 |
+| `w` / `wb` | **一打开就清空** | 尝试创建 | 只写 |
+| `a` / `ab` | 保留 | 尝试创建 | 只写，每次追加 |
+| `r+` / `rb+` | 保留，从头开始 | 失败 | 读写，可原位更新 |
+| `w+` / `wb+` | 一打开就清空 | 尝试创建 | 读写，重新建立 |
+| `a+` / `ab+` | 保留 | 尝试创建 | 可读，每次写仍追加 |
+
+`+` 允许双向操作，`b` 选二进制模式，适合复制原始字节、防止文本换行转换。相对路径从运行时的工作目录寻找。Windows 路径可写成 `"data/accounts.txt"` 或 `"C:\\newdir\\client.dat"`，注意 `\n` 在字符串中会被当成换行。
+
+**例 03 · 把 ABC 的首字母改成 X，该用哪种模式**
+
+每次都从只含 `ABC` 的同一个初始状态开始，分别用 `"w"`、`"a"`、`"r+"` 打开可定位文件，立即写一个 `X` 并关闭。原来的 B、C 还在吗？
+
+**答案** 依次得到 `X`、`ABCX`、`XBC`。在题设普通文件中原位改首字母选 `"r+"`，按原始字节修改可用 `"rb+"`。
+
+**解析** `"w"` 在写入前已经清空内容。追加模式即使事先定位，写仍在末尾。`"r+"` 从开头覆盖一个字符，后两个保留。下面的函数只接收已有测试文件的路径。
+
+```c
+static int replace_first(const char *path) {
+    FILE *fp = fopen(path, "rb+");
+    if (!fp) {
+        return 0;
+    }
+    int ok = fputc('X', fp) != EOF;
+    if (fclose(fp) != 0) {
+        ok = 0;
+    }
+    return ok;
+}
+```
+
+`fopen` 失败返回 `NULL`，可立即用 `perror(path)` 辅助排查。输出操作成功后，真正提交缓冲区时仍可能失败。`fflush` 成功后还可使用流，`fclose` 返回后不再使用这个流，无论成功还是失败。两者成功均返回 0。别把关闭写进 `ok && fclose(fp) == 0`，前面失败会短路，导致漏关。标准 C 不用 `fflush(stdin)` 清理键盘输入。
+
+### 03 逐字符、分段读与 EOF
+
+第 17–26 页。每次先拿到读操作的返回值，只处理这次确实读到的内容。用 `int` 接 `fgetc`，便于区分读出的无符号字符值与负的 `EOF`。循环停下后查 `ferror`，需要区分正常结束时再看 `feof`。
+
+**例 04 · 读完 S 为什么 feof 还是 0**
+
+文件里只有两个字符 `AS`。依次调用三次 `fgetc`，没有读错误。再看下面的旧循环，为什么文件只有一行 `Hello\n` 时可能打印两遍？
+
+```c
+while (!feof(in)) {
+    fgets(buf, sizeof buf, in);
+    fputs(buf, out);
+}
+```
+
+**答案** 前两次分别返回 `'A'`、`'S'`，结束标志都未置位。第三次才返回 `EOF` 并置位。旧循环多进入一次，误用了上次的缓冲区内容。
+
+**解析** 读到最后一个有效字符时，这次读取成功。再尝试向后读才发现无字符。旧循环第二次调用 `fgets` 在读到任何字符之前就遇到文件末尾，返回 `NULL` 并保留原数组。若第一轮就失败，甚至不能假定数组里有字符串。改成下面的两种写法之一，输入输出流由调用者检查打开并关闭。
+
+```c
+static int copy_chars(FILE *in, FILE *out) {
+    int c;
+    while ((c = fgetc(in)) != EOF) {
+        if (fputc(c, out) == EOF) {
+            return 0;
+        }
+    }
+    return !ferror(in);
+}
+
+static int copy_text(FILE *in, FILE *out) {
+    char buf[100];
+    while (fgets(buf, sizeof buf, in)) {
+        if (fputs(buf, out) == EOF) {
+            return 0;
+        }
+    }
+    return !ferror(in);
+}
+```
+
+这段文本复制假定数据里没有嵌入的空字符。`fputs` 不自动加换行，刚好把原来读到的换行原样写回。复制任意二进制内容看例 10。
+
+**例 05 · fgets 读了一次，为什么下次还在第一行**
+
+文件有以下两行，行末都有换行。先调用 `fgets(a, 5, fp)`，再连续两次调用 `fgets(b, 100, fp)`。数组容量分别为 5、100。三次按顺序读到了什么？在第三次前加 `rewind(fp)` 呢？
+
+```text
+Where there is life,
+There is hope.
+```
+
+**答案** 依次是 `"Wher"`、`"e there is life,\n"`、`"There is hope.\n"`。若先回绕，第三次得到 `"Where there is life,\n"`。
+
+**解析** 第一个数组的五格依次为 `W h e r \0`，还没读到第一个换行符。第二次从剩下的 e 开始，到换行符为止，换行也存了进去。第三次从第二行起读。容量给 5 只容纳 4 个输入字节和结尾的零，长行要分段处理。
+
+**例 06 · 每三个字符留第一个，换行要计数吗**
+
+按课件的字符流规则，对 `ABCDEFGHI` 取第 1、4、7……个字符。若输入改为 `AB\nCDE`，中间有一个真实换行，输出什么？
+
+**答案** 第一组 `ADG`，第二组 `AC`。`scanf("%c", &ch)` 每次成功读一个字符，换行也占一个位置。
+
+**解析** 从位置 1 起依次给字符标上 0、1、2、0、1、2，标为 0 时才写。第二组中换行占第 3 位，C 恰好是第 4 位。下面可用终端重定向复现，程序不会擅自添加换行。时间 O(n)，额外空间 O(1)。这道题按单字节字符练习，不能直接按字节抽取 UTF-8 中文。
+
+**完整程序** `09_sample/main.c`
+
+```c
+#include <stdio.h>
+
+int main() {
+    char ch;
+    int phase = 0;
+    while (scanf("%c", &ch) == 1) {
+        if (phase == 0 && putchar((unsigned char)ch) == EOF) {
+            return 1;
+        }
+        phase = (phase + 1) % 3;
+    }
+
+    return ferror(stdin) || fflush(stdout) != 0;
+}
+```
+
+### 04 格式化读写与整行校验
+
+第 27–35 页。读写前先写清记录格式。以下账户由空白分隔的整数账号、1 至 29 字节的无空白姓名和 `double` 余额组成，数值均在对应类型可表示的范围内。写出时用 `fprintf(out, "%d %s %.2f\n", id, name, amount)`，返回负数表示失败。读入时逐个看指针类型。
+
+| 变量类型 | 输出 | 输入 | 输入参数 |
+| --- | --- | --- | --- |
+| `char` | `%c` | `%c` | `char *`，不自动跳过空白 |
+| `short`、`int`、`long` | `%hd`、`%d`、`%ld` | 同左 | 各自类型的指针 |
+| `float` | `%f` | `%f` | `float *` |
+| `double` | `%f` | `%lf` | `double *` |
+| `char name[30]` | `%s` | `%29s` | 写 `name`，给结束符留一格 |
+
+**例 07 · fscanf 返回 2，可以使用原来的余额吗**
+
+每行都是一次独立试验。调用 `fscanf(in, "%d %29s %lf", &id, name, &amount)`，怎样区分下列结果？如果文件最后只有 `1001 zhou`，为什么没返回 `EOF`？
+
+```text
+1001 zhou 102.00
+1001
+1001 zhou
+oops zhou 102.00
+```
+
+**答案** 四次分别返回 3、1、2、0。若一开始就是空文件，返回 `EOF`。只有 3 表示三项都读进来了。
+
+**解析** 返回值数的是成功赋值的字段。只有账号和姓名时已经完成两项，读余额时才到末尾，返回 2，不能再用 `amount`。`oops` 无法匹配第一个整数，返回 0，错误字符可能还留在流里。写成 `while (fscanf(...) != EOF)` 可能一直卡在同一个字母。第一次转换完成前遇到输入失败才返回 `EOF`，还要检查 `ferror`。
+
+**例 08 · 一条记录缺余额，下一行的账号会被吃掉吗**
+
+要求一行一条记录。以下两行连续出现。为什么仅判断 `fscanf` 返回 3 仍可能错？如何拒绝缺字段、多字段、姓名超长或行过长的数据？
+
+```text
+1001 zhou
+1002 yang 103.00
+```
+
+**答案** 会。第一轮可能把 1002 当作余额。先取出完整的一行，再用 `sscanf` 校验，第一行就能报告失败。
+
+**解析** `%lf` 会跳过空格与换行，直接在流上读就跨到了第二行。课件用 `fgets` 先取得整行。这里用 `scanf("%c", &ch)` 读到换行，再用 `sscanf` 在这行里拆字段。最后的 `" %c"` 跳过空白再尝试多读一个字符，多出第四项就拒绝。两个 `%n` 记录读完账号、姓名时的位置，用于验证两个分隔符确实存在。`%n` 不计入返回的赋值项数。
+
+**完整程序** `10_rows/main.c`
+
+```c
+#include <ctype.h>
+#include <stdio.h>
+
+int main() {
+    char line[255], name[30], extra, ch;
+    int id, a, b, result;
+    double amount;
+    for (;;) {
+        int len = 0;
+        while ((result = scanf("%c", &ch)) == 1 && ch != '\n') {
+            if (ch == '\r') {
+                continue;
+            }
+            if (len == 254) {
+                return 1;
+            }
+            line[len++] = ch;
+        }
+        if (result != 1 && len == 0) {
+            break;
+        }
+        line[len] = '\0';
+        int n = sscanf(line, "%d%n %29s%n %lf %c",
+                       &id, &a, name, &b, &amount, &extra);
+        if (n != 3 || !isspace((unsigned char)line[a]) ||
+            !isspace((unsigned char)line[b])) {
+            return 1;
+        }
+        if (fprintf(stdout, "%d %s %.2f\n", id, name, amount) < 0) {
+            return 1;
+        }
+    }
+
+    return ferror(stdin) || fflush(stdout) != 0;
+}
+```
+
+练习约定普通文本不含空字符，行末为 LF 或 CRLF，每行正文最多 254 字节，最后一行可没有换行。先判断 `n != 3`，失败就短路，不会使用未写入的位置变量。输入 `1001 zhou 102` 得 `1001 zhou 102.00`。若第二行失败，第一行可能已经输出。更新重要文件时先写入独立临时文件，全部校验并关闭成功后再替换。未知范围的数值宜先切分字段再用 `strtol`、`strtod` 检查范围和结束位置。
+
+### 05 文件位置、读写换向与成块复制
+
+第 36–44 页。给字符之间的缝隙编号。`ABCDE` 从左到右有六个位置，刚打开在 A 前的 0，读完 E 在 5。位置指向**下一次**要读或写的地方。
+
+```text
+位置    0   1   2   3   4   5
+字节      A   B   C   D   E
+```
+
+| 操作 | 怎样使用 |
+| --- | --- |
+| `fseek(fp, offset, origin)` | 成功返回 0。起点分别可取 `SEEK_SET`、`SEEK_CUR`、`SEEK_END`，依赖流支持相应定位 |
+| `ftell(fp)` | 失败返回 `-1L`。文本流的结果作为位置标记保存，不随意相减计算字节距离 |
+| `rewind(fp)` | 回开头并清除错误和结束标志，无返回值。要检查回绕成败可用 `fseek(fp, 0L, SEEK_SET)` |
+
+**例 09 · 刚用 X 覆盖 C，为什么刷新后读到的是 D**
+
+用 `"rb+"` 打开内容为 `ABCDE` 的普通文件。执行 `fseek(fp, 2L, SEEK_SET)`，写入 `X`，再 `fflush(fp)`。若操作均成功，下一次 `fgetc` 读到谁？怎样读回刚写的值？
+
+**答案** 文件为 `ABXDE`，下次读 D。再次定位到偏移 2 就能读回 X。
+
+**解析** 第 3 个字节前面有 2 个字节，所以从偏移 2 开始覆盖。写完位置进到 3。刷新负责提交输出，位置没有回到 2。更新流的两种切换方向要分清。
+
+- **写后读** 先成功刷新或重新定位。想从指定记录读回，直接重新定位。
+- **读后写** 通常必须先重新定位，唯有上次输入遇到文件末尾时可例外。不能拿 `fflush` 替代这次定位。
+
+文本流想重读一段，可在读之前保存 `long pos = ftell(fp);`，先排除 `pos == -1L`，再在相同文件上用 `fseek(fp, pos, SEEK_SET)` 恢复。这样无需猜一个换行符占几个字节。
+
+**例 10 · 文件只剩 10 字节，fread 返回 2 还是 10**
+
+从同一位置分别开始两次试验，无读错误。`unsigned char buf[12];`，比较 `fread(buf, 4, 3, in)` 与 `fread(buf, 1, 12, in)`。怎样复制最后一段？若要求每条记录恰好 4 字节又怎么办？
+
+**答案** 分别为 2、10。复制任意内容按实际字节数写回。定长记录文件最后多出 2 字节，应报告记录不完整。
+
+**解析** 参数依次是缓冲区、每个元素的字节数、最多几个元素、输入流。第一次只有两条完整记录，残余部分不能作为第三条记录解释。第二次每个元素仅占一字节。想检测断尾就按字节读，检查最后的余数。保存 5 个整数时用 `fwrite(a, sizeof a[0], 5, out) == 5`，读取同样检查 5。若 `a` 是函数数组形参，`sizeof a` 只是指针大小。
+
+**完整程序** `11_copy/main.c`
+
+```c
+#include <stdio.h>
+
+static int copy_bytes(FILE *in, FILE *out) {
+    unsigned char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof buf, in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) {
+            return 0;
+        }
+    }
+    return !ferror(in);
+}
+
+int main() {
+    FILE *in = fopen("input.bin", "rb");
+    if (!in) {
+        return 1;
+    }
+    FILE *out = fopen("output.bin", "wb");
+    if (!out) {
+        fclose(in);
+        return 1;
+    }
+    int ok = copy_bytes(in, out);
+    if (fclose(out) != 0) {
+        ok = 0;
+    }
+    if (fclose(in) != 0) {
+        ok = 0;
+    }
+
+    return !ok;
+}
+```
+
+在练习目录准备 `input.bin`，确保 `output.bin` 是另一个可以覆盖的文件。若输入长度为 4097，第一轮写 4096，第二轮只写 1。若第二轮又写 4096，旧缓冲区的残余内容就会混进结果。空文件也要得到长度为 0 的副本。
+
+### 06 定长记录与账户更新
+
+第 45–55 页。给编号 1 到 100 各预留一个等长槽位。空槽也要写入一个完整的 `Client`，用 `number == 0` 表示未占用。先在纸上写出三个槽，编号从 1 起，偏移从 0 起。
+
+| 账号 k | 前面有几条 | 偏移，记 S 为 `sizeof(Client)` | 假设 S 为 40 |
+| --- | --- | --- | --- |
+| 1 | 0 | 0 | 0 |
+| 3 | 2 | 2S | 80 |
+| 100 | 99 | 99S | 3960 |
+
+**例 11 · 只更新第 3 个账户，如何保护 1 号和 100 号**
+
+第一次建空表，再将 `{3, "Zhou", "Li", 102.0}` 写进第 3 槽并读回。能直接用 `"wb"` 更新吗？如果这个位置只读到一半，能当空槽吗？
+
+**答案** 只在初始化时用 `"wb"`。更新用 `"rb+"`，先验证编号，再定位到 `2 * sizeof(Client)`，写完重新定位再读。输出 `3 Zhou Li 102.00`。半条记录属于错误。
+
+**解析** 先算前面跳过几条，再乘每条大小。结构体可能有填充，不能硬编码 40。以下程序用于**本机、相同编译布局、由本程序创建的练习文件**。直接写结构体依赖字节序、填充和数据类型表示，不能据此约定跨平台文件格式。
+
+1. 首次在空练习目录运行 `gcc -std=c11 main.c -o client`，再运行 `./client init`。此命令会重建并清空该目录的 `client.dat`。
+2. 后续只运行 `./client`，打开已有文件，更新再读回。普通运行不调用初始化函数。
+3. 读回时先看 `fread` 是否拿到完整一条，再看编号。返回 1 表示编号相符，0 表示空槽，−1 表示出错。这里的 0 是我们给函数约定的状态，和 `fseek` 成功返回的 0 含义不同。
+
+**完整程序** `12_client/main.c`
+
+```c
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+enum {SLOTS = 100};
+typedef struct {
+    int number;
+    char last[16], first[11];
+    double balance;
+} Client;
+
+static int init_file(void) {
+    FILE *fp = fopen("client.dat", "wb");
+    if (!fp) {
+        return 0;
+    }
+    Client blank = {0};
+    int ok = 1;
+    for (int i = 0; i < SLOTS; i++) {
+        if (fwrite(&blank, sizeof blank, 1, fp) != 1) {
+            ok = 0;
+            break;
+        }
+    }
+    if (fclose(fp) != 0) {
+        ok = 0;
+    }
+    return ok;
+}
+
+static int locate(FILE *fp, int k) {
+    if (k < 1 || k > SLOTS || sizeof(Client) > LONG_MAX / (SLOTS - 1)) {
+        return 0;
+    }
+    long pos = (k - 1L) * (long)sizeof(Client);
+    return fseek(fp, pos, SEEK_SET) == 0;
+}
+
+static int save_client(FILE *fp, const Client *c) {
+    return locate(fp, c->number) && fwrite(c, sizeof *c, 1, fp) == 1;
+}
+
+static int load_client(FILE *fp, int k, Client *c) {
+    if (!locate(fp, k) || fread(c, sizeof *c, 1, fp) != 1) {
+        return -1;
+    }
+    if (c->number == 0) {
+        return 0;
+    }
+    return c->number == k ? 1 : -1;
+}
+
+int main(int argc, char *argv[]) {
+    if (argc == 2 && strcmp(argv[1], "init") == 0) {
+        return !init_file();
+    }
+    if (argc != 1) {
+        return 1;
+    }
+    FILE *fp = fopen("client.dat", "rb+");
+    if (!fp) {
+        return 1;
+    }
+    Client a = {3, "Zhou", "Li", 102.0}, b;
+    int ok = save_client(fp, &a) && load_client(fp, 3, &b) == 1;
+    if (fclose(fp) != 0) {
+        ok = 0;
+    }
+    if (!ok || printf("%d %.15s %.10s %.2f\n",
+                      b.number, b.last, b.first, b.balance) < 0) {
+        return 1;
+    }
+
+    return fflush(stdout) != 0;
+}
+```
+
+**变式** 先读前三槽到 `Client a[3]`。检查 `locate(fp, 1)` 成功，再检查 `fread(a, sizeof a[0], 3, fp) == 3`。回写前逐个确认 `a[i].number` 为 0 或 `i + 1`，重新定位到槽 1 后再写三条，检查返回 3。列出全表时从头读满 100 槽，跳过空槽，编号与位置不符就报告错误。直接定位只需一次偏移计算，顺序列出全部则要遍历所有槽位。
+
+自测顺序是先查空槽 3，再试非法编号 0 和 101，然后写 1、3、100，单独覆盖 3，最后重开文件确认两端账户不变。不要反复执行 `init` 来验证更新。
+
+### 07 用文件回放链表拆分
+
+第 56 页课后题及备注。文件这一章最后用一次重定向把输入、算法和输出格式一起验掉。先回看[二级指针与动态内存](#单元五-数据结构初步与指针)，再跟着一个结点画箭头。
+
+**例 12 · 链表原地拆成三张有序表，空表怎么打印**
+
+输入由空白分隔的单个 ASCII 字符，遇到完整记号 `-1` 结束。字母放 A，数字放 B，其他放 C，各表按 ASCII 码升序。复用原结点，拆分后原表为空，保留重复字符。将第一组数据存入 `input.txt`。
+
+```text
+a c 3 b a d 6 , & j m 8 7 2 V -1
+```
+
+**答案** 每行的最后一个元素后直接换行。
+
+```text
+The list A is: V a a b c d j m
+The list B is: 2 3 6 7 8
+The list C is: & ,
+```
+
+**解析** 先读字符串，才能把结束记号 `-1` 和普通字符 `-` 分清。取出原表头结点 p 时，先让原表头前移，再改 `p->next`。分类后在目标表找到第一个比它大的位置。`Node **pos` 指向“应该改写的那个指针”，可能是表头，也可能是前一结点的 `next`。因此插在最前面也不必特判。
+
+| 取出的字符 | 操作 | A 表 | B 表 |
+| --- | --- | --- | --- |
+| a | 空表插入 | a | 空 |
+| c | 接在 a 后 | a c | 空 |
+| 3 | 送入 B | a c | 3 |
+| b | 插入 a 与 c 之间 | a b c | 3 |
+| 第二个 a | 保留重复值 | a a b c | 3 |
+| 最后的 V | 大写字母排在小写前 | V a a b c d j m | 2 3 6 7 8 |
+
+**完整程序** `13_split/main.c`
+
+```c
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Node {
+    char ch;
+    struct Node *next;
+} Node;
+
+static void clear_list(Node *head) {
+    while (head) {
+        Node *p = head;
+        head = head->next;
+        free(p);
+    }
+}
+
+static int read_list(Node **head) {
+    Node **tail = head;
+    char s[4];
+    while (scanf("%3s", s) == 1) {
+        if (strcmp(s, "-1") == 0) {
+            return 1;
+        }
+        if (s[1]) {
+            return 0;
+        }
+        Node *p = malloc(sizeof *p);
+        if (!p) {
+            return 0;
+        }
+        p->ch = s[0];
+        p->next = NULL;
+        *tail = p;
+        tail = &p->next;
+    }
+    return 0;
+}
+
+static void split(Node **head, Node *list[]) {
+    while (*head) {
+        Node *p = *head;
+        *head = p->next;
+        unsigned char c = (unsigned char)p->ch;
+        int k = isalpha(c) ? 0 : (isdigit(c) ? 1 : 2);
+        Node **pos = &list[k];
+        while (*pos && (*pos)->ch <= p->ch) {
+            pos = &(*pos)->next;
+        }
+        p->next = *pos;
+        *pos = p;
+    }
+}
+
+static int print_list(const Node *p, char name) {
+    if (!p) {
+        return printf("There is no item in %c list.\n", name) >= 0;
+    }
+    if (printf("The list %c is:", name) < 0) {
+        return 0;
+    }
+    while (p) {
+        if (printf(" %c", p->ch) < 0) {
+            return 0;
+        }
+        p = p->next;
+    }
+    return putchar('\n') != EOF;
+}
+
+int main() {
+    Node *head = NULL, *list[3] = {NULL};
+    if (!read_list(&head)) {
+        clear_list(head);
+        return 1;
+    }
+    split(&head, list);
+    int ok = 1;
+    for (int i = 0; i < 3; i++) {
+        if (!print_list(list[i], 'A' + i)) {
+            ok = 0;
+        }
+        clear_list(list[i]);
+    }
+
+    return !ok || fflush(stdout) != 0;
+}
+```
+
+建表用尾指针，时间 O(n)。拆分时有序插入，最坏 O(n²)，除原先的 n 个结点外，拆分只用 O(1) 额外空间。运行 `gcc -std=c11 main.c -o split`，Bash 下用 `./split < input.txt > result.txt`，Windows PowerShell 下用 `cmd /c ".\split.exe < input.txt > result.txt"`。
+
+**第二组** 输入 `z m v 1 a K 2 m p 9 a 0 a d -1`，按课件备注的空表格式核对第三行。
+
+```text
+The list A is: K a a a d m m p v z
+The list B is: 0 1 2 9
+There is no item in C list.
+```
+
+**只输入 `-1`** 时也要输出整整三行。
+
+```text
+There is no item in A list.
+There is no item in B list.
+There is no item in C list.
+```
+
+检查自己写的程序时，先数拆分前后的结点总数，再核对顺序，最后看行尾空格。`V` 在 `a` 前，`&` 在逗号前。若漏掉第二个 a，检查是否把有序插入误写成了去重。

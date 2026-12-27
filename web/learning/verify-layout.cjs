@@ -13,6 +13,8 @@ const pages=[
   ['index.html#calculus/quiz-exam','.exam-paper-row'],
   ['index.html#calculus/paper/1/一-1','.article details'],
   ['c/index.html#notes-pointer-course/pointer-example-18','#pointer-example-18'],
+  ['c/index.html#notes-modules/module-example-06','#module-example-06'],
+  ['c/index.html#notes-files/file-example-12','#file-example-12'],
   ['c/review.html#matrix-pointer','#matrix-pointer'],
   ['c/exam.html','#exam-start-paper'],
   ['learn.html#course=calculus','#next'],

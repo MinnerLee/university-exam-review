@@ -229,15 +229,15 @@ int above_mean(const int values[], int n, int out[]) {
     hint: '用一个下标读、一个下标写，查表记录字母有没有见过。写完补结束符。',
     steps: ['遇到未出现的字母才写回。已写入的长度始终不超过已读长度。', '写下最后的 \\0，避免输出旧尾巴。题目约定 ASCII。'],
     driver: String.raw`
-#include <string.h>
-
 int main() {
-    char s[82];
-    if (fgets(s, sizeof s, stdin)) {
-        s[strcspn(s, "\r\n")] = '\0';
-        keep_first(s);
-        puts(s);
+    char s[81], ch;
+    int n = 0;
+    while (n < 80 && scanf("%c", &ch) == 1 && ch != '\n' && ch != '\r') {
+        s[n++] = ch;
     }
+    s[n] = '\0';
+    keep_first(s);
+    puts(s);
 
     return 0;
 }`,
@@ -330,26 +330,25 @@ int main() {
     title: '整行切换字母大小写',
     prompt: '输入一行最多 100 个可打印 ASCII 字符。将字符中的大写字母变小写、小写字母变大写，原样输出空格、数字和标点。',
     cases: [['Meet at 9!', 'mEET AT 9!'], ['', ''], ['  a B  ', '  A b  ']],
-    hint: '使用 fgets 读整行。给输入正文、换行和字符串结束符留足容量。',
+    hint: '用 scanf("%c", &ch) 读到行末。%c 前不要加空格，空格本身也要输出。',
     steps: ['用 islower 和 isupper 判断字母，调用 toupper 和 tolower 转换。', 'ctype.h 的参数应为 EOF 或可表示为 unsigned char 的值。'],
     code: String.raw`
 #include <ctype.h>
 #include <stdio.h>
 
 int main() {
-    char line[103];
-    if (!fgets(line, sizeof line, stdin)) {
-        return 0;
-    }
-    for (int i = 0; line[i] != '\0'; i++) {
-        unsigned char ch = (unsigned char)line[i];
-        if (islower(ch)) {
-            line[i] = (char)toupper(ch);
-        } else if (isupper(ch)) {
-            line[i] = (char)tolower(ch);
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n' && ch != '\r') {
+        unsigned char c = (unsigned char)ch;
+        if (islower(c)) {
+            putchar(toupper(c));
+        } else if (isupper(c)) {
+            putchar(tolower(c));
+        } else {
+            putchar(c);
         }
     }
-    fputs(line, stdout);
+    putchar('\n');
 
     return 0;
 }`

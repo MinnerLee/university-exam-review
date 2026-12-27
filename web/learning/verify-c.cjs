@@ -102,6 +102,8 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
         seen.add(id);
         const q=reviewData.c[id];
         const program=q.judge || q.code;
+        if(/\b(?:getchar|gets)\s*\(|\b(?:getc|fgetc|fgets|fscanf|fread)\s*\([^;]*\bstdin\b/.test(q.code+'\n'+(q.judge||'')))
+          throw Error(id+' expected scanf for standard input');
         if(!program.includes('int main() {'))
           throw Error(id+' missing formatted main');
         if(/for\s*\([^;]*;[^;]*;\s*(\+\+|--)\w+\s*\)/.test(q.code))
@@ -130,7 +132,7 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
       if(field.hidden||field.selectionEnd!==field.value.length||!field.value.includes('\n'))throw Error('Copy fallback');
       return {programs:seen.size,samples};
     });
-    assert.deepEqual(report,{programs:68,samples:101});
+    assert.deepEqual(report,{programs:68,samples:107});
     // Code insertion belongs inside the body, even when the signature spans two lines.
     for(const [id,signature] of [['mid26-6-2','void fractionAddition('],['matrix-7-17','int main() {']]){
       const page=await browser.newPage({offline:base.startsWith('file:')});

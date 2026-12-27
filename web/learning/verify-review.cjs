@@ -130,6 +130,43 @@ const base=process.env.SITE_URL||pathToFileURL(require('node:path').resolve(__di
     }
     await p.setViewportSize({width:360,height:800});
     console.log('Pointer course examples, search and layout passed');
+    for (const [key,chapter,phrase,num,answer] of [
+      ['module','modules','count_pairs','06','3 1 0 3'],
+      ['file','files','链表原地拆成','12','There is no item in C list.']
+    ]) {
+      const index = '#' + key + '-cases';
+      const route = '#notes-' + chapter;
+      const item = key + '-example-' + num;
+      await p.goto(base + 'c/review.html' + index);
+      await p.waitForSelector(index + '[open]');
+      assert.equal(await p.locator(index + ' a:visible').count(), 12);
+      await p.fill('#pattern-search', phrase);
+      await p.locator(index + ' a[href$="/' + item + '"]:visible').click();
+      await p.waitForSelector('#' + item);
+      assert(p.url().endsWith(route + '/' + item));
+      assert(await p.locator('#' + item).evaluate(el => el.getBoundingClientRect().top < innerHeight));
+      assert.equal(await p.locator('.pointer-example details[open]').count(), 0);
+      const details = p.locator('.pointer-example details');
+      assert.equal(await details.count(), 12);
+      await p.click('#' + item + ' summary');
+      assert((await p.innerText('#' + item + ' details')).includes(answer));
+      await p.evaluate(() => dispatchEvent(new Event('beforeprint')));
+      assert(await details.evaluateAll(list => list.every(el => el.open && el.innerText.includes('答案 ') && el.innerText.includes('解析 '))));
+      for (const width of [320, 360, 1280]) {
+        await p.setViewportSize({width, height:800});
+        await fit();
+      }
+      await p.evaluate(() => dispatchEvent(new Event('afterprint')));
+      assert.equal(await p.locator('.pointer-example details[open]').count(), 1);
+      await p.click('#mark-complete');
+      await p.reload();
+      await p.waitForSelector('#mark-complete[aria-pressed="true"]');
+      await p.click('#mark-complete');
+      await p.locator('.study-practice a[href$="' + index + '"]').click();
+      await p.waitForSelector(index + '[open]');
+      await p.setViewportSize({width:360, height:800});
+    }
+    console.log('C elective examples, search, deep links, print, progress and layout passed');
     for(const [topic,count] of [['integral-calculus',122],['textbook-integral-methods',50],['textbook-integral-apps',13]]){
       await p.goto(base+'index.html#calculus/'+topic);
       await p.locator('main a[href$="source=workbook"]').first().click();

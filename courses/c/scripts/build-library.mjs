@@ -8,6 +8,8 @@ const output = new URL('../docs/assets/generated/library.js', import.meta.url);
 const markdown = new MarkdownIt({ html: false });
 const { escapeHtml } = markdown.utils;
 const chapters = new Map([
+  ['选学 模块化与工程', ['modules', '选学 · 模块化与工程', '跟着素数对、交通灯和循环链表，练习拆分源文件、链接和测试。']],
+  ['选学 文件读写', ['files', '选学 · 文件读写', '从一行文本到定长账户，学会检查每次读写、定位和关闭的结果。']],
   ['单元五 数据结构初步与指针', ['pointer-course', '单元五 · 指针七讲', '从交换两个数到用函数指针排序。先手算，再展开答案与解析。']],
   ['阅读路线与题型索引', ['index', '题型索引', '按题号、专题和知识点查找练习。']],
   ['基础知识与算法速查', ['basics', '基础知识与算法速查', '从字符输入、质数筛到常用算法。']],
@@ -192,11 +194,18 @@ markdown.renderer.rules.fence = (list, index) => {
 markdown.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n';
 markdown.renderer.rules.table_close = () => '</table></div>\n';
 
-// Keep worked examples in the notes. The review page links to these same cards.
+// Chapter metadata also drives the example index and its stable deep links.
+const caseBooks = {
+  'notes-pointer-course': { key: 'pointer', label: '单元五 · 指针', subject: '指针' },
+  'notes-modules': { key: 'module', label: '选学 · 模块化与工程', subject: '模块化与工程' },
+  'notes-files': { key: 'file', label: '选学 · 文件读写', subject: '文件读写' },
+};
+const caseIds = new Set();
 function renderSection(chapter, start, finish) {
   const text = cleanLines.slice(start, finish).join('\n');
   const render = value => markdown.render(value, { offset: start });
-  if (chapter !== 'notes-pointer-course') return { body: render(text) };
+  const book = caseBooks[chapter];
+  if (!book) return { body: render(text) };
   const [intro, ...parts] = text.split(/(?=^\*\*例 \d+ · )/m);
   const examples = [];
   let body = render(intro);
@@ -204,7 +213,9 @@ function renderSection(chapter, start, finish) {
     const match = part.match(/^\*\*例 (\d+) · (.+?)\*\*\n+([\s\S]+?)\n+\*\*答案\*\* ([\s\S]+?)\n+\*\*解析\*\* ([\s\S]+)$/);
     if (!match) throw Error('Expected a prompt, answer and explanation: ' + part.slice(0, 40));
     const [, number, title, prompt, answer, steps] = match;
-    const id = 'pointer-example-' + number;
+    const id = book.key + '-example-' + number;
+    if (caseIds.has(id)) throw Error('Duplicate example: ' + id);
+    caseIds.add(id);
     examples.push({ id, number, title, prompt });
     body += `<div class="pointer-example" id="${id}">
       <p class="pointer-title"><strong>例 ${number} · ${escapeHtml(title)}</strong></p>
@@ -216,6 +227,7 @@ function renderSection(chapter, start, finish) {
 }
 
 const library = book.map(({ id, title, summary, guide, sections }) => ({
+  caseBook: caseBooks[id],
   id, title, summary, ...(guide ? { guide } : {}), sections: sections.map(({ id: sectionId, title: sectionTitle, start, finish, subsectionEntries }) => ({
     id: sectionId,
     title: sectionTitle,

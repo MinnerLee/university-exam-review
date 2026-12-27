@@ -1,4 +1,20 @@
 {
+  "byr25com-case": [
+    ["  a Z  \n", "  A z  "],
+    ["\n", ""]
+  ],
+  "byr25com-singer": [
+    ["2\nWang Li 1 0 0 0 0 0\nSun 0 0 0 1 0 0", "Sun 0 0 0 1 0 0\nWang Li 1 0 0 0 0 0"]
+  ],
+  "byr24final-yearly": [
+    ["3\nAB\nZAB\nAC", "AC\nZAB\nAB"]
+  ],
+  "matrix-7-15": [
+    ["3\nb\n A\nA b", " A\nA b\nb"]
+  ],
+  "matrix-7-21": [
+    ["2\n A\n1 2\n3 4", "2 4\n3 1"]
+  ],
   "mid26-6-1": [
     [
       "1 12 34",

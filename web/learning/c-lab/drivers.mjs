@@ -1,4 +1,4 @@
-// The three exercises provide a function, not an entire translation unit.
+// These function exercises need separate lab drivers.
 const driver=(prototype,body)=>`#include <stdio.h>
 ${prototype};
 
@@ -37,8 +37,4 @@ export const drivers={
         }
         printf("%d", out[i]);
     }`),
-  'exercise-compact-string':driver('void keep_first(char s[])',`char s[16001] = {0};
-    scanf("%16000s", s);
-    keep_first(s);
-    puts(s);`),
 };

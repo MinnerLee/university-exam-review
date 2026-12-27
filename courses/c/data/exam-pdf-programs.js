@@ -342,8 +342,8 @@ int main() {
     if (!letters) {
         return 1;
     }
-    int ch;
-    while ((ch = getchar()) != EOF && ch != '\n') {
+    char ch;
+    while (scanf("%c", &ch) == 1 && ch != '\n') {
         if (ch == '\r') {
             continue;
         }
@@ -356,7 +356,7 @@ int main() {
             letters = grown;
             cap *= 2;
         }
-        letters[len++] = (char)ch;
+        letters[len++] = ch;
     }
     letters[len] = '\0';
     code(letters);

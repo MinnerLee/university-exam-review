@@ -90,7 +90,8 @@ function cLanguage(site){
       prompt,options,
       explanation:{hint,step,answer,solution,pitfall}});
     // Source shown before submission is independent of the reference program used by the lab.
-    const driver=x?.id==='closest-ceiling'?'#include <stdio.h>\n'+x.signature+'\n'+x.driver.trim():paper?.judge;
+    const driver=['closest-ceiling','compact-string'].includes(x?.id)
+      ? '#include <stdio.h>\n'+x.signature+'\n'+x.driver.trim() : paper?.judge;
     site.c[q.id]={partLengths:parts.slice(1).some(Boolean)?parts.map(part=>part?.length||0):undefined,
       fixedOrder:!!q.figure||!!q.diagram||disputed,figure:q.figure,questionCode:paper?.questionCode,signature:x?.signature,instruction:paper?.instruction,
       samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,judge:driver};
