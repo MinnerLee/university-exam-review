@@ -7,6 +7,8 @@
       "badge": "数分",
       "summary": "函数、极限与连续，一元微分、一元积分、常微分方程",
       "notes": "notes/calculus-exam-review-notes.md",
+      "finalPractice": "notes/calculus-final-practice.md",
+      "methodPractice": "notes/calculus-methods-2026.md",
       "archiveSolutions": "exams/calculus/midterm-archive-solutions.md",
       "indexes": [
         "textbook-problem-map",
@@ -231,6 +233,7 @@
       "badge": "线代",
       "summary": "行列式、矩阵、向量组、方程组、特征值、二次型与空间几何",
       "notes": "notes/linear-algebra-review.md",
+      "finalPractice": "notes/linalg-final-practice.md",
       "exampleMode": "worked-blocks",
       "archive": true,
       "assets": [

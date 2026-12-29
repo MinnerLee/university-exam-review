@@ -25,14 +25,18 @@ const issues = new Set();
 const anchorPattern = /^(?:&lt;a name=&quot;([\w-]+)&quot;&gt;&lt;\/a&gt;|<a (?:name|id)="([\w-]+)"><\/a>)[ \t]*$/gm;
 const questionPattern = /^### 第 (\d+) 题 · (.+)\n\n<a id="question-\1"><\/a>\n\n\*\*题源\*\* (.+)\n\n\*\*题目\*\*\n\n([\s\S]+?)\n\n\*\*答案\*\*\n\n([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+?)(?=\n\n#{2,3} |(?![\s\S]))/gm;
 const outputs = new Map();
-// Map the three Markdown sections to the same example library, including shared questions.
+// Map lecture sections to the same example library, including shared questions.
 const lectures = new Map([
+  ['第三章习题(3).pdf · 3.4', { label:'习题 3.4', prefix:'34', anchor:'areas-volumes', section:'textbook-integral-apps', total:10 }],
+  ['第三章习题(3).pdf · 3.5', { label:'习题 3.5', prefix:'35', anchor:'improper-tests', section:'textbook-improper', total:15 }],
+  ['401.pdf', { label:'简单微分方程', prefix:'401', anchor:'textbook-ode-first', section:'textbook-ode-first', total:39 }],
+  ['402.pdf', { label:'高阶线性方程', prefix:'402', anchor:'textbook-ode-higher', section:'textbook-ode-higher', total:25 }],
   ['曲率.pdf', { label:'曲率', prefix:'curve', anchor:'curvature', total:3 }],
   ['305.pdf', { label:'反常积分', prefix:'305', anchor:'textbook-improper', total:23 }],
   ['一元积分学习题课(1).pdf', { label:'一元积分习题课', prefix:'lesson', anchor:'integral-practice', total:16, numbered:true }],
 ]);
 function lectureRoute(file, lecture) {
-  const scope = lecture.numbered ? 'chapter=integral-calculus' : 'section=' + lecture.anchor;
+  const scope = lecture.numbered ? 'chapter=integral-calculus' : 'section=' + (lecture.section ?? lecture.anchor);
   return 'examples?' + scope + '&source=workbook&q=' + encodeURIComponent(file);
 }
 const emit = (file, name, data) => outputs.set(file, 'globalThis.' + name + ' = ' + JSON.stringify(data) + ';\n');
@@ -61,6 +65,9 @@ function html(markdown, outline = []) {
     .replace(/href="(?:\.\.\/exams\/[\w-]+\/)?([\w-]+)\.md(?:#question-(\d+))?"/g, (link, id, number) =>
       suiteIds.has(id) ? 'href="#paper/' + id + (number ? '/' + number : '') + '"' : link)
     .replace(/src="(?:\.\.\/)*web\/dist\/paper-suites\//g, 'src="paper-suites/')
+    .replace(/href="calculus-methods-2026\.md(?:#([\w-]+))?"/g, (_, topic) =>
+      'href="#examples?source=methods' + (topic ? '&amp;section=' + topic : '') + '"')
+    .replace(/href="(?:calculus|linalg)-final-practice\.md#([\w-]+)"/g, 'href="#examples?section=$1&amp;source=final"')
     .replace(/href="chapter-3-exercises\.md(?:#([\w-]+))?"/g, (_, section) =>
       'href="#examples?' + (section ? 'section=' + section : 'chapter=integral-calculus') + '&amp;source=workbook"')
     .replace(/href="calculus-lecture-examples\.md#([\w-]+)"/g, (_, anchor) => {
@@ -149,7 +156,7 @@ function addWorkbook(file, entries, ids) {
       if (lecture?.numbered && Number(number) !== index+1) throw Error('Unexpected lecture number ' + number);
       const source = pdf + ' 第 ' + pages + ' 页' + (lecture ? ' · 例 ' + number : '');
       const order = lecture ? { lectureRoute:lectureRoute(pdf,lecture), lectureOrder:index+1 } : {};
-      const prefix = lecture ? lecture.label + ' 例 ' : kind + ' ' + section + (set ? '（' + set + '）' : ' 例 ');
+      const prefix = lecture ? lecture.label + (lecture.label.startsWith('习题') ? ' · ' : ' 例 ') : kind + ' ' + section + (set ? '（' + set + '）' : ' 例 ');
       const page = lecture && !lecture.numbered ? '（第 ' + pages + ' 页）' : '';
       const title = prefix + number + page + ' · ' + label;
       const fields = /^\*\*题目\*\*\s+([\s\S]+?)\s+\*\*答案\*\*\s+([\s\S]+?)\s+\*\*解析\*\*\s+([\s\S]+)$/.exec(block.slice(header[0].length).trim());
@@ -221,7 +228,6 @@ function addTextbookExamples(textbook, entries, ids) {
     appendExercises(topic, byId.get(topic)?.text ?? '', 'exam-example-');
   }
   if (textbook.workbook) addWorkbook(textbook.workbook, entries, ids);
-  if (textbook.lectureWorkbook) addWorkbook(textbook.lectureWorkbook, entries, ids);
   if (textbook.classifiedExercises) {
     const sections = [...read(textbook.classifiedExercises).matchAll(/^## ([\w-]+)\n\n([\s\S]+?)(?=^## |(?![\s\S]))/gm)];
     if (!sections.length) throw new Error('Missing classified exercise sections');
@@ -229,6 +235,39 @@ function addTextbookExamples(textbook, entries, ids) {
       appendExercises(topic, body.trimEnd(), 'classified-integral-', '大邮分类 ');
     }
   }
+}
+
+// Each section shares its topic ID with the main notes. Keep existing cards and progress
+// when the revision list refers to an exercise that is already in a workbook.
+function addPracticeCollection(file, entries, collection) {
+  const orderKey = collection + 'Order';
+  const byId = new Map(entries.map(item => [item.id, item]));
+  let order = 0;
+  for (const group of read(file).split(/^## /m).slice(1)) {
+    const [intro, ...cards] = group.split(/^### /m);
+    const topic = intro.match(/^<a id="([\w-]+)"><\/a>$/m)?.[1] ?? intro.match(/^<!-- topic: ([\w-]+) -->$/m)?.[1];
+    if (!byId.has(topic) || !cards.length) throw Error('Invalid practice section: ' + intro);
+    for (const card of cards) {
+      const match = card.trim().match(/^(.+)\n\n<!-- id: ([\w-]+) -->\n\n\*\*题源\*\*　(.+)\n\n\*\*题目\*\*　([\s\S]+?)\n\n\*\*答案\*\*　([\s\S]+?)\n\n\*\*解析\*\*\n\n([\s\S]+)$/);
+      if (!match) throw Error('Incomplete practice card: ' + card.slice(0, 60));
+      const [, title, key, source, question, answer, solution] = match;
+      const id = collection + '-' + topic + '-' + key;
+      if (byId.has(id)) throw Error('Duplicate practice ID: ' + id);
+      if ([question,answer,solution].some(s=>s.split('\n').some(row=>row.split('$').length % 2 === 0)))
+        throw Error('Unclosed math span in ' + id);
+      const item = { id, topic, title, source, level:3, example:true, [orderKey]:++order,
+        text:[source, question, answer, solution].join('\n'),
+        html:html(question), answer:html(answer), solution:html(solution) };
+      entries.push(item);
+      byId.set(id, item);
+    }
+    for (const [, key] of intro.matchAll(/^<!-- reuse: ([\w-]+) -->$/gm)) {
+      const item = byId.get(key);
+      if (item?.topic !== topic || item[orderKey] || !item.solution) throw Error('Bad shared example: ' + key);
+      item[orderKey] = ++order;
+    }
+  }
+  if (!order) throw Error('No practice cards in ' + file);
 }
 
 function runRustJson(source, args = [], input) {
@@ -255,6 +294,10 @@ for (const subject of subjects) {
   const files = new Set();
   const { entries, ids } = parseNotes(subject);
   if (subject.textbook) addTextbookExamples(subject.textbook, entries, ids);
+  if (subject.finalPractice) addPracticeCollection(subject.finalPractice, entries, 'final');
+  if (subject.methodPractice) addPracticeCollection(subject.methodPractice, entries, 'methods');
+  // Lecture groups can share progress with both textbook and final practice cards.
+  if (subject.textbook?.lectureWorkbook) addWorkbook(subject.textbook.lectureWorkbook, entries, ids);
   if (subject.practice) {
     const {rust, output} = subject.practice;
     const global = subject.globals.reviewQuestionBank;

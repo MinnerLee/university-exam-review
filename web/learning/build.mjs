@@ -19,11 +19,11 @@ const methods=new Map(['methods.tsv','linalg.tsv'].flatMap(file=>load(file).trim
   return [id,parts];
 })));
 
-function math(course,file,site){
+function math(course,file,site,assets){
   const bank=JSON.parse(read('web/'+file+'.json'));
   const context=vm.createContext({});
-  const files=course==='calculus'?['notes-calculus']:['notes-linalg-1','notes-linalg-2','notes-linalg-3','notes-linalg-4','notes-linalg-5','notes-linalg'];
-  for(const name of files)vm.runInContext(read('web/dist/'+name+'.js'),context);
+  const files=assets[course].filter(name=>name.startsWith('notes-'+course));
+  for(const name of files)vm.runInContext(read('web/dist/'+name),context);
   const notes=context['studyNotes_'+course];
   site.summary[course]={
     examples:notes.filter(e=>!e.legacy&&(/^example-\d/.test(e.id)||e.example||e.difficulty)).map(e=>e.id)
@@ -101,14 +101,14 @@ function cLanguage(site){
   }
 }
 
-export function buildLearning(bundle){
+export function buildLearning(bundle,subjectAssets){
   const project=path.join(root,'crates/review-engine');
   const target=path.join(project,'target');
   execFileSync('cargo',['build','--locked','--release','--lib','--target','wasm32-unknown-unknown','--target-dir',target],{cwd:project,stdio:'inherit'});
   const binary=readFileSync(path.join(target,'wasm32-unknown-unknown/release/review_engine.wasm'));
   const site={summary:{},chapters:{calculus:{},linalg:{},c:{}},catalog:{units:[],questions:[]},c:{},notes:{}};
-  math('calculus','custom-quiz-data',site);
-  math('linalg','linalg-custom-quiz-data',site);
+  math('calculus','custom-quiz-data',site,subjectAssets);
+  math('linalg','linalg-custom-quiz-data',site,subjectAssets);
   cLanguage(site);
   for(const [id,parts] of Object.entries(overrides)){
     if(!site.catalog.questions.some(q=>q.id===id)||parts.length!==3||parts.some(s=>!s.trim()))throw Error('Bad hint '+id);

@@ -3,11 +3,13 @@
 数学分析、线性代数与 C 语言的复习网站。三科从同一首页进入，按课程查阅笔记、练题和复盘。
 
 - [在线复习](https://minnerlee.github.io/university-exam-review/)
-- [下载 v2.2.2 三科离线版](https://github.com/MinnerLee/university-exam-review/releases/download/v2.2.2/university-exam-review-v2.2.2.zip) · [版本说明](https://github.com/MinnerLee/university-exam-review/releases/tag/v2.2.2)
+- [下载 v2.3.0 三科离线版](https://github.com/MinnerLee/university-exam-review/releases/download/v2.3.0/university-exam-review-v2.3.0.zip) · [版本说明](https://github.com/MinnerLee/university-exam-review/releases/tag/v2.3.0)
+- [高数解题法 · 第 2–11 讲 35 组](https://minnerlee.github.io/university-exam-review/index.html#calculus/examples?source=methods) · [按讲次查考点](notes/calculus-methods-2026-map.md) · [分步解析](notes/calculus-methods-2026.md)
+- 期末题单 · [数学分析 19 题](https://minnerlee.github.io/university-exam-review/index.html#calculus/examples?source=final) · [线性代数 58 题](https://minnerlee.github.io/university-exam-review/index.html#linalg/examples?source=final)
 - [第三章习题 3.3（B）](https://minnerlee.github.io/university-exam-review/index.html#calculus/workbook-3-3-b-1) · [14 个常用页面的性能实测与复测方法](docs/v2.2-performance.md)
-- [数学分析笔记](notes/calculus-exam-review-notes.md) · [第三章习题精讲](notes/chapter-3-exercises.md) · [曲率、反常积分与一元积分习题课](notes/calculus-lecture-examples.md) · [线性代数笔记](notes/linear-algebra-review.md)
+- [数学分析笔记](notes/calculus-exam-review-notes.md) · [第三章习题精讲](notes/chapter-3-exercises.md) · [曲率、一元积分与常微分方程例题](notes/calculus-lecture-examples.md) · [线性代数笔记](notes/linear-algebra-review.md)
 - [C 语言学习笔记](courses/c/notes/c-study-notes.md) · [指针七讲与 19 道例题](https://minnerlee.github.io/university-exam-review/c/review.html#pointer-cases) · [二维数组实训](courses/c/notes/c-matrix-practice.md) · [原 C 语言站与往期版本](https://github.com/MinnerLee/c-review-notes/releases)
-- C 语言选学 · [模块化与工程 12 题](https://minnerlee.github.io/university-exam-review/c/review.html#module-cases) · [文件 12 题](https://minnerlee.github.io/university-exam-review/c/review.html#file-cases) · [下载 13 个实训项目源码与样例](https://github.com/MinnerLee/university-exam-review/releases/download/v2.2.2/c-electives-v2.2.2.zip)
+- C 语言选学 · [模块化与工程 12 题](https://minnerlee.github.io/university-exam-review/c/review.html#module-cases) · [文件 12 题](https://minnerlee.github.io/university-exam-review/c/review.html#file-cases) · [下载 13 个实训项目源码与样例](https://github.com/MinnerLee/university-exam-review/releases/download/v2.3.0/c-electives-v2.3.0.zip)
 - [线代 100 道自编题配额与样题](docs/linalg/custom-quiz-report.md)
 - [线性代数历年真题](exams/linalg/README.md) · [分步解析](exams/linalg/solutions.md)
 - [构建、目录与新科目接入](web/README.md) · [三科网站优化方案与验收记录](docs/site-optimization-round2.md)

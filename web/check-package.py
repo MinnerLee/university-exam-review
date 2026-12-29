@@ -60,7 +60,10 @@ def main():
         if before.get(chunk["file"]) != chunk["sha256"]:
             raise SystemExit("Content hash mismatch for " + name)
     for course in ["calculus", "linalg"]:
-        for kind, budget in [("directory", 45_000), ("search", 150_000), ("quiz", 30_000)]:
+        # Retain the 195 KB combined ceiling. Calculus has more searchable
+        # derivations per directory entry in the 2026 problem collection.
+        directory_cap = 36_000 if course == "calculus" else 45_000
+        for kind, budget in [("directory", directory_cap), ("search", 195_000 - directory_cap), ("quiz", 30_000)]:
             name = course + "-" + kind
             size = chunks[name]["gzip"]
             print(name, size, "/", budget, "gzip bytes")
@@ -73,7 +76,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         archive = Path(tmp) / "review-offline.zip"
         extracted = Path(tmp) / "offline" / "university-exam-review"
-        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
             for name in before:
                 bundle.write(SITE / name, name)
         print('Offline zip bytes', archive.stat().st_size, flush=True)

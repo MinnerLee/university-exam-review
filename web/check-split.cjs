@@ -29,7 +29,9 @@ for(const subject of src.studySubjects){
   same(out.courseOverview[id].ids,customQuizBank.filter(q=>!q.legacy).map(q=>q.id),id+' exact question IDs');
   const normalized=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
   const searchRows=[];
-  for(const [rank,body] of chunk(r.search).noteBodies){
+  const {tex,chars,noteBodies}=chunk(r.search);
+  for(const [rank,raw] of noteBodies){
+    const body=raw.replace(/[\u0100-\u04ff]/g,c=>chars[c.charCodeAt(0)-256]).replace(/[A-Z]/g,c=>tex[c.charCodeAt(0)-65]);
     const [key,title]=titles[id][rank];
     searchRows[rank]=[key,title,normalized(key+' '+title)+body];
   }

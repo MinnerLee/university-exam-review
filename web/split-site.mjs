@@ -4,6 +4,34 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 
+// NFKC + lowercasing leaves A-Z free for a lossless per-course TeX dictionary.
+// Decode once on index load, never during a keystroke.
+function packMathSearch(rows) {
+  const token = /\\(?:begin|end)\{\w+\}|\\[a-z]+/g;
+  const weights = new Map();
+  for (const [,text] of rows) {
+    if (/[A-Z]/.test(text)) throw Error('Expected normalized search text');
+    for (const [word] of text.matchAll(token))
+      weights.set(word, (weights.get(word) ?? 0) + word.length);
+  }
+  const tex = [...weights.keys()].sort((a,b)=>weights.get(b)-weights.get(a)).slice(0,26);
+  const codes = new Map(tex.map((word,i)=>[word,String.fromCharCode(65+i)]));
+  // Map frequent three-byte characters to two-byte code points for the wire only.
+  // Reserve existing characters in the target range first so decoding is lossless.
+  const freq = new Map(), reserved = new Set();
+  for (const [,text] of rows) for (const char of text) {
+    const cp = char.codePointAt(0);
+    if (cp >= 0x100 && cp < 0x500) reserved.add(char);
+    if (cp >= 0x800 && cp <= 0xffff) freq.set(char,(freq.get(char) ?? 0)+1);
+  }
+  const chars = [...reserved,...[...freq.keys()].filter(c=>freq.get(c)>5)
+    .sort((a,b)=>freq.get(b)-freq.get(a))].slice(0,1024).join('');
+  const short = new Map([...chars].map((c,i)=>[c,String.fromCharCode(0x100+i)]));
+  const noteBodies = rows.map(([rank,text])=>[rank,text.replace(token, word=>codes.get(word) ?? word)
+    .replace(/[\u0100-\uffff]/g,c=>short.get(c) ?? c)]);
+  return {tex,chars,noteBodies};
+}
+
 // Generate file:// compatible scripts from exactly the same objects as the standalone math build.
 export function splitSite(bundle,groups) {
   const read=name=>readFileSync(path.join(bundle,name),'utf8');
@@ -48,7 +76,7 @@ export function splitSite(bundle,groups) {
     const rank=new Map(searchable.map((e,i)=>[e.id,i]));
     const order=e=>rank.get(e.id.startsWith('exam-example-') ? e.topic : e.id) ?? rank.get(e.id);
     route.search=chunk(id,'search',{
-      noteBodies:searchable.sort((a,b)=>order(a)-order(b)).map(e=>[rank.get(e.id),normalize(e.text)]),
+      ...packMathSearch(searchable.sort((a,b)=>order(a)-order(b)).map(e=>[rank.get(e.id),normalize(e.text)])),
       types:curated.map(e=>['study-review/'+e.id,e.title,normalize(e.title+' '+e.cue)]),papers:paperSearch
     });
     const catalog=notes.map(({html,text,solution,answer,...meta})=>({...meta,html:'',solution:''}));

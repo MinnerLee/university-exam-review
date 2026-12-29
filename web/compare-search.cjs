@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path'),assert=require('node:assert/strict');
-const terms=['极限','矩阵','积分','ＬＡ－００１','特征 值','x','１／２','custom-basic-limits-01','行列式','导数','一-1','卷 98','线性方程组','其他','分部积分','零命中0000'];
+const terms=['极限','矩阵','积分','ＬＡ－００１','特征 值','x','１／２','custom-basic-limits-01','行列式','导数','一-1','卷 98','线性方程组','其他','分部积分','零命中0000','高数解题法','三阶余项','偏离','星形线切线'];
 async function compare(browser,root){
   const p=await browser.newPage({offline:true,viewport:{width:390,height:844}});
   const cdp=await p.context().newCDPSession(p);

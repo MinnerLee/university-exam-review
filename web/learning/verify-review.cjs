@@ -299,7 +299,7 @@ async function checkMachineExams(p,fit){
     console.log('C elective examples, search, deep links, print, progress and layout passed');
     await checkRevisionGuide(p,fit);
     await checkMachineExams(p,fit);
-    for(const [topic,count] of [['integral-calculus',122],['textbook-integral-methods',50],['textbook-integral-apps',13]]){
+    for(const [topic,count] of [['integral-calculus',147],['textbook-integral-methods',50],['textbook-integral-apps',23]]){
       await p.goto(base+'index.html#calculus/'+topic);
       await p.locator('main a[href$="source=workbook"]').first().click();
       await p.waitForSelector('#example-results .library-row');
@@ -331,6 +331,20 @@ async function checkMachineExams(p,fit){
       }
       await fit();
     }
+    for(const [topic,query,count] of [
+      ['textbook-integral-apps','3.4',10],['textbook-improper','3.5',15],
+      ['textbook-ode-first','401.pdf',39],['textbook-ode-higher','402.pdf',25]
+    ]){
+      await p.goto(base+'index.html#calculus/'+topic);
+      await p.click('main article a[href*="source=workbook&q="][href*="'+query+'"]');
+      const rows=p.locator('#example-results .library-row[href*="lecture=1"]');
+      await rows.first().waitFor();
+      assert.equal(await p.innerText('#example-results .library-count strong'),String(count));
+      await rows.first().click();
+      await p.click('main .worked-solution summary');
+      assert(!(await p.innerText('main .article')).includes('$'));
+      await fit();
+    }
     for(const [topic,count] of [['curvature',3],['textbook-improper',23],['integral-calculus',16]]){
       await p.goto(base+'index.html#calculus/'+topic);
       await p.locator('main a[href*="source=workbook&q="]').first().click();
@@ -352,6 +366,43 @@ async function checkMachineExams(p,fit){
       await p.waitForSelector('#example-results .library-row');
     }
     console.log('Workbook filters, answers and return link passed');
+    await p.goto(base+'index.html#calculus/examples?source=methods');
+    await p.waitForSelector('#example-results .library-row[href$="?methods=all"]');
+    assert.equal(await p.innerText('#example-results .library-count strong'),'35');
+    await p.goto(base+'index.html#calculus/differentiation');
+    await p.click('main article a[href*="source=methods"]');
+    const methods=p.locator('#example-results .library-row[href$="?methods=differentiation"]');
+    await methods.first().waitFor();
+    assert.equal(await methods.count(),3);
+    await methods.first().click();
+    await p.waitForSelector('main h1:has-text("隐函数")');
+    await p.click('main .example-actions a:has-text("下一题")');
+    await p.waitForSelector('main h1:has-text("参数方程")');
+    await p.click('main .worked-solution summary');
+    await fit();
+    await p.click('main .breadcrumb a:has-text("返回这组例题")');
+    await methods.first().waitFor();
+    for(const [course,total,topic,count] of [
+      ['calculus',19,'textbook-integral-apps',4],['linalg',58,'part-32',17]
+    ]){
+      const root=base+'index.html#'+course+'/';
+      await p.goto(root+'examples?source=final');
+      await p.waitForSelector('#example-results .library-row[href$="?final=all"]');
+      assert.equal(await p.innerText('#example-results .library-count strong'),String(total));
+      await p.goto(root+topic);
+      await p.click('main article a[href*="source=final"]');
+      const rows=p.locator('#example-results .library-row[href$="?final='+topic+'"]');
+      await rows.first().waitFor();
+      assert.equal(await rows.count(),count);
+      if(course==='calculus')assert((await rows.last().getAttribute('href')).includes('/workbook-3-4-8?'));
+      await rows.first().click();
+      await p.click('main .worked-solution summary');
+      assert(!(await p.innerText('main .article')).includes('$'));
+      await fit();
+      await p.click('main .breadcrumb a:has-text("返回这组例题")');
+      await rows.first().waitFor();
+      assert.equal(await rows.count(),count);
+    }
     assert.deepEqual(errors,[]);
     console.log('Review checks passed: lazy loading, two tabs, keyboard, queues, 3 exam reports.');
   }finally{await browser.close();}

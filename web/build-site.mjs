@@ -72,7 +72,7 @@ try {
   cpSync(math, bundle, { recursive: true });
   writeFileSync(path.join(bundle, '.nojekyll'), '');
 
-  const site=buildLearning(bundle);
+  const site=buildLearning(bundle,subjectAssets);
   const indexFile = path.join(bundle, 'index.html');
   const home = readFileSync(indexFile, 'utf8')
     .replace('data-tab="quiz">随堂测验</a>', 'data-tab="quiz">随堂测验</a><a id="learn-link" href="learn.html#course=calculus">专项练习</a>')

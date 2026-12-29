@@ -529,8 +529,10 @@ function exampleList() {
   const scope = active.scopedExamples ? active.exampleSection ?? byId.get(active.exampleChapter) : null;
   const entryLink = (id, label, detail) => `<a class="library-entry" data-collection="${id}" href="#${id}"><span><strong>${label}</strong><small>${safe(detail)}</small></span><span class="library-arrow" aria-hidden="true">↗</span></a>`;
   const sourceLabels = { all:'全部题源', worked:'笔记例题', archive:'历年真题', custom:'自编题' };
+  if (examples.some(item => item.finalOrder)) sourceLabels.final = '期末题单';
+  if (examples.some(item => item.methodsOrder)) sourceLabels.methods = '高数解题法';
   if (examples.some(item => item.workbook)) sourceLabels.workbook = '教材与课件';
-  if (examples.some(item => item.source && !item.practiceExample && !item.workbook)) sourceLabels.explained = '真题解析';
+  if (examples.some(item => item.source && !item.finalOrder && !item.methodsOrder && !item.practiceExample && !item.workbook)) sourceLabels.explained = '真题解析';
   const chapters = groups.map(group => `<option value="${group.id}"${active.exampleChapter === group.id ? ' selected' : ''}>${safe(group.title)}</option>`).join('');
   const filters = `<div class="library-fields"><label>关键词<input id="example-query" type="search" value="${safe(active.exampleQuery ?? '')}" placeholder="输入题名、考点、题号或卷号"></label>
     <label>教材章节<select id="example-chapter"><option value="">全部章节</option>${chapters}</select></label>
@@ -592,17 +594,21 @@ function libraryWords(query,selector,render){
   });
 }
 
+function isCollection(filter) { return filter === 'final' || filter === 'methods'; }
+
 function libraryRow(entry) {
   const isPaper = entry.id.startsWith('paper/');
   const inLecture = entry.lectureRoute && active.exampleFilter === 'workbook' &&
     active.exampleQuery === new URLSearchParams(entry.lectureRoute.split('?')[1]).get('q');
   const title = inLecture && entry.lectureTitle || entry.title;
+  const suffix = isCollection(active.exampleFilter) ? '?' + active.exampleFilter + '=' + (active.exampleSection?.id ?? 'all') :
+    inLecture ? '?lecture=1' : '';
   const kind = {choice:'选择题', fill:'填空题', written:'计算题', calculation:'计算题', proof:'证明题'}[entry.kind];
-  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.workbook ? '教材与课件' : entry.source ? '真题解析' : '笔记例题';
+  const source = isPaper ? '历年真题' : entry.practiceExample ? '原创变式' : entry.difficulty ? '自编题' : entry.methodsOrder ? '高数解题法' : entry.finalOrder && !entry.workbook ? '期末题单' : entry.workbook ? '教材与课件' : entry.source ? '真题解析' : '笔记例题';
   const topic = byId.get(entry.topic);
   const meta = [source, kind, topic ? topicLabel(topic.title) : ''].filter(Boolean).join(' · ');
   const badges = [['saved','待复习'],['done','已完成']].filter(([key]) => state[key].includes(entry.id));
-  return `<a class="library-row" href="${hrefFor(entry.id + (inLecture ? '?lecture=1' : ''))}"><span class="library-row-copy"><strong>${safe(topicLabel(title))}</strong><small>${levelBadge(entry.difficulty, true)}${safe(meta)}</small></span>
+  return `<a class="library-row" href="${hrefFor(entry.id + suffix)}"><span class="library-row-copy"><strong>${safe(topicLabel(title))}</strong><small>${levelBadge(entry.difficulty, true)}${safe(meta)}</small></span>
     ${badges.map(([key,label]) => `<span class="row-meta ${key === 'saved' ? 'is-saved' : 'is-done'}">${label}</span>`).join('')}<span class="library-chevron" aria-hidden="true">›</span></a>`;
 }
 
@@ -663,8 +669,10 @@ function renderExampleResults() {
     filter === 'all' || filter === 'custom' && (entry.difficulty || entry.practiceExample) ||
     filter === 'worked' && !entry.difficulty && !entry.practiceExample && !entry.source ||
     filter === 'workbook' && (entry.workbook || entry.lectureRoute) ||
-    filter === 'explained' && !entry.workbook && entry.source && !entry.practiceExample) &&
+    isCollection(filter) && entry[filter+'Order'] ||
+    filter === 'explained' && !entry.finalOrder && !entry.methodsOrder && !entry.workbook && entry.source && !entry.practiceExample) &&
     (lecture ? entry.lectureRoute===lecture : matches(entry,words)));
+  if (isCollection(filter)) notes.sort((a,b) => a[filter+'Order']-b[filter+'Order']);
   if (notes[0]?.lectureRoute && notes.every(e => e.lectureRoute === notes[0].lectureRoute))
     notes.sort((a,b) => a.lectureOrder-b.lectureOrder);
   const papers = filter === 'all' || filter === 'archive' ? examPapers.catalogQuestions(query).filter(accepts) : [];
@@ -681,12 +689,18 @@ function article(entry, id, filters) {
   const back = isExample ? '<p class="breadcrumb"><a href="#examples">例题库</a>' + (entry.difficulty ? ' / <a href="#custom-examples">自编题</a>' : '') + '</p>' :
     `<p class="breadcrumb"><a href="#topics">复习目录</a>${chapter ? `<span aria-hidden="true"> / </span><a href="#${chapter.id}">${safe(chapter.title)}</a>` : ''}</p>`;
   const inLecture = entry.lectureRoute && filters.get('lecture') === '1';
-  const sequence = inLecture ? examples.filter(item => item.lectureRoute === entry.lectureRoute)
+  const collection = entry.methodsOrder ? 'methods' : 'final';
+  const orderKey = collection + 'Order';
+  const collectionScope = entry[orderKey] && filters.get(collection);
+  const sectionScope = collectionScope && collectionScope !== 'all' && sectionByRoute.get(entry.topic)?.id === collectionScope;
+  const collectionRoute = 'examples?source=' + collection + (sectionScope ? '&section=' + collectionScope : '');
+  const sequence = collectionScope ? examples.filter(item => item[orderKey] &&
+    (!sectionScope || sectionByRoute.get(item.topic)?.id === collectionScope)).sort((a,b) => a[orderKey]-b[orderKey]) : inLecture ? examples.filter(item => item.lectureRoute === entry.lectureRoute)
     .sort((a,b) => a.lectureOrder-b.lectureOrder) : examples;
   const position = sequence.indexOf(entry);
   const previous = sequence[position - 1];
   const next = sequence[position + 1];
-  const suffix = inLecture ? '?lecture=1' : '';
+  const suffix = collectionScope ? '?' + collection + '=' + (sectionScope ? collectionScope : 'all') : inLecture ? '?lecture=1' : '';
   const sectionNotes = section?.id === id ? section.points.map(point => {
     const child = byId.get(point.id);
     return child?.html.trim() ? `<section class="reading-point" data-note="${safe(child.id)}"><h4>${safe(topicLabel(child.title))}</h4>${child.html}</section>` : '';
@@ -696,7 +710,7 @@ function article(entry, id, filters) {
   const content = source + entry.html + sectionNotes + (explanation ? `<details class="worked-solution"><summary>${safe(entry.solutionLabel ?? '查看答案与解析')}</summary>${explanation}</details>` : '');
   const topicLink = entry.topic ? `<p>${button(entry.topic, '回看考点笔记')}</p>` : '';
   const title = heading(numberedTopicTitle(entry.id, inLecture && entry.lectureTitle || entry.title), '',
-    inLecture ? '<p class="breadcrumb"><a href="#' + safe(entry.lectureRoute) + '">返回这组例题</a> · ' +
+    inLecture || collectionScope ? '<p class="breadcrumb"><a href="#' + safe(collectionScope ? collectionRoute : entry.lectureRoute) + '">返回这组例题</a> · ' +
       (position + 1) + ' / ' + sequence.length + '</p>' : back);
   const badges = entry.difficulty || entry.conceptId ? questionBadges(entry) : '';
   const direct = entry.difficulty && document.getElementById('learn-link')
@@ -1209,10 +1223,11 @@ function route(resetScroll = true) {
           active.exampleQuery = filters.get('q') ?? '';
         }
         active.scopedExamples = true;
-      } else if (active.scopedExamples) {
+      } else if (active.scopedExamples || isCollection(filters.get('source')) || isCollection(active.exampleFilter)) {
         Object.assign(active, { exampleQuery: '', exampleChapter: '', exampleStatus: '', examplePage: 0, exampleFilter: 'all' });
         active.scopedExamples = false;
       }
+      if (isCollection(filters.get('source'))) active.exampleFilter = filters.get('source');
     }
     main.innerHTML = exampleList();
     renderExampleResults();
@@ -1328,13 +1343,15 @@ function loadTitles(course){
 async function loadMathSearch(id){
   if(!routes)return loadCourse(id);
   if(!mathIndexes.has(id)){
-    const [titles,{noteBodies,...index}]=await Promise.all([
+    const [titles,{noteBodies,tex,chars,...index}]=await Promise.all([
       loadTitles(id), reviewAsset(routes[id].search)
     ]);
     if(mathIndexes.has(id))return;
     index.notes=new Array(noteBodies.length);
     index.bodies=new Map();
-    for(const [rank,body] of noteBodies){
+    for(const [rank,raw] of noteBodies){
+      const decoded=chars ? raw.replace(/[\u0100-\u04ff]/g,c=>chars[c.charCodeAt(0)-256]) : raw;
+      const body=tex ? decoded.replace(/[A-Z]/g,c=>tex[c.charCodeAt(0)-65]) : raw;
       const {id:key,title,term}=titles[rank];
       index.bodies.set(key,body);
       index.notes[rank]=[key,title,term+body];
