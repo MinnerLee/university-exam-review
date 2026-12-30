@@ -65,6 +65,7 @@ p+p,li+li{margin-top:.75em}
 .prompt p,.solution p,.answer .block p{max-width:100%;overflow-x:auto;padding-block:3px}
 textarea{font:inherit;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:14px;width:100%;color:inherit;background:var(--paper-subtle);display:block;margin:12px 0}
 .code,pre{font:14px/1.7 Consolas,monospace;tab-size:4}
+.code,code,pre,textarea{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 pre,.block{margin:13px 0;border-radius:10px;padding:16px;background:var(--paper-subtle)}
 pre span{display:block;min-height:1.7em}
 pre span:before{content:attr(data-line);color:var(--muted);margin-right:16px;user-select:none}

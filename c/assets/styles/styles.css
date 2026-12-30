@@ -151,6 +151,11 @@ a.button:hover { text-decoration: none; filter: brightness(.95); }
 .article ul, .article ol { padding-left: 1.5rem; }
 .article :not(pre) > code { padding: .08em .3em; border-radius: 4px; background: var(--accent-soft); color: var(--ink); font-size: .88em; overflow-wrap: anywhere; }
 code, pre, .tree { font-family: 'Cascadia Code', Consolas, ui-monospace, monospace; }
+/* Keep C operators such as != visible as the characters students type. */
+code, pre, .tree-node, .exam-code-editor, .sample-check textarea {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 pre { margin: 0; padding: 1rem; overflow: auto; line-height: 1.65; font-size: .88rem; tab-size: 4; }
 .article-body section { min-width: 0; }
 .revision-groups { margin-top: 1.25rem; }
