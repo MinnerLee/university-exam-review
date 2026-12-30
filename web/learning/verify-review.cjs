@@ -80,9 +80,19 @@ async function checkMachineExams(p,fit){
   await p.waitForSelector('.machine-task');
   assert.deepEqual(await p.locator('.machine-task').evaluateAll(rows=>rows.map(r=>r.id)),numbers);
   assert.equal(await p.locator('.machine-detail[open]').count(),0);
-  assert.equal(await p.locator('.machine-detail').count(),17);
+  const alternatives=p.locator('.machine-task .machine-detail').filter({has:p.locator('summary:has-text("课件解法")')});
+  assert.equal(await alternatives.count(),numbers.length);
+  const programs=await alternatives.locator('pre code').allTextContents();
+  assert.equal(programs.length,numbers.length);
+  const pathCodes=p.locator('[id="6-2"] pre code').filter({hasText:'int top ='});
+  assert.equal(await pathCodes.count(),2);
+  for(const code of await pathCodes.all()){
+    assert((await code.textContent()).includes("s[i] != '\\0'"));
+    assert.equal(await code.evaluate(el=>getComputedStyle(el).fontVariantLigatures),'none');
+  }
+  assert.equal(await p.locator('.machine-detail').count(),17+numbers.length);
   await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));
-  assert.equal(await p.locator('.machine-detail[open]').count(),17);
+  assert.equal(await p.locator('.machine-detail[open]').count(),17+numbers.length);
   await fit();
   await p.evaluate(()=>dispatchEvent(new Event('afterprint')));
   assert.equal(await p.locator('.machine-detail[open]').count(),0);
@@ -104,6 +114,12 @@ async function checkMachineExams(p,fit){
     await p.click('.answer [data-stage="3"] summary');
     await p.waitForSelector('.answer .solution');
     assert((await p.innerText('.answer')).includes('复杂度'));
+    const alt=p.locator('.answer .lab-alternative');
+    assert.equal(await alt.locator('pre').isVisible(),false);
+    await alt.locator('summary').click();
+    assert.equal(await alt.locator('pre').isVisible(),true);
+    assert.equal(await alt.locator('.copy-source').inputValue(),programs[i]);
+    await fit();
     if(i<4)await p.click('#next');
     else await p.click('main '+link);
   }
@@ -114,6 +130,8 @@ async function checkMachineExams(p,fit){
   await p.click('#exam-attempt [data-action="check"]');
   await p.waitForSelector('.exam-explanation:has-text("分步解析")');
   assert((await p.innerText('.exam-explanation')).includes('need + 2 * d'));
+  await p.click('.exam-explanation .machine-detail summary');
+  assert((await p.innerText('.exam-explanation')).includes('int check('));
   await fit();
   for(const [source,size] of [['mid26',19],['lab2',5],['lab3',5]]){
     await p.goto(base+'c/exam.html?source='+source);
@@ -129,6 +147,8 @@ async function checkMachineExams(p,fit){
   assert.equal(await p.locator('#exam-attempt a[href*="paper-2026"], #exam-attempt .exam-explanation').count(),0);
   await p.click('#exam-submit');
   await p.waitForSelector('.exam-explanation');
+  await p.click('.exam-explanation .machine-detail summary');
+  assert((await p.innerText('.exam-explanation')).includes('triangle(m - 1, n)'));
   await fit();
   console.log('Machine exams passed: notes, filters, templates, practice order, return links and mock paper');
 }

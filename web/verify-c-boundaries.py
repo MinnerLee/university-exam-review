@@ -51,16 +51,30 @@ lab_cases = {
     "lab3-7-2": ("200000\n" + "200000 " * 200000, "200017"),
     "lab3-7-3": ("100000 1000000000\n" + "0 " * 99998 + "-500000000 -500000000", "1000000000"),
 }
+extra_cases = {
+    "lab3-6-1": [("1", "1")],
+    "lab3-6-2": [("FLRBL", "L"), ("BFRLF", "F")],
+    "lab3-7-1": [("1 1\n1", "1"), ("2 2\n1 3\n4 2", "1"), ("1 4\n4 3 2 1", "4")],
+    "lab3-7-2": [("3\n1 1 2", "3"), ("4\n1 1 1 1", "3"), ("1\n200000", "200000")],
+    "lab3-7-3": [("1 20\n-4", "8"), ("1 20\n-5", "10"), ("1 20\n-11", "11"),
+                 ("2 20\n30 -20", "0"), ("2 20\n-1 20", "2")],
+}
 with tempfile.TemporaryDirectory() as folder:
-    for key, (stdin, expected) in lab_cases.items():
+    checked = 0
+    for key, maximum in lab_cases.items():
         item = programs[key]
-        binary = str(Path(folder) / (key + ".exe"))
-        source = item.get("judge", "") + "\n" + item["code"]
-        result = compile_c(source, "-O2", "-Wall", "-Wextra", "-Werror", "-o", binary)
-        assert result.returncode == 0, (key, result.stderr)
-        run = subprocess.run([binary], input=stdin + "\n", text=True, capture_output=True, timeout=5)
-        assert run.returncode == 0 and run.stdout == expected + "\n", (key, run.stdout, run.stderr)
-    print("Third machine exam maximum inputs passed", len(lab_cases))
+        for version, code in enumerate((item["code"], item["alternative"]["code"])):
+            binary = str(Path(folder) / f"{key}-{version}.exe")
+            source = item.get("judge", "") + "\n" + code
+            result = compile_c(source, "-O2", "-Wall", "-Wextra", "-Werror", "-o", binary)
+            assert result.returncode == 0, (key, version, result.stderr)
+            for stdin, expected in [*item["samples"], *extra_cases[key], maximum]:
+                run = subprocess.run([binary], input=stdin.rstrip("\n") + "\n", text=True,
+                                     capture_output=True, timeout=5)
+                assert run.returncode == 0 and run.stdout == expected.rstrip("\n") + "\n", (
+                    key, version, stdin[:60], run.stdout[:80], run.stderr)
+                checked += 1
+    print("Third machine exam original and alternate programs passed", checked, "cases")
 
 # These six recalled paper questions have reference solutions in the original
 # exam view, but are outside the lab's public sample suite.

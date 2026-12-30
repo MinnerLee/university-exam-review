@@ -359,7 +359,9 @@ async function mountQuiz() {
     const destination = sitting ? '#' + sitting.chapter + '/' + q.location :
       examNoteLinks[q.noteAnchor ?? (q.paperQuestion ? '2026-exam-index' : examKnowledgeAnchors[q.topic])];
     const reference = q.exercise ? codingExerciseMarkup(q.exercise) : `<p class="exam-solution-text">${htmlEscape(q.reason ?? '')}</p>
-      ${q.diagram ? tree(q.diagram) : ''}${q.referenceCode ? codeBlock(q.referenceCode) : ''}`;
+      ${q.diagram ? tree(q.diagram) : ''}${q.referenceCode ? codeBlock(q.referenceCode) : ''}
+      ${q.alternative ? `<details class="machine-detail"><summary>${htmlEscape(q.alternative.title)}</summary>
+        <p class="exam-solution-text">${htmlEscape(q.alternative.explanation)}</p>${codeBlock(q.alternative.code)}</details>` : ''}`;
     const origin = q.paper?.id === 'mid26' ? `<a href="paper-2026-midterm.html#q-${q.location}">查看卷中原题</a>` :
       q.paper ? (q.paper.url ? `<a href="${htmlEscape(q.paper.url)}">${htmlEscape(q.paper.title)}</a>` : htmlEscape(q.paper.title)) :
       q.source ? examReferences(q.source) : '';

@@ -97,7 +97,7 @@ function cLanguage(site){
     site.c[q.id]={note:sitting?'#'+sitting.chapter+'/'+q.location:undefined,
       partLengths:parts.slice(1).some(Boolean)?parts.map(part=>part?.length||0):undefined,
       fixedOrder:!!q.figure||!!q.diagram||disputed,figure:q.figure,questionCode:paper?.questionCode,signature:x?.signature,instruction:paper?.instruction,
-      samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,judge:driver};
+      samples:paper?.samples||x?.cases,diagram:q.diagram,code:x?.code||q.referenceCode,alternative:q.alternative,judge:driver};
   }
 }
 

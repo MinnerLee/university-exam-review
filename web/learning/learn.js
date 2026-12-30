@@ -672,6 +672,7 @@ function render(){
     ${m||e.answer!==e.solution?'<div class="solution"><h3>分步解析</h3>'+(m?m.solution:plain(e.solution))+'</div>':''}
     ${extra.diagram?'<pre>'+esc(extra.diagram)+'</pre>':''}${code(extra.code)}
     ${extra.judge&&extra.code&&!/\bmain\s*\(/.test(extra.code)?'<details><summary>完整可运行源码（含测试入口）</summary>'+code(extra.judge+'\n'+extra.code)+'</details>':''}
+    ${extra.alternative?'<details class="lab-alternative"><summary>'+esc(extra.alternative.title)+'</summary>'+plain(extra.alternative.explanation)+code(extra.alternative.code)+'</details>':''}
     ${m&&draft.choice!=null&&m.options[draft.choice]?.reason?'<div class="block warning"><h3>选项辨析</h3>'+esc(m.options[draft.choice].reason)+'</div>':''}
     <div class="block warning"><h3>考点易错点</h3>${esc(e.pitfall)}</div>`:'';
   $('card').innerHTML=`<article>

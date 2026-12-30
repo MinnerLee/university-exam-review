@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
-import { labFields } from './read-third-lab.mjs';
+import { labAlternative, labFields } from './read-third-lab.mjs';
 import { paperGuides, examTopicLinks } from './paper-guides.mjs';
 import { reviewChecks } from './review-checks.mjs';
 
@@ -44,7 +44,7 @@ const chapters = new Map([
   ['约瑟夫环课件：缩圈后怎样还原编号', ['josephus', '约瑟夫环 · 从模拟到递推', '缩圈重编号、样例推导与 C11 程序。']],
   ['第一次上机考试：五道题的复盘', ['first-lab', '第一次机考', '生肖、抽奖、达标、跨日时间差和行程解码。']],
   ['第二次上机考试', ['second-lab', '第二次机考', '整数重组、分数加法、李白买酒、数字长度和密码锁。']],
-  ['第三次上机考试', ['third-lab', '第三次机考', '两道函数题，三道编程题。先做题，再展开提示、手算和参考代码。']],
+  ['第三次上机考试', ['third-lab', '第三次机考', '两道函数题，三道编程题。每题可分别展开原解和课件解法，对照代码与边界条件。']],
   ['历年期中期末全考点', ['all-exam-topics', '历年考点串讲', '按七个主题梳理期中和期末考法。每节都能回看讲义、练同类题或自测。']],
   ['2026–2027 学年第一学期期中复盘', ['autumn-2026', '2026 秋 · 期中复盘', '2026–2027 学年第一学期，含期中和第二次机考共 19 题。']],
 ]);
@@ -222,6 +222,7 @@ function renderSection(chapter, sectionId, start, finish, subsectionEntries) {
     // The site already builds the five links in the outline. Keep the table in the Markdown only.
     if (sectionId === 'overview') return { body: render(text.trim().split(/\n\s*\n/)[0]) };
     const fields = labFields(text);
+    const alternative = labAlternative(fields);
     const show = name => fields[name] ? render('**' + name + '** ' + fields[name]) : '';
     const fold = (name, body) => '<details class="machine-detail"><summary>' + name + '</summary>' + body + '</details>';
     return { body: ['题意', '输入', '输出', '函数接口', '提交要求'].map(show).join('') +
@@ -231,7 +232,8 @@ function renderSection(chapter, sectionId, start, finish, subsectionEntries) {
       fold('思路提示', render(fields['思路提示'])) +
       fold('关键一步', render(fields['关键一步'])) +
       fold('答案与分步解析', show('答案') + render(fields['分步解析']) + show('复杂度') + show('易错点') +
-        '<p><strong>' + (fields['函数接口'] ? '只提交以下函数' : '完整程序') + '</strong></p>' + render(fields['参考代码'])) };
+        '<p><strong>' + (fields['函数接口'] ? '只提交以下函数' : '完整程序') + '</strong></p>' + render(fields['参考代码'])) +
+      fold(escapeHtml(alternative.title), render(fields[alternative.title])) };
   }
   const book = caseBooks[chapter];
   if (!book) return { body: render(text) };
