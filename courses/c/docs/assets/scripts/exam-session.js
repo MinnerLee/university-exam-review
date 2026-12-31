@@ -32,7 +32,7 @@ async function mountQuiz() {
   let scope = reviewQuestionIdsByPattern.get(params.get('pattern')) ?? null;
   let view, eligible = [];
   const options = entries => entries.map(([id, title]) => `<option value="${htmlEscape(id)}">${htmlEscape(title)}</option>`).join('');
-  const stages = { midterm: '期中', final: '期末', lab: '上机考试', practice: '课程实训' };
+  const stages = { midterm: '期中', final: '期末', lab: '上机考试与练习', practice: '课程实训' };
   const paperOptions = includePractice => Object.entries(stages).map(([key, title]) => {
     if (!includePractice && key === 'practice') return '';
     const rows = paperSources.filter(p => p.stage === key).map(p => [p.id, p.title]);

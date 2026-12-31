@@ -203,7 +203,7 @@ function drawChapter(chapter) {
     if (chapter.paperCount) return `<section class="paper-row" id="${item.id}">${title}${item.body}</section>`;
     if (sitting && item.id === 'overview') {
       return `<section id="overview" class="machine-overview" aria-label="场次说明">
-        <div class="hero-actions">${codeLink(sitting.ids[0], '按顺序练 5 题')}<a class="button" href="${practiceLink}">整卷自测</a></div>
+        <div class="hero-actions">${codeLink(sitting.ids[0], '按顺序练 ' + sitting.ids.length + ' 题')}<a class="button" href="${practiceLink}">整卷自测</a></div>
         ${item.body}</section>`;
     }
     const question = sitting && sitting.prefix + '-' + item.id;

@@ -9,7 +9,7 @@ async function checkRevisionGuide(p,fit){
   const groups=await p.locator('.revision-groups [data-group]').evaluateAll(nodes=>
     nodes.map(n=>[n.dataset.group,[...n.querySelectorAll('a')].map(a=>a.href)]));
   assert.deepEqual(groups.map(([id,links])=>[id,links.length]),
-    [['exam-prep',3],['exercise-guide',3],['exam-practice',3],['machine-exams',3]]);
+    [['exam-prep',3],['exercise-guide',4],['exam-practice',3],['machine-exams',3]]);
   for(const [id,links] of groups){
     assert.deepEqual(await p.locator('#topic-'+id+' li a').evaluateAll(ns=>ns.map(n=>n.href)),links);
   }
@@ -64,6 +64,51 @@ async function checkRevisionGuide(p,fit){
   await p.waitForSelector('#paper-byr25cs');
   assert.equal(await p.getAttribute('#menu-button','aria-expanded'),'false');
   console.log('C revision guide passed: categories, papers, topic links and written practice');
+}
+async function checkFinalPractice(p,fit){
+  const numbers=['6-1','6-2','6-3','6-4','7-1','7-2','7-3','7-4','7-5','7-6'];
+  const ids=numbers.map(n=>'final01-'+n);
+  await p.goto(base+'c/index.html#notes-final-practice-01');
+  await p.waitForSelector('.machine-task');
+  assert.deepEqual(await p.locator('.machine-task').evaluateAll(rows=>rows.map(r=>r.id)),numbers);
+  assert.equal(await p.locator('.machine-sample').count(),13);
+  const weights = p.locator('[id="7-2"]');
+  assert((await weights.innerText()).includes('400 ms'));
+  assert.deepEqual(await weights.locator('.machine-sample pre').allTextContents().then(rows=>rows.map(row=>row.trim())),
+    ['11\n1 2 1 3 2 1 2 1 3 2 1','4 3','5\n2 2 2 2 2','3 3']);
+  assert.equal(await p.locator('.machine-detail pre code').filter({hasText:'int main(void)'}).count(),4);
+  assert.equal(await p.locator('.machine-detail[open]').count(),0);
+  await fit();
+  await p.click('#overview a[href*="kind=final01"]');
+  for(const [i,id] of ids.entries()){
+    await p.waitForSelector('.meta span:text-is("'+id+'")');
+    assert.equal(await p.inputValue('#kind'),'final01');
+    assert((await p.innerText('#count')).includes((i+1)+' / '+ids.length));
+    assert.equal(await p.locator('main a[href$="#notes-final-practice-01/'+numbers[i]+'"]').count(),1);
+    if(i<4){
+      await p.click('#lab-template');
+      const code=await p.inputValue('#response');
+      assert(code.includes(['edit','clearBalls','ways','light'][i]+'(')&&!code.includes('main('));
+    }
+    await p.click('.answer [data-stage="3"] summary');
+    await p.waitForSelector('.answer .solution');
+    assert((await p.innerText('.answer')).includes('复杂度'));
+    await fit();
+    if(id==='final01-7-2'){
+      await p.click('.answer .lab-alternative summary');
+      assert((await p.innerText('.answer .lab-alternative')).includes('cnt[i] / k'));
+      await fit();
+    }
+    if(i+1<ids.length)await p.click('#next');
+  }
+  await p.goto(base+'c/exam.html?source=final01');
+  await p.waitForSelector('#exam-directory input');
+  assert.deepEqual(await p.locator('#exam-directory input').evaluateAll(ns=>ns.map(n=>n.value)),ids);
+  await p.click('#exam-start-paper');
+  await p.waitForSelector('[data-question="final01-6-1"]');
+  assert.equal(await p.locator('#exam-numbers button').count(),ids.length);
+  await fit();
+  console.log('Final practice 01 passed: notes, code, templates, ordering and paper');
 }
 async function checkMachineExams(p,fit){
   const numbers=['6-1','6-2','7-1','7-2','7-3'];
@@ -319,6 +364,7 @@ async function checkMachineExams(p,fit){
     console.log('C elective examples, search, deep links, print, progress and layout passed');
     await checkRevisionGuide(p,fit);
     await checkMachineExams(p,fit);
+    await checkFinalPractice(p,fit);
     for(const [topic,count] of [['integral-calculus',147],['textbook-integral-methods',50],['textbook-integral-apps',23]]){
       await p.goto(base+'index.html#calculus/'+topic);
       await p.locator('main a[href$="source=workbook"]').first().click();

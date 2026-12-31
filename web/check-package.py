@@ -13,11 +13,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "web/site"
 TESTS = {
-    "verify.cjs": "visited: 681",
+    "verify.cjs": "visited: 691",
     "verify-audit.cjs": "Audit checks passed:",
     "verify-loading.cjs": "Loading and interaction budgets passed",
     "verify-header.cjs": "Theme, navigation and backup round trip OK",
-    "verify-c.cjs": "Clipboard round trips passed: 73",
+    "verify-c.cjs": "Clipboard round trips passed: 83",
     "verify-review.cjs": "Review checks passed:",
     "verify-continuity.cjs": "Continuity checks passed:",
 }

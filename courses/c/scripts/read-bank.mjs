@@ -1,7 +1,7 @@
 // Both builds read the same source data. The notes only ship a per-paper summary.
 import { readFile } from 'node:fs/promises';
 import { createContext, runInContext } from 'node:vm';
-import { readThirdLab } from './read-third-lab.mjs';
+import { readThirdLab, readFinalPractice } from './read-third-lab.mjs';
 
 const root = new URL('../', import.meta.url);
 const scripts = [
@@ -30,6 +30,7 @@ if (matrixQuestions.length !== 13 || matrixQuestions.some(({location}, index) =>
 }
 context.matrixQuestions = matrixQuestions;
 context.thirdLabQuestions = readThirdLab(await readFile(new URL('notes/c-lab-3.md', root), 'utf8'));
+context.finalPracticeQuestions = readFinalPractice(await readFile(new URL('notes/c-final-practice-01.md', root), 'utf8'));
 for (const script of scripts) {
   const file = script + '.js';
   runInContext(await readFile(new URL(file, root), 'utf8'), context, { filename: file });

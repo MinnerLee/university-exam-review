@@ -16,6 +16,8 @@ const pages=[
   ['c/index.html#notes-modules/module-example-06','#module-example-06'],
   ['c/index.html#notes-files/file-example-12','#file-example-12'],
   ['c/index.html#notes-third-lab/6-2','[id="6-2"] .machine-detail'],
+  ['c/index.html#notes-final-practice-01/7-2','[id="7-2"] .machine-detail'],
+  ['learn.html#course=c&kind=final01&id=final01-7-2&mode=test','#lab-check'],
   ['c/index.html#home/revision-guide','.revision-grid'],
   ['c/index.html#papers-final','.paper-entry'],
   ['c/index.html#notes-exam/part-9','.prep-item'],

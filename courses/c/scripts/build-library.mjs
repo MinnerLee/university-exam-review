@@ -7,6 +7,7 @@ import { reviewChecks } from './review-checks.mjs';
 const input = new URL('../notes/c-study-notes.md', import.meta.url);
 const extension = new URL('../notes/c-course-guide.md', import.meta.url);
 const matrixPractice = new URL('../notes/c-matrix-practice.md', import.meta.url);
+const finalPractice = new URL('../notes/c-final-practice-01.md', import.meta.url);
 const thirdLab = new URL('../notes/c-lab-3.md', import.meta.url);
 const output = new URL('../docs/assets/generated/library.js', import.meta.url);
 const markdown = new MarkdownIt({ html: false });
@@ -44,15 +45,16 @@ const chapters = new Map([
   ['约瑟夫环课件：缩圈后怎样还原编号', ['josephus', '约瑟夫环 · 从模拟到递推', '缩圈重编号、样例推导与 C11 程序。']],
   ['第一次上机考试：五道题的复盘', ['first-lab', '第一次机考', '生肖、抽奖、达标、跨日时间差和行程解码。']],
   ['第二次上机考试', ['second-lab', '第二次机考', '整数重组、分数加法、李白买酒、数字长度和密码锁。']],
+  ['期末练习 01', ['final-practice-01', '期末练习 01', '从字符串原地处理、递归和矩阵模拟，练到贪心与倒推动态规划。']],
   ['第三次上机考试', ['third-lab', '第三次机考', '两道函数题，三道编程题。每题可分别展开原解和课件解法，对照代码与边界条件。']],
   ['历年期中期末全考点', ['all-exam-topics', '历年考点串讲', '按七个主题梳理期中和期末考法。每节都能回看讲义、练同类题或自测。']],
   ['2026–2027 学年第一学期期中复盘', ['autumn-2026', '2026 秋 · 期中复盘', '2026–2027 学年第一学期，含期中和第二次机考共 19 题。']],
 ]);
 
-const [studyNotes, courseGuide, practice, lab] = (await Promise.all([input, extension, matrixPractice, thirdLab].map((file) => readFile(file, 'utf8'))))
+const [studyNotes, courseGuide, practice, lab, finalSet] = (await Promise.all([input, extension, matrixPractice, thirdLab, finalPractice].map((file) => readFile(file, 'utf8'))))
   .map((document) => document.replace(/\r\n/g, '\n').trimEnd());
 const guideStart = studyNotes.split('\n').length + 1;
-const source = [studyNotes, courseGuide, practice, lab]
+const source = [studyNotes, courseGuide, practice, lab, finalSet]
   .map((document, index) => index ? document.replace(/^# [^\n]+\n+/, '') : document)
   .join('\n\n') + '\n';
 const lines = source.split('\n');
@@ -101,11 +103,11 @@ for (const [index, heading] of levelTwo.entries()) {
   }
 
   if (cleanLines.slice(heading.end, introEnd).join('\n').trim()) {
-    const label = ['second-lab', 'third-lab'].includes(slug) ? '场次说明' : '本章概览';
+    const label = ['second-lab', 'third-lab', 'final-practice-01'].includes(slug) ? '场次说明' : '本章概览';
     addSection('overview', label, heading.end, introEnd, subheads.filter((item) => item.start < introEnd));
   }
   for (const [number, root] of roots.entries()) {
-    const sectionId = ['matrix-practice', 'second-lab', 'third-lab'].includes(slug) ? root.text.split(' ')[0] : 'part-' + (number + 1);
+    const sectionId = ['matrix-practice', 'second-lab', 'third-lab', 'final-practice-01'].includes(slug) ? root.text.split(' ')[0] : 'part-' + (number + 1);
     const finish = roots[number + 1]?.start ?? end;
     targets.set(root.start, { url: '#' + id + '/' + sectionId });
     destinations.set(originalSlug(root.text), '#' + id + '/' + sectionId);
@@ -121,7 +123,7 @@ for (const [line, name] of sourceAnchors) {
   if (!target) throw new Error('Unresolved note anchor: ' + name);
   const url = targets.get(target.start).url;
   destinations.set(name, url);
-  if (/^(?:exam-all-|2026-exam-|matrix-7-|lab3-)/.test(name)) examNoteLinks[name] = url;
+  if (/^(?:exam-all-|2026-exam-|matrix-7-|lab3-|final01-)/.test(name)) examNoteLinks[name] = url;
 }
 
 const originalLink = markdown.renderer.rules.link_open;
@@ -218,22 +220,23 @@ function renderSection(chapter, sectionId, start, finish, subsectionEntries) {
   if (chapter === 'notes-exam' && sectionId === 'overview') {
     return { body: render(text.replace(/^\*\*复习入口\*\*.*$/m, '')) };
   }
-  if (chapter === 'notes-third-lab') {
-    // The site already builds the five links in the outline. Keep the table in the Markdown only.
+  if (chapter === 'notes-third-lab' || chapter === 'notes-final-practice-01') {
+    // The site already builds the question links in the outline. Keep the table in the Markdown only.
     if (sectionId === 'overview') return { body: render(text.trim().split(/\n\s*\n/)[0]) };
     const fields = labFields(text);
-    const alternative = labAlternative(fields);
+    const alternative = labAlternative(fields, chapter === 'notes-third-lab');
     const show = name => fields[name] ? render('**' + name + '** ' + fields[name]) : '';
     const fold = (name, body) => '<details class="machine-detail"><summary>' + name + '</summary>' + body + '</details>';
-    return { body: ['题意', '输入', '输出', '函数接口', '提交要求'].map(show).join('') +
-      '<div class="machine-sample">' + ['样例输入', '样例输出'].map(name =>
-        '<div><strong>' + name + '</strong>' + render(fields[name]) + '</div>').join('') + '</div>' +
+    return { body: ['题意', '输入', '输出', '函数接口', '提交要求', '原题限制'].map(show).join('') +
+      ['样例', '样例二'].filter(label => fields[label + '输入']).map(label =>
+        '<div class="machine-sample">' + ['输入', '输出'].map(side =>
+          '<div><strong>' + label + side + '</strong>' + render(fields[label + side]) + '</div>').join('') + '</div>').join('') +
       (fields['测试主程序'] ? fold('测试主程序 · 无需提交', render(fields['测试主程序'])) : '') +
       fold('思路提示', render(fields['思路提示'])) +
       fold('关键一步', render(fields['关键一步'])) +
       fold('答案与分步解析', show('答案') + render(fields['分步解析']) + show('复杂度') + show('易错点') +
         '<p><strong>' + (fields['函数接口'] ? '只提交以下函数' : '完整程序') + '</strong></p>' + render(fields['参考代码'])) +
-      fold(escapeHtml(alternative.title), render(fields[alternative.title])) };
+      (alternative ? fold(escapeHtml(alternative.title), render(fields[alternative.title])) : '') };
   }
   const book = caseBooks[chapter];
   if (!book) return { body: render(text) };

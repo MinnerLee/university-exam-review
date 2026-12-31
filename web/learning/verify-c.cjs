@@ -19,7 +19,7 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
       catch(e){throw new Error(expect+' vs '+(await p.innerText('#lab-output')).slice(0,320)+errors.join(','));}
     };
     await p.goto(base+'learn.html#course=c&kind=lab&id=mid26-6-1');
-    await see('#count','73 题');
+    await see('#count','83 题');
     assert.equal(await p.evaluate(()=>typeof cWorkerSource),'undefined');
     await click('#lab-trace summary');
     for(const [name,expected] of [['pointer','p → a[1]'],['recursion','gcd(18, 12)'],['loop','i = 1']]){
@@ -39,7 +39,7 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
     const sum='#include <stdio.h>\nint main(void){int a,b; scanf("%d%d",&a,&b); printf("%d",a+b);return 0;}';
     await run(sum,'42');
     await p.reload();
-    await see('#count','73 题');
+    await see('#count','83 题');
     assert.equal(await p.inputValue('#lab-in'),'12 30');
     assert.equal(await p.inputValue('#response'),sum);
     await click('[data-mode=read]');
@@ -78,9 +78,9 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
     await click('#lab-trace summary');
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('#lab-filter');
-    await see('#count','281 题');
+    await see('#count','291 题');
     await click('#lab-filter');
-    await see('#count','73 题');
+    await see('#count','83 题');
     console.log('C editor, traces, diagnostics, limits, grading and draft checks passed');
     // Capture the actual Clipboard API payload. Paste it into the editor, then
     // exercise the same compiler, driver, result rendering and Rust checker as a user.
@@ -104,7 +104,8 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
         const program=q.judge || q.code;
         if(/\b(?:getchar|gets)\s*\(|\b(?:getc|fgetc|fgets|fscanf|fread)\s*\([^;]*\bstdin\b/.test(q.code+'\n'+(q.judge||'')))
           throw Error(id+' expected scanf for standard input');
-        if(!program.includes('int main() {'))
+        const entry=q.judge && id.startsWith('final01-6-') ? 'int main(void)\n{' : 'int main() {';
+        if(!program.includes(entry))
           throw Error(id+' missing formatted main');
         if(/for\s*\([^;]*;[^;]*;\s*(\+\+|--)\w+\s*\)/.test(q.code))
           throw Error(id+' inconsistent loop increment');
@@ -132,7 +133,7 @@ const base=process.env.SITE_URL || pathToFileURL(path.resolve(__dirname,'../site
       if(field.hidden||field.selectionEnd!==field.value.length||!field.value.includes('\n'))throw Error('Copy fallback');
       return {programs:seen.size,samples};
     });
-    assert.deepEqual(report,{programs:73,samples:127});
+    assert.deepEqual(report,{programs:83,samples:164});
     // Code insertion belongs inside the body, even when the signature spans two lines.
     for(const [id,signature] of [['mid26-6-2','void fractionAddition('],['matrix-7-17','int main() {']]){
       const page=await browser.newPage({offline:base.startsWith('file:')});
