@@ -9,7 +9,7 @@
 // Fetch just the requested pack in parallel with the practice engine.
 if (/^https?:$/.test(location.protocol)) {
   const args = new URLSearchParams(location.hash.slice(1));
-  const sources = {calculus:'learn-calculus.js?v=f240be71de35', linalg:'learn-linalg.js?v=25dc8b0c8cad', c:'learn-c.js?v=d160eba49ca7'};
+  const sources = {calculus:'learn-calculus.js?v=f240be71de35', linalg:'learn-linalg.js?v=25dc8b0c8cad', c:'learn-c.js?v=1b8980d6c4a1'};
   const id = [args.get('course'), args.get('subject')].find(k => Object.hasOwn(sources, k))
     || (!args.has('id') && 'calculus');
   if (id) {
@@ -118,10 +118,10 @@ if (/^https?:$/.test(location.protocol)) {
 
 
 
-<script defer src="learn-index.js?v=ab2f73a220da"></script>
+<script defer src="learn-index.js?v=59438da659d0"></script>
 
 <script defer src="c-lab.js?v=b4173cffc92d"></script>
-<script defer src="learn.js?v=55db00978987"></script>
+<script defer src="learn.js?v=06cc36011555"></script>
 <script defer id="learn-engine" src="learn-engine.js?v=a55080e64fc6"></script>
 <style>
 .top-tools {

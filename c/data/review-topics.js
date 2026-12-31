@@ -245,6 +245,14 @@ const thirdLabPatterns = {
   'state-search': 'lab3-7-3'
 };
 
+const finalPracticePatterns = {
+  'recursive-math': ['final01-6-3', 'final01-6-4'],
+  'string-operations': ['final01-6-1', 'final01-6-2'],
+  'matrix-window': ['final01-7-1', 'final01-7-6'],
+  'algorithm-invariants': ['final01-7-2', 'final01-7-4'],
+  'state-search': ['final01-7-3', 'final01-7-5']
+};
+
 const reviewQuestionIdsByPattern = new Map([
   ...Object.entries(legacyReviewMetadata).map(([id, [, ids]]) => [id, ids]),
   ...reviewTopicDefinitions.map(([id, , , , , , , , , ids]) => [id, ids])
@@ -252,6 +260,7 @@ const reviewQuestionIdsByPattern = new Map([
   ...ids.split(' ').filter(Boolean),
   ...(diagnosticQuestions[id] ?? []),
   ...(autumnReviewQuestions[id]?.split(' ').map(number => 'mid26-' + number) ?? []),
+  ...(finalPracticePatterns[id] ?? []),
   ...(thirdLabPatterns[id] ? [thirdLabPatterns[id]] : [])
 ]]));
 

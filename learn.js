@@ -39,7 +39,7 @@ const key = item=>item.course+':'+item.id;
 const questions=new Map(catalog.questions.map(q=>[key(q),q]));
 const units=catalog.units.map(u=>u.meta);
 const maths=new Map(),banks=new Map();
-const resources={calculus:['learn-calculus.js?v=f240be71de35','custom-quiz-bank.js?v=913d79e1d263'],linalg:['learn-linalg.js?v=25dc8b0c8cad','custom-quiz-linalg.js?v=922f504ccfc3'],c:['learn-c.js?v=d160eba49ca7']};
+const resources={calculus:['learn-calculus.js?v=f240be71de35','custom-quiz-bank.js?v=913d79e1d263'],linalg:['learn-linalg.js?v=25dc8b0c8cad','custom-quiz-linalg.js?v=922f504ccfc3'],c:['learn-c.js?v=1b8980d6c4a1']};
 function loadBank(id){
   if(!banks.has(id)){
     const task=Promise.all(resources[id].filter(src=>!globalThis.reviewAsset||src.startsWith('learn-')).map(src=>new Promise((resolve,reject)=>{

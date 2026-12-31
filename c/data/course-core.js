@@ -10,9 +10,12 @@ const lesson = (id, title, body) => ({ id, title, body });
 // The second sitting shares its five question IDs with the midterm.
 const machineExams = [
   { id: 'lab2', title: '第二次机考', chapter: 'notes-second-lab', prefix: 'mid26' },
-  { id: 'lab3', title: '第三次机考', chapter: 'notes-third-lab', prefix: 'lab3' }
+  { id: 'lab3', title: '第三次机考', chapter: 'notes-third-lab', prefix: 'lab3' },
+  { id: 'final01', title: '期末练习 01', chapter: 'notes-final-practice-01', prefix: 'final01',
+    coverage: '4 道函数题、6 道编程题，本站自测每题 1 分。',
+    numbers: ['6-1', '6-2', '6-3', '6-4', '7-1', '7-2', '7-3', '7-4', '7-5', '7-6'] }
 ].map(paper => ({ ...paper, stage: 'lab',
-  ids: ['6-1', '6-2', '7-1', '7-2', '7-3'].map(no => paper.prefix + '-' + no)
+  ids: (paper.numbers ?? ['6-1', '6-2', '7-1', '7-2', '7-3']).map(no => paper.prefix + '-' + no)
 }));
 const lessonGroups = [
   { id: 'getting-started', review: 'computer', title: '计算机基础与编译', summary: '课程路线、计算机组成、操作系统、多文件编译与工程实践。',
@@ -32,7 +35,7 @@ const lessonGroups = [
   { id: 'exam-prep', title: '考前复习', summary: '串讲七个主题，练概念辨析、简答和程序推导。',
     chapters: ['notes-all-exam-topics', 'notes-exam', 'exam'] },
   { id: 'exercise-guide', title: '题型与作业', summary: '按解题方法选题，按作业题号查题，提交前排错。',
-    chapters: ['patterns', 'notes-index', 'notes-checks'] },
+    chapters: ['patterns', 'notes-final-practice-01', 'notes-index', 'notes-checks'] },
   { id: 'exam-practice', title: '历年试卷', summary: '按学期选期中卷或期末卷，回看原题对应的考点。',
     chapters: ['papers-midterm', 'papers-final', 'notes-autumn-2026'] },
   { id: 'machine-exams', title: '上机考试', summary: '按场次复盘，每场 5 题。第二、三次可逐题写代码、运行样例。',

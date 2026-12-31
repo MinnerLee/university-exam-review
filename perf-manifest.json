@@ -3176,6 +3176,15 @@
     "bytes": 30299,
     "gzip": 9276
   },
+  "c-note-notes-final-practice-01": {
+    "course": "c",
+    "type": "note",
+    "id": "c-note-notes-final-practice-01",
+    "file": "chunks/c-note-notes-final-practice-01-0940f1f3be29.js",
+    "sha256": "0940f1f3be290c7390937240ba655c66d6530d71fa554f0af5e67cc9c12fb983",
+    "bytes": 32850,
+    "gzip": 9145
+  },
   "c-note-papers-midterm": {
     "course": "c",
     "type": "note",
@@ -3198,27 +3207,27 @@
     "course": "c",
     "type": "search",
     "id": "c-search",
-    "file": "chunks/c-search-451d0d70504b.js",
-    "sha256": "451d0d70504bc82a2f480d12a31549b8b23df47c57d3cba864ee5d96b8ebc2b7",
-    "bytes": 437136,
-    "gzip": 164553
+    "file": "chunks/c-search-a7121db452f4.js",
+    "sha256": "a7121db452f4d3fcf1126808ba1a151064cf4e43e2baa20673ebfa0038c63da4",
+    "bytes": 459229,
+    "gzip": 171244
   },
   "c-titles": {
     "course": "c",
     "type": "titles",
     "id": "c-titles",
-    "file": "chunks/c-titles-8a9ac2ddccad.js",
-    "sha256": "8a9ac2ddccade1bc702d6ebdfa895af3d18b36569b12ed1670c1ed8eacbccbc5",
-    "bytes": 61728,
-    "gzip": 15940
+    "file": "chunks/c-titles-80df55d67efa.js",
+    "sha256": "80df55d67efaefc0e066d27d95704382656b24d2590e365ec7af1b9a0708d277",
+    "bytes": 63235,
+    "gzip": 16325
   },
   "c-practice-text": {
     "course": "c",
     "type": "practice-text",
     "id": "c-practice-text",
-    "file": "chunks/c-practice-text-8a5a7fd5322d.js",
-    "sha256": "8a5a7fd5322d08e1389856169ca250ba9563d04109729a6c2f2a2a0ecb93cfb7",
-    "bytes": 89876,
-    "gzip": 36095
+    "file": "chunks/c-practice-text-1553868a95a6.js",
+    "sha256": "1553868a95a6fc44f85569da4866e2cf55b15ce9c9e12574ceb53564b273a47c",
+    "bytes": 94341,
+    "gzip": 37833
   }
 }
