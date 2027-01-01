@@ -1199,6 +1199,7 @@ function route(resetScroll = true) {
   directoryToggle.textContent = tab === 'examples' ? '题目索引' : '复习目录';
   if (resetScroll) setDirectory(false);
   layout.classList.toggle('is-reading', tab === 'topics' && Boolean(entry) && !group);
+  document.querySelector('#paper-rights').hidden = !isPaper && !examRoute;
   layout.dataset.tab = tab;
   layout.dataset.course = subject;
   layout.classList.toggle('layout-wide', sidebar.hidden);

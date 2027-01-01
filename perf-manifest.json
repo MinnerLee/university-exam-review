@@ -21,10 +21,10 @@
     "course": "calculus",
     "type": "note",
     "id": "calculus-note-0",
-    "file": "chunks/calculus-note-0-feb773b7535b.js",
-    "sha256": "feb773b7535b35530e38badd90d548164490cc1d8c9c414f841f14001ac4a58e",
-    "bytes": 9752,
-    "gzip": 2837
+    "file": "chunks/calculus-note-0-41d078f6f10c.js",
+    "sha256": "41d078f6f10c4b6d4b020fdceeab0187c31776afeb6d940ecbecd647f2930fd1",
+    "bytes": 10081,
+    "gzip": 2980
   },
   "calculus-note-1": {
     "course": "calculus",
@@ -1083,10 +1083,10 @@
     "course": "calculus",
     "type": "directory",
     "id": "calculus-directory",
-    "file": "chunks/calculus-directory-ebe55f0cfac5.js",
-    "sha256": "ebe55f0cfac5c99041a8ee0ebde7aee04a5d5a33576a3a393ad0280d0b125ada",
+    "file": "chunks/calculus-directory-30fe80908a22.js",
+    "sha256": "30fe80908a22e800a13336a5199882fb224da16bc9325a1fc5eaa9e1cfa79272",
     "bytes": 259014,
-    "gzip": 34999
+    "gzip": 35001
   },
   "calculus-quiz": {
     "course": "calculus",
