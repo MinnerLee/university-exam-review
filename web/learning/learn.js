@@ -396,6 +396,7 @@ function badges(state){
   return (state.wrong?'<span class="badge wrong">未订正</span>':'')+(state.mastery==='mastered'?'<span class="badge correct">已掌握</span>':'');
 }
 function navigation(){
+  document.getElementById('math-rights').hidden=course==='c';
   const id=course;
   const links=id==='c'?['c/index.html?nav=links#home/course-guide','c/review.html?nav=links','c/exam.html?nav=links']:['topics','examples','quiz'].map(x=>'index.html#'+id+'/'+x);
   document.querySelector('.current-subject').textContent=names[course];

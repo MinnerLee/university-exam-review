@@ -71,6 +71,11 @@ def main():
                 raise SystemExit(name + " exceeded its compressed asset budget")
     if not {"index.html", "learn.html", ".nojekyll", "c/index.html", "c-toolchain.js"} <= before.keys():
         raise SystemExit("Missing site build")
+    if "math-rights.html" not in before or any(
+        'href="math-rights.html"' not in (SITE / entry).read_text(encoding="utf8")
+        for entry in ("index.html", "learn.html")
+    ):
+        raise SystemExit("Missing math source and license notice or entry link")
     if any(name.endswith("sync.js") for name in before):
         raise SystemExit("Sync is disabled in static builds")
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

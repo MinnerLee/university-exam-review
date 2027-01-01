@@ -77,7 +77,9 @@ node web/build.mjs
 
 ## 真题资源
 
-数学分析索引收录 50 套历年卷与 3 套 2026 秋季期中卷。其中 2025–2026 学年 10 套可在考试自测中直接读取题面和参考答案。春季高数 B 的原卷分值未知，自测按每题 1 分。题源为 [fa_555 等编，《大邮数学集》v1.5.0](https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0)。
+[数学真题来源与授权范围](../README.md#数学真题来源与授权范围)同样适用于网页与离线包。《大邮数学集》的 CC BY-NC-SA 4.0 许可不涵盖原始试题。导入、改编或发布题面前应另行核实使用依据，区分原题、原集答案和本站独立解析。更新版本时核对该版版权声明，保留署名、来源、许可链接和改动说明。网站与离线包共用 `web/dist/math-rights.html`。
+
+数学分析索引收录 50 套历年卷与 3 套 2026 秋季期中卷。其中 2025–2026 学年 10 套可在考试自测中直接读取题面和参考答案。春季高数 B 的原卷分值未知，自测按每题 1 分。其中 50 套历年卷来自 [fa_555 等编，《大邮数学集》v1.5.0](https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0)。
 
 在 `web/` 中安装 `pypdf` 后运行 `python import-papers.py 原卷路径` 重建索引。需要重新打包用于整卷自测的截图时，安装 `pypdfium2` 和 `Pillow` 后运行 `python build-exam-archive.py 原卷路径`。
 

@@ -2,10 +2,11 @@
 
 题源为 fa_555 等编《大邮数学集》v1.5.0。页码使用 PDF 阅读器显示的页码。保留原题题号，含小问的解答题合在同一条。参考答案为原集内容，部分题另有本站补写的详细推导。
 
+原集的 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 仅涵盖编者在排版设计、勘误、答案和汇编工作中的独创性内容。原始试题（包括截图中的题面）不在许可范围内。[查看授权说明](../../README.md#数学真题来源与授权范围)
+
 [返回线性代数考点笔记](../../notes/linear-algebra-review.md) · [单独查看补写解析](solutions.md) · [原集发布页](https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0)
 
 | 卷号 | 试卷 | PDF 页码 | 题目条目 |
-
 | --- | --- | --- | ---: |
 | 98 | [2025–2026 学年第一学期《线性代数》期末考试试题（A 卷）](linalg-98.md) | 280–282 | 16 |
 | 99 | [2025–2026 学年第一学期《线性代数》期末考试试题（B 卷）](linalg-99.md) | 283–286 | 16 |

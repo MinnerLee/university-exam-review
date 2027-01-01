@@ -111,6 +111,7 @@ def write_markdown(papers, methods):
         "# 线性代数历年真题",
         "题源为 fa_555 等编《大邮数学集》v1.5.0。页码使用 PDF 阅读器显示的页码。"
         "保留原题题号，含小问的解答题合在同一条。参考答案为原集内容，部分题另有本站补写的详细推导。",
+        "原集的 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 仅涵盖编者在排版设计、勘误、答案和汇编工作中的独创性内容。原始试题（包括截图中的题面）不在许可范围内。[查看授权说明](../../README.md#数学真题来源与授权范围)",
         "[返回线性代数考点笔记](../../notes/linear-algebra-review.md) · "
         "[单独查看补写解析](solutions.md) · "
         "[原集发布页](https://github.com/ArtveFlinaInBupt/bump-archive/releases/tag/v1.5.0)",
@@ -125,6 +126,7 @@ def write_markdown(papers, methods):
             f'# 卷 {volume} {paper["title"]}',
             "[返回真题目录](README.md) · [打开本站整卷自测](../../web/dist/index.html#linalg/quiz-exam/" + paper["id"] + ")",
             f'《大邮数学集》v1.5.0 · PDF 第 {paper["first"]}–{paper["last"]} 页',
+            "[来源与授权范围](../../README.md#数学真题来源与授权范围) · 《大邮数学集》的许可不涵盖原始试题。",
         ]
         if volume == "112":
             parts.append("原集将两份不完整试卷合编。附加四至六题是另一份试卷的重叠题号，单列保留。")
